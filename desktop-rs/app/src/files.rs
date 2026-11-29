@@ -667,7 +667,7 @@ fn list_on_top(app: &AppHandle) -> bool {
 }
 
 /// 로그인 때 자동 실행 (Electron autoStartAvailable · getAutoStart), 설치한 Windows 메모킹에서만
-pub fn auto_start(app: &AppHandle) -> Value {
+pub fn auto_start(_app: &AppHandle) -> Value {
     let available = cfg!(windows) && !cfg!(debug_assertions) && !crate::ipc::smoke();
     json!({ "available": available, "enabled": available && crate::autostart::is_on() })
 }
