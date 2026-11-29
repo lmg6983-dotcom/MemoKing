@@ -11,6 +11,7 @@ macro_rules! elog {
 }
 
 mod ai;
+mod autostart;
 mod capture;
 mod clipboard;
 mod devices;
@@ -155,8 +156,6 @@ fn main() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        // 로그인 때는 창 없이 알림 영역에서 (Electron LOGIN_ARGS)
-        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .invoke_handler(tauri::generate_handler![ipc::ipc])
         // memoking://localhost/… (Windows: http://memoking.localhost/…) — Electron 의 memoking:// 자리
         //   sync/<채널>: 동기 호출 (shim.js sendSync) · vault/<경로>: 메모 폴더의 그림 · 소리 · 영상 · poster/<경로>: 동영상 첫 장면 · history/<이름>: 알림 보관함 그림
@@ -177,6 +176,7 @@ fn main() {
             let app = app.handle();
             app.manage(state::State::load(app));
             files::init_log(app);
+            files::keep_auto_start(app); // 켜 둔 자동 실행이 지워졌으면 되살린다 (autostart.rs)
             // 멈추면(패닉) 어디서 왜 멈췄는지 기록에 남긴다 (기본 처리는 그대로)
             let default = std::panic::take_hook();
             std::panic::set_hook(Box::new(move |info| {
