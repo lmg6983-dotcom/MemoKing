@@ -12,7 +12,6 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, Url};
-use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
 fn vault_root(app: &AppHandle) -> Option<PathBuf> {
@@ -670,7 +669,26 @@ fn list_on_top(app: &AppHandle) -> bool {
 /// 로그인 때 자동 실행 (Electron autoStartAvailable · getAutoStart), 설치한 Windows 메모킹에서만
 pub fn auto_start(app: &AppHandle) -> Value {
     let available = cfg!(windows) && !cfg!(debug_assertions) && !crate::ipc::smoke();
-    json!({ "available": available, "enabled": available && app.autolaunch().is_enabled().unwrap_or(false) })
+    json!({ "available": available, "enabled": available && crate::autostart::is_on() })
+}
+
+/// 켜거나 끄고, 그 뜻을 설정에도 적는다 (켤 때마다 keep_auto_start 가 되살리게)
+fn set_auto_start(app: &AppHandle, on: bool) -> Result<(), String> {
+    crate::autostart::set(on)?;
+    state(app).set_setting("autoStartOn", on.into());
+    Ok(())
+}
+
+/// 켤 때: 켜 두었는데 Run 값이 지워졌거나(손으로 다시 깔기) 다른 자리를 가리키면 다시 쓴다.
+///   설정이 없으면(예전 판) Run 값이 있는지로 이어받는다. 끈 것(autoStartOn: false)은 건드리지 않는다
+pub fn keep_auto_start(app: &AppHandle) {
+    let want = state(app).setting("autoStartOn");
+    if auto_start(app)["available"] != true || want == false {
+        return;
+    }
+    if crate::autostart::keep(want == true) && want.is_null() {
+        state(app).set_setting("autoStartOn", true.into());
+    }
 }
 
 /// Google Drive 에 연결할 때: 자동 실행을 켠다 — PC 가 켜져 있는 동안 받은 메모 · PC 다리가 늘 돌게.
@@ -679,7 +697,7 @@ pub fn ensure_auto_start(app: &AppHandle) {
     if auto_start(app)["available"] != true || state(app).setting("autoStartSet") == true {
         return;
     }
-    if let Err(err) = app.autolaunch().enable() {
+    if let Err(err) = set_auto_start(app, true) {
         elog!("자동 실행을 켜지 못했어요: {err}");
         return;
     }
@@ -758,8 +776,7 @@ pub fn handle(app: &AppHandle, label: &str, channel: &str, args: &[Value]) -> Op
         }
         "app:set-auto-start" => {
             if auto_start(app)["available"] == true {
-                let al = app.autolaunch();
-                if let Err(err) = if crate::settings::truthy(args.first()) { al.enable() } else { al.disable() } {
+                if let Err(err) = set_auto_start(app, crate::settings::truthy(args.first())) {
                     elog!("자동 실행을 바꾸지 못했어요: {err}");
                 }
                 state(app).set_setting("autoStartSet", true.into());
