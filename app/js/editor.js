@@ -273,7 +273,7 @@ function mediaView(node, view, getPos) {
   if (title && !album && !pdfThumb) dom.title = title;
   if (pdfThumb) warmPdf();
   // 크기 (설명 끝의 "|50%" — media-resize.js 로 끌어서 바꾼다). 묶음 사진은 묶음 모양 그대로
-  const w = album ? null : mediaWidthOf(alt);
+  const w = album || pdfThumb ? null : mediaWidthOf(alt); // 문서 썸네일의 크기는 카드 전체에 (media-resize.js)
   if (w) {
     dom.classList.add('mk-sized');
     dom.style.width = `${w}%`;
