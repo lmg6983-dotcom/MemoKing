@@ -390,6 +390,7 @@ pub fn track(app: &AppHandle, id: &str, win: &WebviewWindow) {
         WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
             wm().closing_notes.insert(label.clone());
+            forget_open(&app, &label);
             close_stack(&app, &id);
             let Some(w) = app.get_webview_window(&label) else { return };
             hide_note(&app, &w);
@@ -2261,7 +2262,16 @@ fn grow_width(app: &AppHandle, label: &str, extra: &Value) -> Value {
 ///   닫는 중으로 적어 두어 그사이 같은 메모를 열면 이 창 대신 새 창이 뜬다
 fn hide_closing(app: &AppHandle, w: &WebviewWindow) {
     wm().closing_notes.insert(w.label().to_string());
+    forget_open(app, w.label());
     hide_note(app, w);
+}
+
+/// 닫기 시작한 메모는 바로 "열린 메모"에서 뺀다 — 창이 없어질 때(남은 저장 · PDF 바꾸기 뒤)까지 기다리면 그사이 PC 를 끄거나
+///   업데이트로 다시 켰을 때 닫은 메모가 다시 떴다. 끝내기(알림 영역)로 닫는 창은 다음에 다시 열도록 남긴다. 다시 열면 shown 이 되살린다
+fn forget_open(app: &AppHandle, label: &str) {
+    if let Some(id) = note_id(app, label).filter(|_| !crate::os::quitting()) {
+        crate::os::set_open(app, &id, false);
+    }
 }
 
 /// 메모 창 × · Ctrl+W: 스택이면 탭 모두 함께 숨긴다 (CloseRequested 가 스택을 모두 닫으므로)

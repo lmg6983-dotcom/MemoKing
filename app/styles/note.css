@@ -208,9 +208,9 @@ body[data-color="yellow"] .mk-doc blockquote { border-left-color: var(--note-tex
 .mk-doc pre { padding: 12px 14px; border-radius: 14px; background: var(--note-hover); font-family: ui-monospace, Consolas, Menlo, "Roboto Mono", "Droid Sans Mono", "DejaVu Sans Mono", "Pretendard Variable", Pretendard, monospace; font-size: 0.9em; line-height: 1.6; overflow-x: auto; }
 .mk-doc pre code { padding: 0; background: none; }
 .mk-doc hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--note-text) 15%, transparent); margin: 1.2em 0; }
-.mk-doc a { color: inherit; text-decoration: underline; text-decoration-color: var(--note-accent); text-underline-offset: 2px; }
-/* 노랑 메모 위에서는 노랑 강조가 묻히므로 글자색 계열로 (어두운 화면의 노랑 메모에서는 검정이 묻혀 밝게 — 글자색 · 흐린 글자색이 따라 바뀐다) */
-body[data-color="yellow"] .mk-doc a { text-decoration-color: var(--note-muted); }
+/* 링크: 글자색은 그대로, 굵은 파란 밑줄 — 메모 색 밑줄은 노랑 메모에서 회색이 되어 그냥 검정 밑줄처럼 보였다 (어두운 화면은 밝은 파랑) */
+.mk-doc a { --link-line: var(--ok-blue-600); color: inherit; text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .mk-doc a { --link-line: var(--ok-blue-400); } }
 .mk-doc .ProseMirror-selectednode { outline: 2px solid var(--note-accent); outline-offset: 2px; border-radius: 4px; }
 /* 메모 창이 비활성(다른 창으로 감)이면 고른 내용의 테두리는 없다 — 활성 창의 선택과 헷갈리지 않게 */
 body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .mk-ink.ProseMirror-selectednode img { outline: none; }
@@ -2745,7 +2745,7 @@ body.mk-block-dragging .mk-doc p.mk-block-lift > .mk-image.mk-sized { box-shadow
   .mk-doc p:has(> img.mk-pdf-thumb) > img.mk-pdf-thumb:hover { filter: brightness(0.95); }
 }
 /* 문서 칩 + PDF 첫 쪽(바꾸는 동안은 임시 칸): 동영상처럼 한 덩어리 카드. 위는 이름 줄(칩), 아래는 첫 쪽, 테두리 · 둥글기 · 그림자는 카드 하나에 */
-.mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { display: flex; flex-direction: column; width: min(100%, 360px); margin: 6px 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--line, color-mix(in oklab, var(--ok-gray-1000) 12%, transparent)), 0 2px 8px color-mix(in oklab, var(--ok-gray-1000) 12%, transparent); }
+.mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { display: flex; flex-direction: column; width: min(100%, 360px); max-width: min(100%, 360px); min-width: min(100%, 160px); margin: 6px 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--line, color-mix(in oklab, var(--ok-gray-1000) 12%, transparent)), 0 2px 8px color-mix(in oklab, var(--ok-gray-1000) 12%, transparent); }
 /* 이름 줄도 첫 쪽과 같은 불투명 종이 — 반투명 칩 바탕이 흰 쪽과 따로 놀던 것. 어두운 화면은 불투명한 어두운 판 */
 .mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { --doc-head-bg: var(--ok-gray-0); --doc-head-fg: var(--ok-gray-850); --doc-head-line: color-mix(in oklab, var(--ok-gray-1000) 8%, transparent); background: var(--ok-gray-0); }
 @media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { --doc-head-bg: var(--ok-gray-850); --doc-head-fg: var(--ok-gray-50); --doc-head-line: color-mix(in oklab, var(--ok-gray-0) 8%, transparent); } }

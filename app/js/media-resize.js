@@ -2,11 +2,31 @@
 //   PC: 마우스를 올리면 손잡이가 나타난다. 휴대폰: 내용을 눌러 단추 줄(복사 · 저장 · 지우기)이 뜰 때 함께 (delete-button.js 의 mk:tools)
 //   크기는 그 줄 폭의 % 로 설명 끝에 "|50%" 로 저장 (core/memo-file.js withMediaWidth) — 25 · 33 · 50 · 66 · 75 · 100% 가까이에서 딱 붙는다
 //   손잡이를 두 번 누르면 원래(줄 폭에 맞춤)로. 끄는 동안 위에 지금 크기 (50%)
-import { Plugin, PluginKey } from '../vendor/milkdown.js';
+import { Plugin, PluginKey, Decoration, DecorationSet } from '../vendor/milkdown.js';
 import { haptic } from './dom.js';
-import { mediaWidthOf, withMediaWidth, MIN_MEDIA_PCT } from './core/memo-file.js';
+import { mediaWidthOf, withMediaWidth, pdfOfTitle, MIN_MEDIA_PCT } from './core/memo-file.js';
 
 const SEL = '.mk-image:not(.mk-album-img), .mk-video';
+// 문서 카드 (파일 칩 + PDF 첫 쪽 한 문단): 손잡이는 카드 전체에 붙고 카드가 통째로 줄고 커진다 — 크기는 썸네일 설명에 그대로
+const CARD = 'p:has(> img.mk-pdf-thumb)';
+const CARD_MAX_PX = 360; // note.css 문서 카드 폭 — 이보다 크게는 늘지 않는다 (원래 크기)
+const boxOf = (el) => el?.closest?.(CARD) ?? el?.closest?.(SEL);
+const mediaOf = (box) => (box.matches(SEL) ? box : box.querySelector('img.mk-pdf-thumb'));
+// 카드 폭은 문단에 (썸네일 그림이 아니라) — 그림 설명의 "|50%" 를 문단 꾸밈으로.
+//   끄는 동안의 폭도 꾸밈으로 (preview: 그림 자리 · %) — 편집기가 그린 문단을 손으로 바꾸면 편집기가 문단을 다시 그려 손잡이가 떨어진다
+function cardWidths(doc, preview) {
+  const decos = [];
+  doc.descendants((node, pos) => {
+    if (node.type.name !== 'paragraph') return true;
+    node.forEach((child, offset) => {
+      if (child.type.name !== 'image' || !pdfOfTitle(child.attrs.title)) return;
+      const w = preview?.pos === pos + 1 + offset ? preview.pct : mediaWidthOf(child.attrs.alt);
+      if (w) decos.push(Decoration.node(pos, pos + node.nodeSize, { style: `width: ${w}%` }));
+    });
+    return false;
+  });
+  return DecorationSet.create(doc, decos);
+}
 const SNAPS = [25, 33, 50, 66, 75, 100];
 const mediaResizeKey = new PluginKey('memoking-media-resize');
 
@@ -15,6 +35,14 @@ const el = (tag, cls) => Object.assign(document.createElement(tag), { className:
 export function mediaResizePlugin() {
   return new Plugin({
     key: mediaResizeKey,
+    state: {
+      init: (_config, state) => cardWidths(state.doc),
+      apply: (tr, old) => {
+        const preview = tr.getMeta(mediaResizeKey);
+        return tr.docChanged || preview !== undefined ? cardWidths(tr.doc, preview) : old;
+      },
+    },
+    props: { decorations: (state) => mediaResizeKey.getState(state) },
     view(view) {
       const layer = el('div', 'mk-resize');
       layer.hidden = true;
@@ -28,8 +56,9 @@ export function mediaResizePlugin() {
       let drag = null;
       let hideTimer = 0;
 
-      const posOf = (dom) => {
+      const posOf = (box) => {
         try {
+          const dom = mediaOf(box);
           let pos = view.posAtDOM(dom, 0);
           for (const p of [pos, pos - 1]) if (view.state.doc.nodeAt(p)?.type.name === 'image') return p;
         } catch {
@@ -59,13 +88,14 @@ export function mediaResizePlugin() {
         const box = scroller?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
         layer.classList.toggle('clipped', !drag && (r.bottom > box.bottom - 4 || r.bottom < box.top + 12)); // 모서리가 보이는 칸 밖이면 손잡이만 숨긴다
       };
-      const show = (dom) => {
+      const show = (media) => {
+        const dom = boxOf(media);
         clearTimeout(hideTimer);
         if (!view.editable || drag) return;
         if (target !== dom) {
-          target?.classList.remove('mk-resize-on');
+          if (target) mediaOf(target)?.classList.remove('mk-resize-on');
           target = dom;
-          target.classList.add('mk-resize-on');
+          mediaOf(target).classList.add('mk-resize-on');
           layer.classList.toggle('video', dom.classList.contains('mk-video')); // 동영상: 오른쪽 아래의 전체 화면 단추와 겹치지 않게 손잡이를 바깥으로
           scroller = scrollerOf(dom);
         }
@@ -79,7 +109,7 @@ export function mediaResizePlugin() {
         const go = () => {
           layer.classList.remove('in');
           layer.hidden = true;
-          target?.classList.remove('mk-resize-on');
+          if (target) mediaOf(target)?.classList.remove('mk-resize-on');
           target = null;
         };
         if (now) go();
@@ -89,7 +119,7 @@ export function mediaResizePlugin() {
       // PC: 마우스를 올리면
       const onMove = (e) => {
         if (e.pointerType !== 'mouse' || drag) return;
-        const t = e.target instanceof Element ? e.target.closest(SEL) : null;
+        const t = e.target instanceof Element ? boxOf(e.target) : null;
         if (t && view.dom.contains(t)) show(t);
         else if (target && !layer.contains(e.target)) hide();
       };
@@ -125,10 +155,12 @@ export function mediaResizePlugin() {
         if (pos < 0) return;
         const base = baseWidth(target);
         const r = target.getBoundingClientRect();
-        drag = { x: e.clientX, y: e.clientY, w: r.width, ratio: r.height ? r.width / r.height : 1, base, pos, pct: null, snapped: null, id: e.pointerId };
+        const card = !target.matches(SEL);
+        const max = card ? Math.min(100, (CARD_MAX_PX / base) * 100) : 100;
+        drag = { x: e.clientX, y: e.clientY, w: r.width, ratio: r.height ? r.width / r.height : 1, base, max, card, pos, pct: null, snapped: null, id: e.pointerId };
         e.currentTarget.setPointerCapture?.(e.pointerId);
         layer.classList.add('dragging');
-        target.classList.add('mk-sized');
+        if (!card) target.classList.add('mk-sized');
         document.body.classList.add('mk-resizing');
         badge.textContent = `${Math.round((drag.w / base) * 100)}%`;
       };
@@ -141,12 +173,14 @@ export function mediaResizePlugin() {
         let pct = ((drag.w + dx) / drag.base) * 100;
         const snap = SNAPS.find((s) => Math.abs(s - pct) < 2.5);
         if (snap) pct = snap;
-        pct = Math.round(Math.min(100, Math.max(MIN_MEDIA_PCT, pct)));
+        pct = Math.round(Math.min(drag.max, Math.max(MIN_MEDIA_PCT, pct)));
+        if (pct >= Math.floor(drag.max)) pct = 100; // 문서 카드는 원래 폭이 가장 크다 (크기 표시를 지운다)
         if (snap && snap !== drag.snapped) haptic(6); // 딱 붙을 때 손끝에 (휴대폰)
         drag.snapped = snap ?? null;
         drag.pct = pct;
-        target.style.width = `${pct}%`;
-        badge.textContent = pct === 100 ? '꽉 차게' : `${pct}%`;
+        if (drag.card) view.dispatch(view.state.tr.setMeta(mediaResizeKey, { pos: drag.pos, pct }).setMeta('addToHistory', false));
+        else target.style.width = `${pct}%`;
+        badge.textContent = pct === 100 ? (drag.card ? '원래 크기' : '꽉 차게') : `${pct}%`;
         place();
       };
       const end = (e) => {
@@ -159,7 +193,8 @@ export function mediaResizePlugin() {
         const node = view.state.doc.nodeAt(pos);
         if (node?.type.name !== 'image') return;
         const alt = withMediaWidth(node.attrs.alt, pct);
-        if (alt !== node.attrs.alt) view.dispatch(view.state.tr.setNodeMarkup(pos, null, { ...node.attrs, alt }));
+        const tr = view.state.tr.setMeta(mediaResizeKey, null); // 끄는 동안의 카드 폭을 거둔다
+        view.dispatch(alt !== node.attrs.alt ? tr.setNodeMarkup(pos, null, { ...node.attrs, alt }) : tr.setMeta('addToHistory', false));
         reattach(pos);
       };
       // 크기를 바꾸면 그 그림이 새로 그려진다 — 새 그림에 손잡이를 다시 붙여 이어서 맞출 수 있게 (휴대폰에서 다시 꾹 누르지 않게)
