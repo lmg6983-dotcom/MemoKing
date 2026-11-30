@@ -587,7 +587,7 @@ function tagRanges(doc) {
 // 한국어 글쓰기 · 태그와 부딪히는 마크다운 단축 입력은 끈다 (서식은 서식 도구로):
 //   "# "  → 제목: # 는 태그
 //   "_글_" → 기울임: 한글 바로 뒤의 _ 도 단어 경계로 쳐 "#업무_템플릿_" 같은 태그가 기울임으로 바뀌고 _ 가 사라졌다
-//   "~글~" → 취소선: 물결 하나도 받아 "네~ 알겠어요~" 처럼 흔히 쓰는 말이 취소선으로 바뀌었다
+//   "~글~" → 취소선: 물결 하나도 받아 "네~ 알겠어요~" 처럼 흔히 쓰는 말이 취소선으로 바뀌었다 (붙여 넣기 · 다시 열기는 아래 singleTilde)
 const OFF_RULES = new Set(['InputRule<wrapInHeadingInputRule>', 'InputRule<emphasis>|Underscore', 'InputRule<strikethrough>']);
 
 const tagHighlightKey = new PluginKey('memoking-tags');
@@ -2419,6 +2419,8 @@ export async function createNoteEditor(root, { markdown, onChange, onState, onEm
         rule: '-',
         handlers: { ...prev.handlers, ...stringifyHandlers },
       }));
+      // 물결 하나(~글~)는 취소선이 아니라 글자로 읽는다 — 붙여 넣거나 다시 연 "4~5℃ · 11시~3시" 의 물결이 사라지고 사이에 줄이 그어졌다 (취소선 저장은 ~~글~~)
+      ctx.set(gfm.find((p) => p.meta?.displayName === 'RemarkConfig<remarkGFMPlugin>').key, { singleTilde: false });
       ctx.update(editorViewOptionsCtx, (prev) => ({
         ...prev,
         attributes: { class: 'mk-doc', spellcheck: 'false', 'aria-label': '메모 내용' },
