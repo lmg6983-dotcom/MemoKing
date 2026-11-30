@@ -1,7 +1,7 @@
-// 글 속 날짜로 일정 만들기 — "내일 오후 3시 치과" 같은 말에 점선 밑줄, 그 말을 누르면(또는 커서를 옮기면)
+// 글 속 날짜로 일정 만들기 — "내일 오후 3시 치과" 같은 말에 점선 밑줄, 그 말을 누르면
 // 바로 아래에 "일정 추가: 내일 오후 3:00" 단추 (달력 아이콘). 누르면 일정 창(event-editor.js)에서 이름(치과)과
 // 미리 알림(30분 전 · 하루 전 …)을 고르고 저장 — 구글 캘린더처럼 일정 시각이 아니라 "미리" 알린다.
-//   치는 중에는 단추를 띄우지 않는다 (누르거나 화살표로 옮겼을 때만) · 이미 일정이 있으면 밑줄이 실선 + "일정 있어요"
+//   누른 때만 단추 — 메모를 열거나 치거나 화살표로 지나갈 때는 띄우지 않는다 (열 때 커서가 날짜 위면 화면을 가렸다) · 이미 일정이 있으면 밑줄이 실선 + "일정 있어요"
 //   PC·휴대폰 같은 코드. 날짜 찾기는 core/date-detect.js (한국어) + chrono (영어, MIT)
 import { Plugin, PluginKey, Decoration, DecorationSet } from '../vendor/milkdown.js';
 import { casual as chrono } from '../vendor/chrono.js';
@@ -134,15 +134,12 @@ class DateChip {
     this.isSet = isSet;
     this.chip = null;
     this.current = null;
-    this.typing = false;
+    this.armed = false; // 날짜를 눌러 커서가 그리로 갔다 — 이때만 단추
+    this.pointer = false; // 방금 눌렀다 (다음 커서 옮김이 누르기 때문인지)
     // 메모를 열어 둔 사이 시각이 지나면 밑줄도 거둔다 (지난 "3시 회의" 에 일정 추가 단추가 남지 않게)
     this.tick = setInterval(() => !this.view.isDestroyed && !this.suspended && refreshDateRemind(this.view), 60_000);
-    // 누르기·화살표로 커서를 옮겼을 때만 단추 — 치는 중(글이 바뀐 직후)에는 띄우지 않는다
-    this.onPointer = () => (this.typing = false);
-    this.onKey = (e) => {
-      if (/^(Arrow|Home|End|Page)/.test(e.key)) this.typing = false;
-      else if (e.key === 'Escape' && this.chip) this.hide();
-    };
+    this.onPointer = () => (this.pointer = this.armed = true);
+    this.onKey = (e) => e.key === 'Escape' && this.chip && this.hide();
     view.dom.addEventListener('pointerdown', this.onPointer);
     view.dom.addEventListener('keydown', this.onKey);
     this.onScroll = () => this.place();
@@ -152,8 +149,10 @@ class DateChip {
 
   update(view, prev) {
     this.view = view;
-    if (prev && !prev.doc.eq(view.state.doc)) this.typing = true;
     const sel = view.state.selection;
+    if (!prev || !prev.selection.eq(sel)) this.armed = this.pointer; // 누르지 않고 옮긴 커서 (열기 · 화살표 · 되돌리기)
+    this.pointer = false;
+    if (prev && !prev.doc.eq(view.state.doc)) this.armed = false; // 치는 중
     const decos = dateRemindKey.getState(view.state);
     // 처음 밑줄이 생긴 때 한 번만: 무슨 뜻인지
     if (!this.hinted && view.editable && decos && decos.find().length) {
@@ -164,7 +163,7 @@ class DateChip {
       }, 900);
     }
     if (this.suspended) return this.hide();
-    const hit = sel.empty && view.editable && !this.typing && decos
+    const hit = sel.empty && view.editable && this.armed && decos
       ? decos.find(sel.from, sel.from).find((d) => sel.from >= d.from && sel.from <= d.to)
       : null;
     if (!hit) return this.hide();
@@ -201,7 +200,7 @@ class DateChip {
         repeatLabel: c.repeat ? repeatLabel(c.repeat, c.at) : null,
       });
       this.suspended = false;
-      this.typing = true; // 창을 닫은 뒤 같은 자리에 단추가 바로 다시 뜨지 않게 (커서를 옮기면 다시)
+      this.armed = false; // 창을 닫은 뒤 같은 자리에 단추가 바로 다시 뜨지 않게 (다시 누르면)
       if (!picked) return;
       const ok = await this.onAdd({ ...picked, repeat: c.repeat, text: c.text });
       if (ok !== false) refreshDateRemind(this.view);
