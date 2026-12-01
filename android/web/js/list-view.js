@@ -252,7 +252,6 @@ function renderCard(memo) {
     const tagSet = new Set((memo.tags ?? []).map((t) => t.toLocaleLowerCase('ko')));
     const clean = (s) => shortUrls(s).replace(/(^|\s)#([^\s#]+)/g, (m, sp, t) => (tagSet.has(t.toLocaleLowerCase('ko')) ? sp : m)).replace(/\s{2,}/g, ' ').trim();
     const lines = cardPreviewLines(memo, clean); // 할 일이 든 메모는 줄로 (☐ · ☑ — PC 와 같음)
-    preview.classList.toggle('lines', Boolean(lines));
     preview.textContent = lines ?? clean(memo.preview);
     if (preview.textContent) card.append(preview);
   }
