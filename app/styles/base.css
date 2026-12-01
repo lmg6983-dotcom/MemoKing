@@ -503,8 +503,8 @@ dialog.dialog::backdrop { transition: background-color 0.18s ease-out, overlay 0
   box-shadow: 0 1px 2px color-mix(in oklab, var(--ok-gray-1000) 32%, transparent);
   transition: transform 0.15s;
 }
-.switch:checked { background: var(--text-strong); } /* 켜진 스위치는 진한 무채색 — 포인트색은 주요 동작에만 */
-.switch:checked::after { transform: translateX(16px); background: var(--ok-gray-0); }
+.switch:checked { background: var(--brand-yellow); } /* 켜진 스위치는 메모킹 노랑 — 진한 무채색은 설정 화면에서 무겁게 보였다 */
+.switch:checked::after { transform: translateX(16px); background: var(--ok-gray-0); box-shadow: 0 1px 3px color-mix(in oklab, var(--ok-gray-1000) 28%, transparent); } /* 노란 바탕 위 흰 손잡이가 묻히지 않게 */
 .switch:disabled { opacity: 0.4; cursor: not-allowed; }
 /* 어두운 화면: 꺼진 스위치의 손잡이는 밝게 (어두운 바탕 · 어두운 손잡이면 스위치가 있는지도 안 보였다) */
 @media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .switch:not(:checked)::after { background: var(--ok-gray-200); } }

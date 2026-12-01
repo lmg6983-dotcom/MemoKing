@@ -1309,7 +1309,7 @@ function fillSettingsFromPhone() {
   $('use-internal-2').hidden = synced || Boolean(info.vault?.internal);
   $('change-vault').hidden = synced;
   $('change-vault').textContent = info.vault?.drive ? '휴대폰 폴더 선택' : '위치 변경';
-  $('vault-hint').textContent = synced ? 'Google Drive 동기화가 이 폴더를 맞추고 있어요. 다른 폴더를 쓰려면 먼저 연결을 끊어 주세요.' : 'PC와 함께 쓰려면 Google Drive를 연결해 주세요.';
+  $('vault-hint').textContent = synced ? 'Google Drive 동기화가 맞추는 폴더예요. 바꾸려면 먼저 연결을 끊어요' : 'PC와 함께 쓰려면 Google Drive를 연결해요';
   $('vault-hint').hidden = !synced && Boolean(info.vault?.drive);
   $('version').textContent = `메모킹 ${info.version}`;
   refreshUpdateRow(info.version);
@@ -1320,7 +1320,7 @@ function fillSettingsFromPhone() {
   renderDrive();
   $('rec-stt').checked = recorder.sttOn();
   $('rec-stt-note').textContent = recorder.sttReady()
-    ? '말하는 내용을 휴대폰의 Google 음성 인식으로 바로 글로 받아써요'
+    ? '말하는 대로 바로 글로 받아써요'
     : '이 휴대폰은 Google 음성 인식(안드로이드 13 이상)을 쓸 수 없어 녹음만 해요';
   $('rec-stt').disabled = !recorder.sttReady();
   refreshSpeakerRow();
@@ -1339,7 +1339,7 @@ function openSettings() {
       closeSheet($('settings-sheet'));
       list.openHelper();
     },
-    quietNote: '업무 시간 밖에는 Work 메모의 알림을 울리지 않아요. 상단 고정한 메모의 알림은 늘 울려요',
+    quietNote: '업무 시간 밖 Work 알림은 울리지 않아요 (상단 고정은 울림)',
   });
   openSheet($('settings-sheet'));
   const my = ++settingsSeq;
@@ -1356,7 +1356,7 @@ function refreshSpeakerRow(progress) {
   const ready = st.speaker === 'ready';
   $('spk-note').textContent = busy
     ? `데이터를 받는 중 ${progress ?? 0}%`
-    : `녹음이 끝난 뒤 "화자 1:" 처럼 이름표를 붙여요${ready ? '' : ` (켜면 데이터 ${(st.speakerSize ?? '약 28MB').replace('약 ', '')}를 받아요)`}`;
+    : `녹음 뒤 "화자 1:" 처럼 이름표를 붙여요${ready ? '' : ` (데이터 ${(st.speakerSize ?? '약 28MB').replace('약 ', '')})`}`;
   $('spk-switch').checked = busy || (ready && st.speakerOn);
   $('spk-switch').disabled = busy;
 }

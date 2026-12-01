@@ -184,6 +184,25 @@
         <button id="client-edit" class="link-btn">연결 정보(OAuth 클라이언트) 바꾸기</button>
       </details>
     </section>
+    <section class="set-sec" aria-labelledby="set-daily">
+      <h3 class="set-title" id="set-daily">자주 쓰는 기능</h3>
+      <label class="setting-row">
+        <input type="checkbox" id="quick-memo" class="switch" role="switch">
+        <span>매직 카피 <small id="quick-memo-note">고른 내용을 바로 메모로, 두 번 누르면 화면 캡처</small></span>
+      </label>
+      <label class="setting-row">
+        <input type="checkbox" id="history-enabled" class="switch" role="switch">
+        <span>Windows 알림 모아두기 <small title="모을 앱은 알림 보관함 위 “모을 앱” 버튼에서 골라요">카카오톡 등 다른 앱 알림을 알림 보관함에 모아요</small></span>
+      </label>
+      <label class="setting-row">
+        <input type="checkbox" id="auto-start" class="switch" role="switch">
+        <span>PC를 켜면 메모킹 자동 실행 <small id="auto-start-note"></small></span>
+      </label>
+    </section>
+    <section class="set-sec" aria-labelledby="set-mode">
+      <h3 class="set-title" id="set-mode">Work / Life <small>일할 때 메모와 일상 메모를 나눠 봐요</small></h3>
+      <div id="work-settings"></div>
+    </section>
     <section class="set-sec" aria-labelledby="set-trash">
       <h3 class="set-title" id="set-trash">휴지통</h3>
       <div class="setting-row nav-row">
@@ -207,25 +226,6 @@
         <span>단축키 바꾸기 <small>매직 카피 · 메모 목록 · 메모 창 기능의 키를 한곳에서</small></span>
         <button type="button" class="btn nav-act" id="keymap-open">단축키 설정하기</button>
       </div>
-    </section>
-    <section class="set-sec" aria-labelledby="set-daily">
-      <h3 class="set-title" id="set-daily">자주 쓰는 기능</h3>
-      <label class="setting-row">
-        <input type="checkbox" id="quick-memo" class="switch" role="switch">
-        <span>매직 카피 <small id="quick-memo-note">고른 내용을 바로 메모로, 두 번 누르면 화면 캡처</small></span>
-      </label>
-      <label class="setting-row">
-        <input type="checkbox" id="history-enabled" class="switch" role="switch">
-        <span>Windows 알림 모아두기 <small title="모을 앱은 알림 보관함 위 “모을 앱” 버튼에서 골라요">카카오톡 등 다른 앱 알림을 알림 보관함에 모아요</small></span>
-      </label>
-      <label class="setting-row">
-        <input type="checkbox" id="auto-start" class="switch" role="switch">
-        <span>PC를 켜면 메모킹 자동 실행 <small id="auto-start-note"></small></span>
-      </label>
-    </section>
-    <section class="set-sec" aria-labelledby="set-mode">
-      <h3 class="set-title" id="set-mode">Work / Life <small>일할 때 메모와 일상 메모를 나눠 봐요</small></h3>
-      <div id="work-settings"></div>
     </section>
     <section class="set-sec" aria-labelledby="set-stt">
       <h3 class="set-title" id="set-stt">음성 녹음과 받아쓰기 <small>인터넷 없이 이 PC 안에서</small></h3>
