@@ -268,11 +268,14 @@ svg { width: 20px; height: 20px; flex: none; }
 .setting-row.nav-row { position: relative; cursor: pointer; }
 .setting-row.nav-row > .btn.nav-act {
   position: static !important; flex: none; width: 20px; min-width: 0 !important; height: 20px; padding: 0 !important; margin-left: auto;
-  background: var(--text-faint) !important; box-shadow: none !important; font-size: 0; color: transparent;
+  background: transparent !important; box-shadow: none !important; font-size: 0; color: transparent;
+}
+/* › 는 단추가 아니라 ::before 에만 그린다 — 단추에 mask 를 씌우면 줄 전체 덮개(::after)까지 20px › 모양으로 잘려, 줄 글자를 눌러도 아무 일이 없었다 */
+.setting-row.nav-row > .btn.nav-act::before {
+  content: ""; display: block; position: static !important; width: 20px !important; height: 20px !important; transform: none !important; background: var(--text-faint); /* 휴대폰 손가락 자리 넓히기 ::before(mobile.css)가 옮기지 않게 — 누르는 자리는 줄 전체 덮개가 맡는다 */
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5 13 10l-5.5 5.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5 13 10l-5.5 5.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
 }
-.setting-row.nav-row > .btn.nav-act::before { display: none !important; }
 .setting-row.nav-row > .btn.nav-act::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .setting-row.nav-row > .btn.nav-act:disabled { opacity: 0.4; }
 .setting-row.nav-row:has(> .nav-act:disabled) { cursor: default; }
