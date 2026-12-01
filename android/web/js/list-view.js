@@ -328,7 +328,7 @@ function renderCard(memo) {
 let lastCols = 0;
 function columnsFor(width) {
   if (layout === 'rows') return 1;
-  return width >= 900 ? 4 : width >= 600 ? 3 : width >= 300 ? 2 : 1; // 폴더 목록 옆 좁은 자리(휴대폰)는 한 줄
+  return width >= 900 ? 4 : width >= 600 ? 3 : width >= 340 ? 2 : 1; // 폴더 목록 옆 · 좁은 화면(커버 화면 등)은 한 줄 — 2열이면 한 장이 140px 남짓으로 좁았다
 }
 
 // 지금 목록에 쌓인 메모 (빠진 것만 있으면 그 카드만 들어낸다 — 아래 layoutCards)
@@ -541,6 +541,10 @@ function setFolder(name) {
   } catch {
     // 이번만
   }
+  if (sideOverlay) { // 좁은 화면에서 띄운 폴더 목록은 고르면 닫는다
+    sideOverlay = false;
+    applyFolderSide();
+  }
   if (!changed) return render();
   markCurrentFolder(el.folderSide, name);
   haptic(5);
@@ -570,7 +574,20 @@ try {
   // 정하지 않음
 }
 let sideSliding = false;
-const sideShown = () => (sideWanted ?? (folders().length > 0 || secretFolders().length > 0)) && !state.query;
+// 좁은 화면(폴드 커버 화면 등 400px 아래): 폴더 목록이 자리를 차지하면 카드가 170px 남짓으로 좁아져 — 기본으로 접고,
+//   폴더 단추로 펴면 카드 위에 떠서 열린다 (기억하지 않음 · 폴더를 고르거나 밖을 누르면 닫힘)
+const narrowMq = matchMedia('(max-width: 399px)');
+let sideOverlay = false;
+const sideShown = () => (narrowMq.matches ? sideOverlay : sideWanted ?? (folders().length > 0 || secretFolders().length > 0)) && !state.query;
+narrowMq.addEventListener('change', () => {
+  sideOverlay = false;
+  render();
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!sideOverlay || el.folderSide.contains(e.target) || el.folderBtn.contains(e.target)) return;
+  sideOverlay = false;
+  applyFolderSide();
+}, true);
 /** 연 비밀 폴더 — 폴더 목록의 '비밀 폴더' 묶음 */
 /** 화면에 쓸 폴더 이름 (비밀 폴더는 secret:<id> 대신 그 이름) */
 const folderLabel = (name) => secretFolders().find((f) => f.name === name)?.label ?? name;
@@ -580,7 +597,9 @@ const secretFolders = () => (app.vault?.secretFolders?.() ?? []).map((f) => ({ .
 function applyFolderSide() {
   const shown = sideShown();
   if (!sideSliding) el.folderSide.hidden = !shown;
-  el.screen.classList.toggle('has-side', shown);
+  el.screen.classList.toggle('has-side', shown && !narrowMq.matches);
+  el.screen.classList.toggle('side-overlay', shown && narrowMq.matches);
+  if (shown && narrowMq.matches) el.folderSide.style.setProperty('--side-top', `${Math.round(el.search.getBoundingClientRect().bottom + 8)}px`); // 검색 줄 바로 아래에 뜬다
   el.folderBtn.setAttribute('aria-pressed', String(shown));
   el.folderBtn.setAttribute('aria-label', shown ? '폴더 목록 접기' : '폴더 목록 펴기');
 }
@@ -612,6 +631,15 @@ async function newFolder() {
 // 접고 펼 때 목록이 옆에서 미끄러져 나오고 들어간다 (카드 자리도 함께 밀린다)
 el.folderBtn.addEventListener('click', async () => {
   if (sideSliding) return;
+  if (narrowMq.matches) { // 좁은 화면: 카드 위에 띄웠다 거둔다 (카드 자리는 그대로)
+    sideOverlay = !sideShown();
+    if (state.query && sideOverlay) {
+      el.search.value = '';
+      runSearch();
+    }
+    haptic(5);
+    return applyFolderSide();
+  }
   sideWanted = !sideShown();
   if (state.query && sideWanted) {
     el.search.value = ''; // 검색 중에 펴면 검색을 푼다 (폴더는 검색하지 않을 때만)

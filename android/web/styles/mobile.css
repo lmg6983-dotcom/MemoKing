@@ -458,6 +458,10 @@ body:has(#note-screen:not([hidden])) .hint-bubble.bottom { bottom: calc(150px + 
   scroll-snap-type: x proximity;
 }
 .note-screen .format-items::-webkit-scrollbar { display: none; }
+/* 넘치면 밀어 볼 쪽 끝을 흐리게 (note-view.js markFormatEdges) */
+.note-screen .format-items[data-more="right"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.note-screen .format-items[data-more="left"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
+.note-screen .format-items[data-more="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
 .note-screen .format-items:has(:focus-visible) { scroll-snap-type: none; } /* Tab 으로 옮길 때는 걸쇠가 단추를 반쯤 밖으로 되돌리지 않게 */
 .note-screen .format-bar button { min-width: var(--tap); height: var(--tap); border-radius: 10px; font-size: 15px; }
 .note-screen .format-bar button svg { width: 21px; height: 21px; }
@@ -1387,6 +1391,10 @@ body.picking #fab { display: none; }
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); background: var(--bg);
 }
 #view-memos > .folder-side[hidden] { display: none; }
+/* 좁은 화면: 카드 자리를 빼앗지 않고 카드 위에 떠서 (list-view.js narrowMq) */
+.list-screen.side-overlay #view-memos > .folder-side { position: fixed; left: 0; top: var(--side-top, 128px); z-index: 30; width: min(220px, 70vw); height: auto; max-height: calc(100dvh - 200px); padding: 8px; border: 0; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; background: var(--surface-1, var(--bg)); box-shadow: var(--shadow-pop); animation: mk-slide-in-left 0.16s var(--ease-out); }
+@keyframes mk-slide-in-left { from { opacity: 0; transform: translateX(-12px); } }
+@media (prefers-reduced-motion: reduce) { .list-screen.side-overlay #view-memos > .folder-side { animation: none; } }
 .list-screen.has-side .cards { padding-left: 8px; }
 .folder-side .mf-list { flex: none; gap: 0; }
 /* 줄 사이 아주 옅은 선 (iOS 목록처럼 — 폴더 경계가 또렷하게). 고른 줄 · 머리글 둘레는 빼고 */
