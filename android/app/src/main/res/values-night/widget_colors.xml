@@ -7,7 +7,7 @@
     <color name="widget_purple">#FF382B4D</color>
     <color name="widget_blue">#FF15364F</color>
     <color name="widget_gray">#FF35322E</color>
-    <color name="widget_charcoal">#FF2E3036</color> <!-- 앱의 검정 메모 먹색 (base.css --charcoal-bg) -->
+    <color name="widget_charcoal">#FF2E3036</color> <!-- 앱의 검정 메모 먹색 (base.css charcoal-bg) -->
     <color name="widget_text">#FFF5F5F5</color>
     <color name="widget_muted">#94F5F5F5</color>
 </resources>
