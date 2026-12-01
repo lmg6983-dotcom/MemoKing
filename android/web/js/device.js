@@ -28,6 +28,17 @@ export function writeDevice(st, folder) {
   const prev = fs.readText(file);
   const d = { name, kind: 'phone', lastSync: st.state === 'idle' ? st.lastSync || now : parseDevice(prev)?.lastSync, folder, error: st.state === 'error' ? st.error : '' };
   if (needsWrite(prev, d, now)) fs.writeText(file, deviceText({ ...d, alive: now }));
+  // 고유 번호로 바꾼 뒤: 웹 저장소에 남은 예전 번호의 이 휴대폰 파일은 바로 지운다 (같은 휴대폰이 "켜짐" 으로 두 줄 보였다)
+  try {
+    const oldId = localStorage.getItem(KEY);
+    const oldFile = oldId ? deviceFile(name, oldId) : '';
+    if (oldFile && oldFile !== file) {
+      if (fs.readText(oldFile) != null) fs.remove(oldFile); // 이미 없으면(지웠거나 다른 기기가 정리) 기억만 지운다
+      localStorage.removeItem(KEY);
+    }
+  } catch {
+    // 다음 차례에
+  }
   // 예전 번호로 적힌 이 휴대폰의 옛 파일은 지운다 (오래 소식 없는 것만 — 같은 모델의 다른 휴대폰을 지우지 않게)
   for (const old of staleCopies(devices(), { file, kind: 'phone', name }, now)) {
     try {

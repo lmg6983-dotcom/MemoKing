@@ -11,7 +11,7 @@
 //   파일 읽기 · 쓰기는 플랫폼이 준 fs 로만 (PC Rust · 휴대폰 Kotlin — _memoking/secret 아래만 허락)
 import { bytesBase64 } from './base64.js';
 import { gcm, pbkdf2Async, sha256 } from '../../vendor/noble-crypto.js';
-import { parseMemoFile, serializeMemoFile, extractTitle, extractPreview, extractAttachments } from './memo-file.js';
+import { parseMemoFile, serializeMemoFile, extractTitle, extractPreview, extractPreviewLines, extractAttachments } from './memo-file.js';
 import { cleanFolderName } from './folders.js';
 
 export const SECRET_DIR = '_memoking/secret';
@@ -251,6 +251,7 @@ export class SecretFolders {
       out.push({
         id: secretMemoId(fid, m[1]), mid: m[1], secret: fid,
         title: extractTitle(body), preview: extractPreview(body, 160),
+        ...(({ lines, more }) => ({ previewLines: lines, previewMore: more }))(extractPreviewLines(body)), // 카드 미리보기 줄 (일반 메모와 같게 — vault.js bodyParts)
         color: meta.color, created: meta.created, updated: meta.updated, pinned: Boolean(meta.pinned), tags: meta.tags ?? [],
         meta, body,
       });

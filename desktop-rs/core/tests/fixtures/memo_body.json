@@ -33,6 +33,23 @@
   ],
   "title": "왕 테스트",
   "preview": "일반 문단 기울임 굵게 취소 코드 밑줄 형광 빨강 점 하나 하위 점 하위의 하위 점 둘 할 일 끝낸 일 첫째 둘째 둘째의 하위 인용 문장 두 번째 줄 품목, 가격 사과, 1,000원 배, 2,000원 수식 x^2 + y^2 그리고 블록:  \\int_0^1 x\\,dx  const a = 1; // 코드 # 태그 아님 링크 글자 그리고 https://naver.com 맨주소 줄바꿈 다음 줄 이스케이프: * 별표 _ 밑줄 1. 숫자점 [괄호] #태그 #업무 문장 속 #해시 그리고 C# 언어 이메일 a@b.com 과 100% 그리고 3 < 5 > 2 & 기호 끝 문단 ,,, 말줄임 ..",
+  "previewLines": {
+   "lines": [
+    [
+     "일반 문단 기울임 굵게 취소 코드 밑줄 형광 빨강",
+     null
+    ],
+    [
+     "점 하나",
+     null
+    ],
+    [
+     "하위 점",
+     null
+    ]
+   ],
+   "more": 24
+  },
   "media": [
    {
     "src": "attachments/a.png",
@@ -87,6 +104,23 @@
   ],
   "title": "왕 테스트",
   "preview": "일반 문단 기울임 굵게 취소 코드 밑줄 형광 빨강 점 하나 하위 점 하위의 하위 점 둘 할 일 끝낸 일 첫째 둘째 둘째의 하위 인용 문장 두 번째 줄 품목, 가격 사과, 1,000원 배, 2,000원 수식 x^2 + y^2 그리고 블록:  \\int_0^1 x\\,dx  const a = 1; // 코드 # 태그 아님 링크 글자 그리고 https://naver.com 맨주소 줄바꿈 다음 줄 이스케이프: * 별표 _ 밑줄 1. 숫자점 [괄호] #태그 #업무 문장 속 #해시 그리고 C# 언어 이메일 a@b.com 과 100% 그리고 3 < 5 > 2 & 기호 끝 문단 ,,, 말줄임 ..",
+  "previewLines": {
+   "lines": [
+    [
+     "일반 문단 기울임 굵게 취소 코드 밑줄 형광 빨강",
+     null
+    ],
+    [
+     "점 하나",
+     null
+    ],
+    [
+     "하위 점",
+     null
+    ]
+   ],
+   "more": 24
+  },
   "media": [
    {
     "src": "attachments/a.png",
@@ -114,6 +148,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -130,6 +168,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -146,6 +188,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -162,6 +208,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -178,6 +228,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -194,6 +248,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -210,6 +268,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -226,6 +288,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -242,6 +308,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -258,6 +328,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -274,6 +348,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -290,6 +368,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -307,6 +389,10 @@
   ],
   "title": "깨진 머리말",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -325,6 +411,10 @@
   ],
   "title": "목록 머리말",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -341,6 +431,10 @@
   ],
   "title": "빈 머리말",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -358,6 +452,15 @@
   ],
   "title": "위는 구분선으로 시작한 글",
   "preview": "아래",
+  "previewLines": {
+   "lines": [
+    [
+     "아래",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -374,6 +477,10 @@
   ],
   "title": "BOM 이 붙은 파일",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -391,6 +498,15 @@
   ],
   "title": "줄 끝이 CRLF",
   "preview": "둘째 줄",
+  "previewLines": {
+   "lines": [
+    [
+     "둘째 줄",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -408,6 +524,15 @@
   ],
   "title": "머리말 없는 글",
   "preview": "둘째 문단",
+  "previewLines": {
+   "lines": [
+    [
+     "둘째 문단",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -422,6 +547,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -436,6 +565,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -454,6 +587,10 @@
   ],
   "title": "같은 키 두 번",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -470,6 +607,10 @@
   ],
   "title": "본문 앞 빈칸",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -484,6 +625,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -500,6 +645,10 @@
   ],
   "title": "본문",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -517,6 +666,15 @@
   ],
   "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
   "preview": "나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나",
+  "previewLines": {
+   "lines": [
+    [
+     "나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나나",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -536,6 +694,19 @@
   ],
   "title": "제목",
   "preview": "본문 첫 줄 x^2 수식",
+  "previewLines": {
+   "lines": [
+    [
+     "본문 첫 줄",
+     null
+    ],
+    [
+     "x^2 수식",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -553,6 +724,15 @@
   ],
   "title": "코드만",
   "preview": "뒤 글",
+  "previewLines": {
+   "lines": [
+    [
+     "뒤 글",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -569,6 +749,10 @@
   ],
   "title": "보이는 글",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -586,6 +770,15 @@
   ],
   "title": "끝냄",
   "preview": "하위",
+  "previewLines": {
+   "lines": [
+    [
+     "하위",
+     false
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -603,6 +796,15 @@
   ],
   "title": "a, b",
   "preview": "1, 2",
+  "previewLines": {
+   "lines": [
+    [
+     "1, 2",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -620,6 +822,15 @@
   ],
   "title": "문서",
   "preview": "웹",
+  "previewLines": {
+   "lines": [
+    [
+     "웹",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [
    {
     "src": "attachments/x.mp4",
@@ -661,6 +872,10 @@
   ],
   "title": "github_pat_ABC_def snake_case 강조 굵게 별 굵은별 취소",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -678,6 +893,15 @@
   ],
   "title": "줄 끝 역슬래시",
   "preview": "다음",
+  "previewLines": {
+   "lines": [
+    [
+     "다음",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -694,6 +918,10 @@
   ],
   "title": "앞 띄움 & <b>",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -710,6 +938,10 @@
   ],
   "title": "https://naver.com 와 a@b.com",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -726,6 +958,10 @@
   ],
   "title": "깨진 머리말이 본문에 남은 경우",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -742,6 +978,10 @@
   ],
   "title": "구분선 뒤 제목",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -758,6 +998,10 @@
   ],
   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -774,6 +1018,10 @@
   ],
   "title": "#태그 #업무 #1 #_ #a-b- #c__ (#괄호) \"#따옴표\" #굵게 a#낱말 https://a.com/#x #코드 빨강 #이스케이프 #T",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [
@@ -803,6 +1051,23 @@
   ],
   "title": "#들여쓴코드",
   "preview": "#탭코드 #울타리 #밖 ①#동그라미 ١٢#숫자",
+  "previewLines": {
+   "lines": [
+    [
+     "#탭코드",
+     null
+    ],
+    [
+     "#울타리",
+     null
+    ],
+    [
+     "#밖 ①#동그라미 ١٢#숫자",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [
@@ -830,6 +1095,23 @@
   ],
   "title": "하나",
   "preview": "둘 셋 넷 다섯 -[ ] 아님 [ ]아님 - [ ] 코드 아직 코드 - [x] 밖",
+  "previewLines": {
+   "lines": [
+    [
+     "둘",
+     true
+    ],
+    [
+     "셋",
+     true
+    ],
+    [
+     "넷",
+     false
+    ]
+   ],
+   "more": 6
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -847,6 +1129,15 @@
   ],
   "title": "비밀",
   "preview": "🔒 잠긴 메모예요. 메모킹에서 비밀번호를 넣으면 열려요.",
+  "previewLines": {
+   "lines": [
+    [
+     "🔒 잠긴 메모예요. 메모킹에서 비밀번호를 넣으면 열려요.",
+     null
+    ]
+   ],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -861,6 +1152,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -877,6 +1172,10 @@
   ],
   "title": "앞에 글",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -893,6 +1192,10 @@
   ],
   "title": "x y",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [
    {
     "src": "attachments/한.png",
@@ -952,6 +1255,10 @@
   ],
   "title": "왕 테스트",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -968,6 +1275,10 @@
   ],
   "title": "일반 문단 기울임 굵게 취소 코드 밑줄 형광 빨강",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -984,6 +1295,10 @@
   ],
   "title": "점 하나",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1000,6 +1315,10 @@
   ],
   "title": "하위 점",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1016,6 +1335,10 @@
   ],
   "title": "하위의 하위",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1032,6 +1355,10 @@
   ],
   "title": "점 둘",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1048,6 +1375,10 @@
   ],
   "title": "할 일",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1064,6 +1395,10 @@
   ],
   "title": "끝낸 일",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1078,6 +1413,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -1094,6 +1433,10 @@
   ],
   "title": "첫째",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1110,6 +1453,10 @@
   ],
   "title": "둘째",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1126,6 +1473,10 @@
   ],
   "title": "둘째의 하위",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1142,6 +1493,10 @@
   ],
   "title": "인용 문장",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1158,6 +1513,10 @@
   ],
   "title": "두 번째 줄",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1174,6 +1533,10 @@
   ],
   "title": "품목, 가격",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1188,6 +1551,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -1204,6 +1571,10 @@
   ],
   "title": "사과, 1,000원",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1220,6 +1591,10 @@
   ],
   "title": "배, 2,000원",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1236,6 +1611,10 @@
   ],
   "title": "수식 $x^2 + y^2$ 그리고 블록:",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1252,6 +1631,10 @@
   ],
   "title": "$$",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1268,6 +1651,10 @@
   ],
   "title": "\\int_0^1 x\\,dx",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1284,6 +1671,10 @@
   ],
   "title": "$$",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1298,6 +1689,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -1314,6 +1709,10 @@
   ],
   "title": "const a = 1; // 코드 # 태그 아님",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1328,6 +1727,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -1344,6 +1747,10 @@
   ],
   "title": "링크 글자 그리고 https://naver.com 맨주소",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1358,6 +1765,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [
    {
     "src": "attachments/a.png",
@@ -1381,6 +1792,10 @@
   ],
   "title": "줄바꿈",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1397,6 +1812,10 @@
   ],
   "title": "다음 줄",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1413,6 +1832,10 @@
   ],
   "title": "이스케이프: * 별표 _ 밑줄 1. 숫자점 [괄호]",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1429,6 +1852,10 @@
   ],
   "title": "#태그 #업무 문장 속 #해시 그리고 C# 언어",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [
@@ -1447,6 +1874,10 @@
   "plainLines": [],
   "title": "제목 없음",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": true,
   "tags": [],
@@ -1463,6 +1894,10 @@
   ],
   "title": "이메일 a@b.com 과 100% 그리고 3 < 5 > 2 & 기호",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],
@@ -1479,6 +1914,10 @@
   ],
   "title": "끝 문단 ,,, 말줄임 ..",
   "preview": "",
+  "previewLines": {
+   "lines": [],
+   "more": 0
+  },
   "media": [],
   "blank": false,
   "tags": [],

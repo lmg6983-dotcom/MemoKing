@@ -93,7 +93,7 @@
   --purple-bg: var(--ok-paper-purple); --purple-bar: var(--ok-paper-purple-bar); --purple-chip: var(--ok-paper-purple-chip);
   --blue-bg: var(--ok-paper-blue); --blue-bar: var(--ok-paper-blue-bar); --blue-chip: var(--ok-paper-blue-chip);
   --gray-bg: var(--ok-paper-gray); --gray-bar: var(--ok-paper-gray-bar); --gray-chip: var(--ok-paper-gray-chip);
-  --charcoal-bg: var(--ok-gray-900); --charcoal-bar: var(--ok-gray-950); --charcoal-chip: var(--ok-gray-950);
+  --charcoal-bg: #2e3036; --charcoal-bar: #25272b; --charcoal-chip: var(--ok-gray-950); /* 검정 메모는 한 단 밝은 푸른 먹색 — 꽉 찬 검정 카드가 목록에서 혼자 튀었다 (어두운 화면도 같게) */
   --note-text-default: var(--ok-gray-850);
   --note-black-text: var(--ok-gray-50);
 
@@ -141,7 +141,7 @@
     --purple-bg: var(--ok-paper-purple-dark); --purple-bar: var(--ok-paper-purple-dark-bar); --purple-chip: var(--ok-paper-purple-dark-chip);
     --blue-bg: var(--ok-paper-blue-dark); --blue-bar: var(--ok-paper-blue-dark-bar); --blue-chip: var(--ok-paper-blue-dark-chip);
     --gray-bg: var(--ok-paper-gray-dark); --gray-bar: var(--ok-paper-gray-dark-bar); --gray-chip: var(--ok-paper-gray-dark-chip);
-    --charcoal-bg: var(--ok-gray-900); --charcoal-bar: var(--ok-gray-950); --charcoal-chip: var(--ok-gray-50);
+    --charcoal-bg: #2e3036; --charcoal-bar: #25272b; --charcoal-chip: var(--ok-gray-50);
     --note-text-default: var(--ok-gray-50);
     color-scheme: dark;
   }
@@ -1363,7 +1363,10 @@ dialog.quick-event[open] {
   color: var(--ok-gray-950);
   font-weight: 600;
 }
-.cal-body .mk-ev[data-color="charcoal"]:not(.mk-task) { color: var(--ok-gray-50); } /* 검정 칩은 흰 글자 */
+/* 검정(charcoal) 메모 · 캘린더의 일정은 달력 · 일정 목록에서만 연한 슬레이트 + 진한 글자 — 꽉 찬 검정 칩이 파스텔 칩 사이에서 혼자 튀었다.
+   메모 자체의 검정 색은 그대로 (메모 카드 · 메모 창) */
+:is(#view-reminders, .cal-body) [data-color="charcoal"] { --note-chip: #aebbd0; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) :is(#view-reminders, .cal-body) [data-color="charcoal"] { --note-chip: #9ca8bb; } } /* 어두운 화면: 다른 칩처럼 한 단 낮게 */
 /* 알림(구글 리마인더처럼): 동그라미를 누르면 완료 — 메모 창 목록 · 일정 탭 목록 */
 .task-check {
   display: grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0;
@@ -1387,9 +1390,6 @@ dialog.quick-event[open] {
 .cal-body .mk-task.mk-done { opacity: 0.6; }
 .cal-body .mk-task.mk-done .mk-mt, .cal-body .mk-task.mk-done .fc-event-title { text-decoration: line-through; }
 .cal-body .mk-task.mk-done .mk-mt::before, .cal-body .mk-task.mk-done .fc-event-title::before { background: var(--note-chip, var(--yellow-chip)); }
-@media (prefers-color-scheme: dark) {
-  :where(:root:not([data-theme="light"])) .cal-body .mk-ev[data-color="charcoal"]:not(.mk-task) { color: var(--ok-gray-950); } /* 어두운 화면의 검정 칩은 밝은 회색 — 진한 글자 */
-}
 
   
 /* 지난 · 끝난 일정: 바탕 없이 그 메모 색 테두리 + 흐린 글자 (채운 칩보다 한발 물러나 보이게, 색은 그대로 알아보게) */
@@ -1748,11 +1748,11 @@ dialog.quick-event[open] {
 .folder-tag span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .folder-tag:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 /* 카드의 폴더 이름 (전체 · 검색에서만 — folder-ui.js) */
-/* 카드의 폴더 이름: 태그(#굵은 글자)와 다르게 "자리" 로 읽히게 — 흐린 글자의 옅은 알약 */
+/* 카드의 폴더 이름: 폴더 아이콘으로 "자리" 로 읽히게 — 알약 바탕은 없이, 태그 · 날짜와 같은 흐린 작은 글자 한 톤 (아래 줄이 본문보다 시끄러웠다) */
 ::selection { background: color-mix(in srgb, var(--brand-yellow) 42%, transparent); }
 .card-folder {
-  display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 0 7px 0 5px; overflow: hidden;
-  border-radius: 999px; background: color-mix(in srgb, currentColor 9%, transparent); font-weight: 500; white-space: nowrap; text-overflow: ellipsis; opacity: 0.8; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 3px; max-width: 100%; overflow: hidden;
+  font-weight: 500; white-space: nowrap; text-overflow: ellipsis; cursor: pointer;
 }
 .card-folder svg { flex: none; width: 12px; height: 12px; }
 .card-folder { max-width: 55%; } /* 긴 폴더 이름이 태그 자리를 다 차지하지 않게 */

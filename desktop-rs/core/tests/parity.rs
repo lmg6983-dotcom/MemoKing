@@ -61,6 +61,10 @@ fn memo_file() {
 #[test]
 fn memo_body() {
     use memoking_core::body::*;
+    let preview_lines_json = |body: &str| {
+        let (lines, more) = preview_lines(body, 3);
+        json!({ "lines": lines, "more": more })
+    };
     let cases = fixtures("memo_body");
     let fails = cases
         .iter()
@@ -71,6 +75,7 @@ fn memo_body() {
                 "plainLines": plain_lines(body, usize::MAX),
                 "title": extract_title(body),
                 "preview": extract_preview(body, 1200),
+                "previewLines": preview_lines_json(body),
                 "media": extract_media(body),
                 "blank": is_blank_body(body),
                 "tags": extract_tags(body),

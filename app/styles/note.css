@@ -179,6 +179,11 @@ body, .note-screen, .share-paper {
 }
 /* 본문 요소(.mk-doc)에도 .editor class 가 붙으므로 바깥 스크롤 상자는 id 로 */
 #editor { scrollbar-gutter: stable; padding-right: 8px; }
+/* 넓은 창(최대화한 PC 메모 창)에서는 오른쪽만 비워 글 줄이 820px 을 넘지 않게 — 한 줄이 화면 끝까지 늘어나 읽기 힘들었다.
+   글은 왼쪽부터 (휴대폰 두 칸 보기와 같은 방식 — 가운데 칸에 두면 짧은 메모가 오른쪽으로 쏠려 보였다, mobile.css two-pane). 좁은 창은 그대로.
+   글 칸(.mk-doc) 폭을 묶지 않고 여백으로 — 묶으면 휴대폰 글자 배율(zoom)과 겹쳐 짧은 줄도 넘어갔다.
+   표가 든 메모는 빼고 창 폭 그대로 — 넓은 표는 편집 칸 폭에 맞춰 배율 · 창 크기를 정한다 (note.js fitWide · editor.js fitTable) */
+#editor:not(:has(table)) { padding-right: max(8px, calc(100% - 820px)); } /* 휴대폰 두 칸 보기의 같은 규칙(mobile.css)은 위 #editor 의 padding-right 에 눌려 쓰이지 않고 있었다 — 이것이 맡는다 */
 #editor::-webkit-scrollbar { width: 8px; }
 #editor::-webkit-scrollbar-track { background: transparent; }
 #editor::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 4px; background: color-mix(in srgb, var(--note-text) 22%, transparent) padding-box; }
@@ -244,7 +249,7 @@ body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .
 }
 [data-color="charcoal"] .mk-doc li[data-item-type="task"][data-checked="true"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23111111' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 @media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .mk-doc li[data-item-type="task"][data-checked="true"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23111111' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); } } /* 어두운 화면: 밝은 글자색 칸 위 진한 체크 */
-.mk-doc li[data-item-type="task"][data-checked="true"] > p { color: var(--note-muted); text-decoration: line-through; }
+.mk-doc li[data-item-type="task"][data-checked="true"] > p { color: color-mix(in srgb, var(--note-muted) 72%, transparent); text-decoration: line-through; } /* 끝낸 일은 한 단 더 흐리게 — 남은 일이 눈에 띄게 */
 
 /* 밑줄 · 글자 색 · 하이라이트 */
 .mk-doc u { text-decoration-thickness: 1px; text-underline-offset: 2px; } /* 1.5px 는 100% 화면에서 2px 로 그려져 두꺼웠다 */
@@ -449,7 +454,8 @@ body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .
   padding: 1px 8px;
   border-radius: 999px; /* 설정 · 목록 칩과 같은 테두리 없는 알약 */
   background: var(--note-hover);
-  font-weight: 600;
+  font-size: 0.92em; /* 본문 사이 태그가 제목처럼 굵어 글을 누르던 것 — 한 단 가볍게 */
+  font-weight: 500;
   caret-color: transparent;
   -webkit-box-decoration-break: clone;
 }

@@ -65,6 +65,7 @@ write('memo_body', corpus().map((text) => {
     plainLines: mf.plainLines(body),
     title: mf.extractTitle(body),
     preview: mf.extractPreview(body, 1200),
+    previewLines: mf.extractPreviewLines(body, 3),
     media: mf.extractMedia(body),
     blank: mf.isBlankBody(body),
     tags: extractTags(body),

@@ -158,9 +158,8 @@ function stripBlock(line) {
     .replace(/^\s*(?:[-*+]|\d+[.)])(?:\s+|$)(?:\\?\[[ xX]\](?:\s+|$))?/, ''); // 빈 항목("- [ ]" · 글을 삭제한 "2." · "-")도
 }
 
-// 코드 블록 울타리(```)는 빼고, 각 줄을 읽는 글자로 바꾼다. max: 앞의 몇 줄만 (제목은 첫 줄만 있으면 된다)
-export function plainLines(body, max = Infinity) {
-  const lines = [];
+// 코드 블록 울타리(```)는 빼고, 각 줄을 읽는 글자로 바꿔 넘긴다 — visit(글, 원래 줄, 코드 블록 안인가) 가 false 면 그만
+function walkPlain(body, visit) {
   let fence = false;
   for (const raw of body.split(/\r?\n/)) {
     if (/^\s*(```|~~~)/.test(raw)) {
@@ -172,8 +171,14 @@ export function plainLines(body, max = Infinity) {
     // 표 줄은 "품목 · 가격" 처럼, 구분선(|---|) 은 뺀다
     const cells = fence ? null : tableLineText(raw);
     const text = fence ? raw.trim() : cells !== null ? stripInline(cells) : stripInline(stripBlock(raw));
-    if (text && lines.push(text) >= max) break;
+    if (text && visit(text, raw, fence) === false) break;
   }
+}
+
+// 각 줄을 읽는 글자로. max: 앞의 몇 줄만 (제목은 첫 줄만 있으면 된다)
+export function plainLines(body, max = Infinity) {
+  const lines = [];
+  walkPlain(body, (text) => lines.push(text) < max);
   return lines;
 }
 
@@ -208,6 +213,25 @@ export function extractPreview(body, maxLength = 160) {
     .join(' ')
     .replace(/\${1,2}([^$]+?)\${1,2}/g, '$1');
   return cut16(text, maxLength);
+}
+
+/**
+ * 카드 미리보기 줄: 제목 다음 줄을 max 줄까지, 줄마다 [글, 할 일이면 체크했나(true · false) 아니면 null] + 남은 줄 수
+ *   preview(한 줄 글)는 그대로 — 체크리스트가 "디자인 시안 확인 안드로이드 테스트 …" 한 덩어리로 뭉개져, 할 일이 든 카드는 줄로 보인다
+ *   Rust: body.rs preview_lines
+ */
+export function extractPreviewLines(body, max = 3) {
+  const lines = [];
+  let first = true;
+  let more = 0;
+  walkPlain(withoutBrokenHeader(body), (text, raw, fence) => {
+    if (first) return void (first = false); // 제목
+    if (/^출처\s*[:：]/.test(text)) return;
+    if (lines.length >= max) return void more++;
+    const task = fence ? null : /^\s*(?:[-*+]|\d+[.)])\s+\\?\[([ xX])\]/.exec(raw);
+    lines.push([cut16(text.replace(/\${1,2}([^$]+?)\${1,2}/g, '$1'), 100), task ? task[1] !== ' ' : null]);
+  });
+  return { lines, more };
 }
 
 export function extractHeadings(body) {

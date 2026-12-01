@@ -564,6 +564,16 @@ async function openAttachmentOutside(rel) {
   }
 }
 
+// 서식 막대가 넘치면 밀어 볼 쪽 끝을 흐리게 (좁은 화면에서 끝 단추가 반쯤 잘려 "더 있음" 을 알 수 없었다 — mobile.css data-more)
+function markFormatEdges() {
+  const bar = $('format-items');
+  const left = bar.scrollLeft > 2;
+  const right = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2;
+  bar.dataset.more = left && right ? 'both' : left ? 'left' : right ? 'right' : '';
+}
+$('format-items').addEventListener('scroll', markFormatEdges, { passive: true });
+new ResizeObserver(markFormatEdges).observe($('format-items'));
+
 function openHref(href) {
   if (/^https?:/i.test(href)) call('openUrl', { url: href }).catch((err) => setStatus(err.message, true));
   // 메일 주소: 메일 앱(Gmail 등)의 새 메일 — 메일 앱이 없으면 주소를 복사해 둔다
@@ -1261,6 +1271,7 @@ export async function openNote(memoId, options = {}) {
     if (!reduceMotion()) await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
     if (id !== memoId) return; // 그사이 닫았거나 다른 메모를 열었다
     $('format-items').scrollLeft = 0; // 도구막대는 늘 처음(+ · 굵게)부터 — 지난 메모에서 옆으로 밀어 둔 채로 열리지 않게
+    markFormatEdges();
     if (memo.needsPassword) {
       // 잠긴 메모: 비밀번호를 넣어야 편집기를 만든다 (열쇠는 메모를 닫을 때까지만)
       el.screen.classList.add('memo-locked');

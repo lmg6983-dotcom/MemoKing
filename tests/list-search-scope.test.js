@@ -10,3 +10,12 @@ test('폴더를 고르면 검색 범위를 검색창 · 결과 줄 · 빈 화면
   assert.equal(otherFolderLink(3), '다른 폴더에서 3개 더');
   assert.deepEqual(otherFolderEmpty('업무', '회의', 2), { text: "'업무' 폴더에는 '회의' 메모가 없어요.\n다른 폴더에서 2개를 찾았어요.", button: '모든 메모에서 보기' });
 });
+
+test('할 일이 든 카드 미리보기는 줄로 (☐ · ☑ · 외 N개), 아니면 null', async () => {
+  const { cardPreviewLines } = await import('../app/js/core/list-context.js');
+  const { extractPreviewLines } = await import('../app/js/core/memo-file.js');
+  const { lines, more } = extractPreviewLines('# 회의\n\n출시 일정 #업무\n\n- [x] 디자인\n- [ ] 안드로이드\n- [ ] 릴리스\n\n**중요**: 배포');
+  assert.equal(cardPreviewLines({ previewLines: lines, previewMore: more }, (s) => s.replace(' #업무', '')), '출시 일정\n☑ 디자인\n☐ 안드로이드 외 2개');
+  assert.equal(cardPreviewLines({ previewLines: [['그냥 글', null]], previewMore: 0 }), null);
+  assert.equal(cardPreviewLines({}), null);
+});
