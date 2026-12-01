@@ -58,6 +58,8 @@ class Bridge(private val activity: MainActivity) {
             .put("version", BuildConfig.VERSION_NAME)
             .put("sdk", android.os.Build.VERSION.SDK_INT)
             .put("model", android.os.Build.MODEL ?: "") // 기기 상태 파일의 이름 (web/js/device.js)
+            // 기기 상태 파일의 번호 — 업데이트 · 다시 설치해도 그대로 (web/js/device.js)
+            .put("deviceId", android.provider.Settings.Secure.getString(ctx.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: "")
             .put("vault", vaultInfo() ?: JSONObject.NULL)
             .put("exactAlarms", Alarms.exactAllowed(ctx))
     }
