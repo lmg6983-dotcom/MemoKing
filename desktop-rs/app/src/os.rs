@@ -46,8 +46,16 @@ fn place<'a>(app: &AppHandle, b: Builder<'a>, saved: &Value) -> Builder<'a> {
 }
 
 /// 목록 창: 기억한 자리에, 처음에는 숨겨서 (start 가 띄울지 정한다) · 늘 위에 두던 목록은 그대로
+/// 목록 창의 가장 넓은 폭 (main.rs max_inner_size)
+pub const LIST_MAX_W: f64 = 960.0;
+
 pub fn place_list<'a>(app: &AppHandle, b: Builder<'a>) -> Builder<'a> {
-    place(app, b, &state(app).setting("listBounds")).visible(false).always_on_top(state(app).setting("listOnTop") == true)
+    let mut saved = state(app).setting("listBounds");
+    // 예전에 더 넓게 쓰던 크기를 기억해 두었으면 가장 넓은 폭으로 (만들 때 넘긴 크기는 최대 크기보다 앞서 적용될 수 있다)
+    if saved["width"].as_f64().is_some_and(|w| w > LIST_MAX_W) {
+        saved["width"] = LIST_MAX_W.into();
+    }
+    place(app, b, &saved).visible(false).always_on_top(state(app).setting("listOnTop") == true)
 }
 
 pub fn place_note<'a>(app: &AppHandle, id: &str, b: Builder<'a>) -> Builder<'a> {
