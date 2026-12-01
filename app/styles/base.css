@@ -1339,8 +1339,8 @@ dialog.quick-event[open] {
 .cal[data-view="dayGridMonth"] .cal-body .mk-ev, .cal[data-view="dayGridMonth"] .cal-body .mk-ev > div { padding: 0 !important; border: 0 !important; } /* 칩 높이 = 글자 줄 (달력이 더하는 안쪽 여백 · 테두리 없이) */
 /* 좁은 창(휴대폰): 달력을 화면 폭 가까이 넓혀 칸마다 글자가 더 들어가게 */
 @media (max-width: 700px) { .cal[data-view="dayGridMonth"] .cal-body { margin-inline: -6px; } } /* 칸만 카드 안에서 넓게 — 카드 안쪽 여백은 그대로 두어 머리줄이 회상 보기와 같은 자리 (바꿀 때 옆으로 튀지 않게) */
-/* 칩 제목: 칸 폭에 맞춘 크기(공백 포함 한글 8자쯤 — 휴대폰 약 8~9px, 넓은 창은 11px 까지) · 보통 굵기 · 살짝 좁은 자간 */
-.cal[data-view="dayGridMonth"] .cal-body .mk-mt { font-size: clamp(8px, calc((var(--cal-col, 56px) - 5px) / 6.3), 11px) !important; font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; padding: 0 1.5px; } /* 위아래 여백은 칩(아래)에 — 글자 칸에 두면 두 줄로 자른 셋째 줄 윗부분이 여백 자리로 비쳤다 */
+/* 칩 제목: 칸 폭에 맞춘 크기(휴대폰 10px · 넓은 창은 12px 까지) · 보통 굵기 · 살짝 좁은 자간 */
+.cal[data-view="dayGridMonth"] .cal-body .mk-mt { font-size: clamp(10px, calc((var(--cal-col, 56px) - 5px) / 5.6), 12px) !important; /* 휴대폰 칸(54px 안팎)에서 8px 로 읽기 힘들었다 — 10px 아래로는 줄이지 않고 두 줄까지 */ font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; padding: 0 1.5px; } /* 위아래 여백은 칩(아래)에 — 글자 칸에 두면 두 줄로 자른 셋째 줄 윗부분이 여백 자리로 비쳤다 */
 /* 달 보기 칩: 글자를 위아래 · 좌우 가운데에, 긴 제목은 두 줄까지 (넘치면 …) — 칸 높이는 내용만큼 (list-reminders.js fitSize) */
 .cal[data-view="dayGridMonth"] .cal-body .mk-ev > div { display: flex; align-items: center; justify-content: center; min-height: 100%; padding-block: 2px !important; }
 .cal[data-view="dayGridMonth"] .cal-body .mk-mt {

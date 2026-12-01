@@ -745,7 +745,7 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
       initialView: fcView(viewId),
       headerToolbar: false,
       height: 'auto',
-      fixedWeekCount: true,
+      fixedWeekCount: false, // 그 달에 필요한 주만 (4~6주) — 늘 6주면 마지막 줄이 통째로 다음 달인 달이 많았다. 칸 높이는 fitSize 가 주 수로
       dayMaxEvents: MAX_EVENTS, // 3개까지, 나머지는 +n (낮은 창은 막대 대신 색 점)
       eventDisplay: compact ? 'none' : 'auto', // 달력이 생기기 전에 잰 크기가 이미 낮은 창이면 — fitSize 는 바뀔 때만 다시 걸어, 점과 막대가 함께 그려져 칸이 넘쳤다
       moreLinkClass: 'mk-more',
@@ -782,6 +782,7 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
           again = true;
         }
         if (again) queueMicrotask(() => render()); // 한 번만 · 그리는 중에 옵션을 바꾸지 않게
+        requestAnimationFrame(fitSize); // 달마다 주 수가 달라 칸 높이를 다시
         if (viewId === MEMORIES) showMemories();
       },
       dateClick: (arg) => pickDay(arg.date),
@@ -896,13 +897,15 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
     const full = h - above - below;
     const PEEK = 56; // 아래 "오늘, 10월 17일" 줄이 보일 만큼
     const room = Math.max(120, full - PEEK);
-    const key = `${viewId}|${Math.round(room / 8)}|${Math.round(w / 8)}`;
+    const v = calendar?.view;
+    const weeks = v && viewId === 'dayGridMonth' ? Math.max(4, Math.round((v.activeEnd - v.activeStart) / (7 * 86400e3))) : 6; // 이 달의 주 수
+    const key = `${viewId}|${Math.round(room / 8)}|${Math.round(w / 8)}|${weeks}`;
     if (key === lastFit) return;
     lastFit = key;
     {
       calendar?.setOption('height', 'auto');
-      // 6주 + 요일 줄. 칸이 일정 한 줄도 못 담을 만큼 낮으면 예전처럼 날짜 + 색 점만 (compact)
-      const nextCompact = viewId === 'dayGridMonth' && room / 7 < 40;
+      // 주 수 + 요일 줄. 칸이 일정 한 줄도 못 담을 만큼 낮으면 예전처럼 날짜 + 색 점만 (compact)
+      const nextCompact = viewId === 'dayGridMonth' && room / (weeks + 1) < 40;
       if (nextCompact !== compact) {
         compact = nextCompact;
         card.classList.toggle('compact', compact);
@@ -914,8 +917,8 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
         // 칸 높이: 내용만큼 — 일정이 없는 주는 날짜 + 칩 한 줄 자리만, 일정이 많은 주는 칩(두 줄 제목까지) 3개 + "+n" 만큼 늘어난다.
         //   여기서는 가장 낮은 칸 높이만 정한다 (칩 수를 칸 높이로 맞추면 칸이 늘어나며 달력이 크기를 다시 재는 고리를 돌았다)
         const topH = calEl.querySelector('[role="gridcell"] > :first-child')?.offsetHeight || 24;
-        const rowH = compact ? (room - weekdays) / 6 : topH + 26; // 낮은 창(색 점)은 한 달이 다 보이게
-        calendar?.setOption('aspectRatio', Math.min(8, Math.max(0.5, w / Math.max(100, rowH * 6))));
+        const rowH = compact ? (room - weekdays) / weeks : topH + 26; // 낮은 창(색 점)은 한 달이 다 보이게
+        calendar?.setOption('aspectRatio', Math.min(8, Math.max(0.5, w / Math.max(100, rowH * weeks))));
       }
     }
   }
