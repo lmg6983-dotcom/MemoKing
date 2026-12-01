@@ -1363,7 +1363,10 @@ dialog.quick-event[open] {
   color: var(--ok-gray-950);
   font-weight: 600;
 }
-.cal-body .mk-ev[data-color="charcoal"]:not(.mk-task) { color: var(--ok-gray-50); } /* 검정 칩은 흰 글자 */
+/* 검정(charcoal) 메모 · 캘린더의 일정은 달력 · 일정 목록에서만 연한 슬레이트 + 진한 글자 — 꽉 찬 검정 칩이 파스텔 칩 사이에서 혼자 튀었다.
+   메모 자체의 검정 색은 그대로 (메모 카드 · 메모 창) */
+:is(#view-reminders, .cal-body) [data-color="charcoal"] { --note-chip: #aebbd0; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) :is(#view-reminders, .cal-body) [data-color="charcoal"] { --note-chip: #9ca8bb; } } /* 어두운 화면: 다른 칩처럼 한 단 낮게 */
 /* 알림(구글 리마인더처럼): 동그라미를 누르면 완료 — 메모 창 목록 · 일정 탭 목록 */
 .task-check {
   display: grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0;
@@ -1387,9 +1390,6 @@ dialog.quick-event[open] {
 .cal-body .mk-task.mk-done { opacity: 0.6; }
 .cal-body .mk-task.mk-done .mk-mt, .cal-body .mk-task.mk-done .fc-event-title { text-decoration: line-through; }
 .cal-body .mk-task.mk-done .mk-mt::before, .cal-body .mk-task.mk-done .fc-event-title::before { background: var(--note-chip, var(--yellow-chip)); }
-@media (prefers-color-scheme: dark) {
-  :where(:root:not([data-theme="light"])) .cal-body .mk-ev[data-color="charcoal"]:not(.mk-task) { color: var(--ok-gray-950); } /* 어두운 화면의 검정 칩은 밝은 회색 — 진한 글자 */
-}
 
   
 /* 지난 · 끝난 일정: 바탕 없이 그 메모 색 테두리 + 흐린 글자 (채운 칩보다 한발 물러나 보이게, 색은 그대로 알아보게) */
