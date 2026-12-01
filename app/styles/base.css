@@ -1368,8 +1368,10 @@ dialog.quick-event[open] {
 }
 /* 검정(charcoal) 메모 · 캘린더의 일정은 달력 · 일정 목록에서만 연한 슬레이트 + 진한 글자 — 꽉 찬 검정 칩이 파스텔 칩 사이에서 혼자 튀었다.
    메모 자체의 검정 색은 그대로 (메모 카드 · 메모 창) */
-:is(#view-reminders, .cal-body) [data-color="charcoal"] { --note-chip: #aebbd0; }
-@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) :is(#view-reminders, .cal-body) [data-color="charcoal"] { --note-chip: #9ca8bb; } } /* 어두운 화면: 다른 칩처럼 한 단 낮게 */
+/*   검정 칩 색 변수 자체를 바꾼다 — 메모 일정(data-color)과 다른 캘린더 일정 줄(--ext-color: var(--charcoal-chip))이 같은 색이게
+     (예전: 달력 칩은 슬레이트인데 다른 캘린더의 일정 목록 줄 색 막대는 검정으로 남아 월 · 일이 서로 달랐다) */
+:is(#view-reminders, .cal-body) { --charcoal-chip: #aebbd0; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) :is(#view-reminders, .cal-body) { --charcoal-chip: #9ca8bb; } } /* 어두운 화면: 다른 칩처럼 한 단 낮게 */
 /* 알림(구글 리마인더처럼): 동그라미를 누르면 완료 — 메모 창 목록 · 일정 탭 목록 */
 .task-check {
   display: grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0;

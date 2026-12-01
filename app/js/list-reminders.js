@@ -747,6 +747,7 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
       height: 'auto',
       fixedWeekCount: true,
       dayMaxEvents: MAX_EVENTS, // 3개까지, 나머지는 +n (낮은 창은 막대 대신 색 점)
+      eventDisplay: compact ? 'none' : 'auto', // 달력이 생기기 전에 잰 크기가 이미 낮은 창이면 — fitSize 는 바뀔 때만 다시 걸어, 점과 막대가 함께 그려져 칸이 넘쳤다
       moreLinkClass: 'mk-more',
       moreLinkText: (n) => `+${n}`,
       nowIndicator: true,
@@ -877,8 +878,8 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
   }, { passive: true });
 
   // 창 높이에 맞춰: 월 보기는 한 달이 다 보이게 칸 높이를(낮은 창은 납작하게), 주 보기는 정한 높이 안에서 위아래로 밀기
-  //   넓은 창(달력이 왼쪽에 붙음)은 보이는 높이만큼, 좁은 창(휴대폰)도 Google 캘린더처럼 달력이 화면을 채우고
-  //   아래 고른 날 목록은 제목 한 줄만 살짝 보이게 (밀어서 보기)
+  //   PC · 휴대폰 모두 Google 캘린더처럼 달력이 화면을 채우고 아래 고른 날 목록은 제목 한 줄만 살짝 보이게 (밀어서 보기)
+  //   예전: 넓은 창은 달력을 왼쪽에 붙여 목록과 두 칸이었는데, 목록을 민 거리까지 빼고 재어 창을 키우면 달력이 점만 남았다
   function fitSize() {
     // 보이는 높이: PC 는 목록 칸(스스로 밀리는 칸)의 높이, 휴대폰은 화면 전체가 밀리므로 창 높이에서 목록 칸 위를 뺀 것.
     //   휴대폰의 목록 칸 높이는 달력 + 아래 목록이라 그걸 재면 달력을 줄일수록 자리가 줄어 끝없이 커졌다 작아졌다 깜빡였다
@@ -887,15 +888,14 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
     const w = calEl.clientWidth;
     if (!h || !w) return;
     card.style.setProperty('--cal-col', `${w / 7}px`); // 달 보기 칩 글자 크기 (base.css — 칸 폭에 맞춰 한글 8자쯤)
-    const side = container.clientWidth >= 640;
     // 달력 몸통 위(제목 · 보기 줄 · 여백)와 아래(카드 여백)를 실제로 재서 뺀다
     const boxR = container.getBoundingClientRect();
     const bodyR = calEl.getBoundingClientRect();
     const above = bodyR.top - boxR.top + container.scrollTop;
     const below = card.getBoundingClientRect().bottom - bodyR.bottom + parseFloat(getComputedStyle(card).marginBottom || '0') + 2;
     const full = h - above - below;
-    const PEEK = 56; // 좁은 창: 아래 "오늘, 10월 17일" 줄이 보일 만큼
-    const room = Math.max(120, side ? full : full - PEEK);
+    const PEEK = 56; // 아래 "오늘, 10월 17일" 줄이 보일 만큼
+    const room = Math.max(120, full - PEEK);
     const key = `${viewId}|${Math.round(room / 8)}|${Math.round(w / 8)}`;
     if (key === lastFit) return;
     lastFit = key;
