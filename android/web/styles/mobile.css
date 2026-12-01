@@ -623,7 +623,7 @@ h2.sheet-title { font-size: 20px; }
 .consent-icon { width: 60px; height: 60px; padding: 16px; border-radius: 50%; background: var(--brand-yellow-soft); color: var(--text-strong); } /* 노랑은 아래 시작 단추에만 (목록 빈 화면의 원과 같은 무채색) */
 .consent h3 { margin: 12px 0 6px; font-size: 20px; line-height: 28px; letter-spacing: -0.015em; }
 .consent p { margin: 0 0 12px; color: var(--muted); line-height: 1.6; }
-.consent ul { margin: 0 0 20px; padding-left: 20px; text-align: left; line-height: 1.7; font-size: 14px; }
+.consent ul { width: fit-content; max-width: 100%; margin: 0 auto 20px; padding-left: 20px; text-align: left; line-height: 1.7; font-size: 14px; } /* 목록 묶음은 가운데 (PC 와 같게 — 펼친 접는 폰에서 왼쪽 끝에 붙었다) */
 .consent .btn { width: 100%; height: 48px; }
 .history-bar { display: flex; align-items: center; gap: 8px; padding: 0 16px 8px; }
 .history-off { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 16px 8px; padding: 8px 12px; border-radius: 10px; background: var(--surface-1); color: var(--muted); font-size: 13px; box-shadow: inset 0 0 0 1px var(--line); }
