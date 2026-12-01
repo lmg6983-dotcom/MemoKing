@@ -41,6 +41,7 @@ js_re!(QUOTE_MARK, r"^\s*>\s?");
 js_re!(LIST_MARK, r"^\s*(?:[-*+]|\d+[.)])(?:\s+|$)(?:\\?\[[ xX]\](?:\s+|$))?");
 js_re!(HEADER_LIKE, r"^([A-Za-z_][\w-]*\s*:|\s+\S|-\s)");
 js_re!(SOURCE_LINE, r"^출처\s*[:：]");
+js_re!(TASK_MARK, r"^\s*(?:[-*+]|\d+[.)])\s+\\?\[([ xX])\]");
 js_re!(MATH, r"\${1,2}([^$]+?)\${1,2}");
 js_re!(MEDIA, r#"(!?)\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"([^"]*)")?\s*\)"#);
 
@@ -137,6 +138,15 @@ fn table_line_text(line: &str) -> Option<String> {
 /// 코드 블록 울타리는 빼고, 줄마다 읽는 글자로. max: 앞의 몇 줄만
 pub fn plain_lines(body: &str, max: usize) -> Vec<String> {
     let mut out = vec![];
+    walk_plain(body, |text, _, _| {
+        out.push(text);
+        out.len() < max
+    });
+    out
+}
+
+/// 줄마다 읽는 글자로 바꿔 넘긴다 — visit(글, 원래 줄, 코드 블록 안인가) 가 false 면 그만 (JS walkPlain)
+fn walk_plain(body: &str, mut visit: impl FnMut(String, &str, bool) -> bool) {
     let mut fence = false;
     for raw in lines(body) {
         if raw.contains(['`', '~']) && FENCE_LINE.is_match(raw).unwrap_or(false) {
@@ -154,14 +164,10 @@ pub fn plain_lines(body: &str, max: usize) -> Vec<String> {
                 None => strip_inline(&strip_block(raw)),
             }
         };
-        if !text.is_empty() {
-            out.push(text);
-            if out.len() >= max {
-                break;
-            }
+        if !text.is_empty() && !visit(text, raw, fence) {
+            break;
         }
     }
-    out
 }
 
 // 읽지 못한(깨진) 머리말이 본문 맨 앞에 남아 있으면 제목 · 미리보기에서는 건너뛴다
@@ -182,6 +188,26 @@ pub fn extract_title(body: &str) -> String {
 /// 제목(첫 줄)을 뺀 나머지 — "출처: …" 줄은 빼고, 수식 표시($)는 걷어낸다
 pub fn extract_preview(body: &str, max: usize) -> String {
     preview_of(&plain_lines(without_broken_header(body), usize::MAX), max)
+}
+
+/// 카드 미리보기 줄: 제목 다음 줄을 max 줄까지, 줄마다 (글, 할 일이면 체크했나) + 남은 줄 수 — JS extractPreviewLines
+pub fn preview_lines(body: &str, max: usize) -> (Vec<(String, Option<bool>)>, usize) {
+    let mut out = vec![];
+    let mut first = true;
+    let mut more = 0;
+    walk_plain(without_broken_header(body), |text, raw, fence| {
+        if std::mem::take(&mut first) || SOURCE_LINE.is_match(&text).unwrap_or(false) {
+            return true; // 제목 · 출처 줄
+        }
+        if out.len() >= max {
+            more += 1;
+            return true;
+        }
+        let task = if fence { None } else { TASK_MARK.captures(raw).ok().flatten().map(|c| &c[1] != " ") };
+        out.push((js::slice16(&replace_all(&MATH, &text, "${1}"), 100), task));
+        true
+    });
+    (out, more)
 }
 
 fn preview_of(lines: &[String], max: usize) -> String {

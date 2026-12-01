@@ -29,7 +29,7 @@ import { askSecretPassword, askNewSecretPassword } from '../../app/js/secret-ui.
 import { isSecretId } from '../../app/js/core/secret-folders.js';
 import { openContextMenu } from '../../app/js/ctx-menu.js';
 import { folderList, movedText, isFolderName, UNFILED, UNFILED_LABEL, memosInFolder, withUnfiled } from '../../app/js/core/folders.js';
-import { searchPlaceholder, otherFolderLink, otherFolderEmpty } from '../../app/js/core/list-context.js';
+import { searchPlaceholder, otherFolderLink, otherFolderEmpty, cardPreviewLines } from '../../app/js/core/list-context.js';
 
 const $ = (x) => document.getElementById(x);
 const el = {
@@ -250,7 +250,10 @@ function renderCard(memo) {
     preview.className = 'card-preview';
     // 태그는 아래 줄에 따로 보이므로 미리 보기 글에서는 뺀다
     const tagSet = new Set((memo.tags ?? []).map((t) => t.toLocaleLowerCase('ko')));
-    preview.textContent = shortUrls(memo.preview).replace(/(^|\s)#([^\s#]+)/g, (m, sp, t) => (tagSet.has(t.toLocaleLowerCase('ko')) ? sp : m)).replace(/\s{2,}/g, ' ').trim();
+    const clean = (s) => shortUrls(s).replace(/(^|\s)#([^\s#]+)/g, (m, sp, t) => (tagSet.has(t.toLocaleLowerCase('ko')) ? sp : m)).replace(/\s{2,}/g, ' ').trim();
+    const lines = cardPreviewLines(memo, clean); // 할 일이 든 메모는 줄로 (☐ · ☑ — PC 와 같음)
+    preview.classList.toggle('lines', Boolean(lines));
+    preview.textContent = lines ?? clean(memo.preview);
     if (preview.textContent) card.append(preview);
   }
   if (memo.thumb) {

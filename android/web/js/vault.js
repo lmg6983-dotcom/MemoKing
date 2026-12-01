@@ -2,7 +2,7 @@
 // 규칙(파일 이름·머리말·휴지통·첨부 정리·LLM 인덱스)은 데스크탑과 똑같고, 파일 읽기·쓰기만 앱(fs)에 맡긴다.
 // 그래서 PC 와 휴대폰이 같은 폴더를 동기화해 써도 서로의 메모를 그대로 읽는다.
 import {
-  parseMemoFile, serializeMemoFile, normalizeMeta, toLocalIso, plainLines, extractTitle, extractPreview,
+  parseMemoFile, serializeMemoFile, normalizeMeta, toLocalIso, plainLines, extractTitle, extractPreview, extractPreviewLines,
   extractMedia, isBlankBody, titleToFileName, COLORS, isAlbumPageTitle } from '../../app/js/core/memo-file.js';
 import { indexOutput, indexKey, AGENT_GUIDE } from '../../app/js/core/indexer.js';
 import { extractTags } from '../../app/js/core/tags.js';
@@ -296,6 +296,7 @@ export class Vault extends EventTarget {
     const parts = {
       title: extractTitle(body),
       preview: extractPreview(body),
+      ...(({ lines, more }) => ({ previewLines: lines, previewMore: more }))(extractPreviewLines(body)), // 카드 미리보기 줄 (할 일이 든 카드는 줄로)
       thumb: media.find((m) => m.kind === 'image')?.src ?? null,
       video: media.find((m) => m.kind === 'video')?.src ?? null, // 사진이 없으면 목록 카드에 이 영상의 첫 장면 (video-poster.js)
       images: media.filter((m) => m.kind === 'image' && !isAlbumPageTitle(m.title)).slice(0, 24).map((m) => m.src), // 회상 달력 (그날의 사진 — 문서를 넣은 장은 빼고)

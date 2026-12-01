@@ -34,3 +34,16 @@ export const otherFolderEmpty = (folder, query, n) => ({
   text: `${folderWhere(folder)}에는 '${query}' 메모가 없어요.\n다른 폴더에서 ${n}개를 찾았어요.`,
   button: '모든 메모에서 보기',
 });
+
+/**
+ * 카드 미리보기를 줄로 (할 일이 든 메모만): "☑ 디자인 시안 확인\n☐ 안드로이드 테스트 외 1개" — 아니면 null (한 줄 preview 그대로)
+ *   한 덩어리로 이어 붙인 preview 에서는 체크리스트가 "디자인 시안 확인 안드로이드 테스트 …" 처럼 뭉개졌다. clean: 줄마다 다듬기 (태그 빼기 등)
+ * @param {{ previewLines?: [string, boolean|null][], previewMore?: number }} memo
+ */
+export function cardPreviewLines(memo, clean = (s) => s) {
+  const lines = memo.previewLines ?? [];
+  if (!lines.some(([, task]) => task !== null)) return null;
+  const out = lines.map(([text, task]) => `${task === null ? '' : task ? '☑ ' : '☐ '}${clean(text)}`.trim()).filter(Boolean);
+  if (memo.previewMore > 0 && out.length) out[out.length - 1] += ` 외 ${memo.previewMore}개`;
+  return out.join('\n');
+}

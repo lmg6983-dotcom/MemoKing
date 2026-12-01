@@ -98,6 +98,8 @@ mod secret_store;
 pub struct Parts {
     title: String,
     preview: String,
+    /// 카드 미리보기 줄 (할 일이 든 카드는 줄로) · 남은 줄 수 — body::preview_lines
+    preview_lines: (Vec<(String, Option<bool>)>, usize),
     media: Vec<body::Media>,
     tags: Vec<String>,
     tasks: Tasks,
@@ -352,6 +354,7 @@ impl Vault {
         let p = std::sync::Arc::new(Parts {
             title,
             preview,
+            preview_lines: body::preview_lines(&e.body, 3),
             media: body::extract_media(&e.body),
             tags: body::extract_tags(&e.body),
             tasks: body::task_progress(&e.body),
@@ -379,6 +382,8 @@ impl Vault {
             "file": e.file,
             "title": p.title,
             "preview": p.preview,
+            "previewLines": p.preview_lines.0,
+            "previewMore": p.preview_lines.1,
             "color": e.meta.color,
             "pinned": e.meta.pinned,
             "pinnedAt": e.meta.extra.get("pinnedAt").and_then(Value::as_str),

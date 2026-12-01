@@ -1,5 +1,5 @@
 // 메모 목록 창 — 폴더 지정, 메모 카드 목록, 검색, 새 메모.
-import { listContext, searchPlaceholder, otherFolderLink, otherFolderEmpty } from './core/list-context.js';
+import { listContext, searchPlaceholder, otherFolderLink, otherFolderEmpty, cardPreviewLines } from './core/list-context.js';
 import { hotkeyLabel } from './core/memo-hotkeys.js';
 import { setupAiAsk } from './ai-ask.js';
 import { DEFAULT_MODEL } from './core/model-catalog.js';
@@ -857,7 +857,10 @@ function renderCard(memo) {
     preview.className = 'card-preview';
     // 태그는 카드 아래 줄에 따로 보이므로 미리 보기 글에서는 뺀다 (휴대폰과 같음)
     const tagSet = new Set((memo.tags ?? []).map((t) => t.toLocaleLowerCase('ko')));
-    preview.textContent = shortUrls(memo.preview.slice(0, previewCap)).replace(/(^|\s)#([^\s#]+)/g, (m, sp, t) => (tagSet.has(t.toLocaleLowerCase('ko')) ? sp : m)).replace(/\s{2,}/g, ' ').trim();
+    const clean = (s) => shortUrls(s).replace(/(^|\s)#([^\s#]+)/g, (m, sp, t) => (tagSet.has(t.toLocaleLowerCase('ko')) ? sp : m)).replace(/\s{2,}/g, ' ').trim();
+    const lines = cardPreviewLines(memo, clean); // 할 일이 든 메모는 줄로 (☐ · ☑ — 휴대폰과 같음)
+    preview.classList.toggle('lines', Boolean(lines));
+    preview.textContent = lines ?? clean(memo.preview.slice(0, previewCap));
     if (preview.textContent) card.append(preview);
   }
   if (memo.thumb) {
