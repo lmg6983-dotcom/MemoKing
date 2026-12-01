@@ -2939,7 +2939,7 @@ dependencies = [
 
 [[package]]
 name = "memoking"
-version = "1.12.6"
+version = "1.12.7"
 dependencies = [
  "aes-gcm",
  "arboard",
@@ -2975,7 +2975,7 @@ dependencies = [
 
 [[package]]
 name = "memoking-core"
-version = "1.12.6"
+version = "1.12.7"
 dependencies = [
  "aes-gcm",
  "base64 0.23.1",

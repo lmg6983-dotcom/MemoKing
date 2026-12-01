@@ -745,8 +745,9 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
       initialView: fcView(viewId),
       headerToolbar: false,
       height: 'auto',
-      fixedWeekCount: true,
+      fixedWeekCount: false, // 그 달에 필요한 주만 (4~6주) — 늘 6주면 마지막 줄이 통째로 다음 달인 달이 많았다. 칸 높이는 fitSize 가 주 수로
       dayMaxEvents: MAX_EVENTS, // 3개까지, 나머지는 +n (낮은 창은 막대 대신 색 점)
+      eventDisplay: compact ? 'none' : 'auto', // 달력이 생기기 전에 잰 크기가 이미 낮은 창이면 — fitSize 는 바뀔 때만 다시 걸어, 점과 막대가 함께 그려져 칸이 넘쳤다
       moreLinkClass: 'mk-more',
       moreLinkText: (n) => `+${n}`,
       nowIndicator: true,
@@ -781,6 +782,7 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
           again = true;
         }
         if (again) queueMicrotask(() => render()); // 한 번만 · 그리는 중에 옵션을 바꾸지 않게
+        requestAnimationFrame(fitSize); // 달마다 주 수가 달라 칸 높이를 다시
         if (viewId === MEMORIES) showMemories();
       },
       dateClick: (arg) => pickDay(arg.date),
@@ -877,8 +879,8 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
   }, { passive: true });
 
   // 창 높이에 맞춰: 월 보기는 한 달이 다 보이게 칸 높이를(낮은 창은 납작하게), 주 보기는 정한 높이 안에서 위아래로 밀기
-  //   넓은 창(달력이 왼쪽에 붙음)은 보이는 높이만큼, 좁은 창(휴대폰)도 Google 캘린더처럼 달력이 화면을 채우고
-  //   아래 고른 날 목록은 제목 한 줄만 살짝 보이게 (밀어서 보기)
+  //   PC · 휴대폰 모두 Google 캘린더처럼 달력이 화면을 채우고 아래 고른 날 목록은 제목 한 줄만 살짝 보이게 (밀어서 보기)
+  //   예전: 넓은 창은 달력을 왼쪽에 붙여 목록과 두 칸이었는데, 목록을 민 거리까지 빼고 재어 창을 키우면 달력이 점만 남았다
   function fitSize() {
     // 보이는 높이: PC 는 목록 칸(스스로 밀리는 칸)의 높이, 휴대폰은 화면 전체가 밀리므로 창 높이에서 목록 칸 위를 뺀 것.
     //   휴대폰의 목록 칸 높이는 달력 + 아래 목록이라 그걸 재면 달력을 줄일수록 자리가 줄어 끝없이 커졌다 작아졌다 깜빡였다
@@ -887,22 +889,23 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
     const w = calEl.clientWidth;
     if (!h || !w) return;
     card.style.setProperty('--cal-col', `${w / 7}px`); // 달 보기 칩 글자 크기 (base.css — 칸 폭에 맞춰 한글 8자쯤)
-    const side = container.clientWidth >= 640;
     // 달력 몸통 위(제목 · 보기 줄 · 여백)와 아래(카드 여백)를 실제로 재서 뺀다
     const boxR = container.getBoundingClientRect();
     const bodyR = calEl.getBoundingClientRect();
     const above = bodyR.top - boxR.top + container.scrollTop;
     const below = card.getBoundingClientRect().bottom - bodyR.bottom + parseFloat(getComputedStyle(card).marginBottom || '0') + 2;
     const full = h - above - below;
-    const PEEK = 56; // 좁은 창: 아래 "오늘, 10월 17일" 줄이 보일 만큼
-    const room = Math.max(120, side ? full : full - PEEK);
-    const key = `${viewId}|${Math.round(room / 8)}|${Math.round(w / 8)}`;
+    const PEEK = 56; // 아래 "오늘, 10월 17일" 줄이 보일 만큼
+    const room = Math.max(120, full - PEEK);
+    const v = calendar?.view;
+    const weeks = v && viewId === 'dayGridMonth' ? Math.max(4, Math.round((v.activeEnd - v.activeStart) / (7 * 86400e3))) : 6; // 이 달의 주 수
+    const key = `${viewId}|${Math.round(room / 8)}|${Math.round(w / 8)}|${weeks}`;
     if (key === lastFit) return;
     lastFit = key;
     {
       calendar?.setOption('height', 'auto');
-      // 6주 + 요일 줄. 칸이 일정 한 줄도 못 담을 만큼 낮으면 예전처럼 날짜 + 색 점만 (compact)
-      const nextCompact = viewId === 'dayGridMonth' && room / 7 < 40;
+      // 주 수 + 요일 줄. 칸이 일정 한 줄도 못 담을 만큼 낮으면 예전처럼 날짜 + 색 점만 (compact)
+      const nextCompact = viewId === 'dayGridMonth' && room / (weeks + 1) < 40;
       if (nextCompact !== compact) {
         compact = nextCompact;
         card.classList.toggle('compact', compact);
@@ -914,8 +917,8 @@ export function setupRemindersTab({ api, container, countEl, notify = defaultNot
         // 칸 높이: 내용만큼 — 일정이 없는 주는 날짜 + 칩 한 줄 자리만, 일정이 많은 주는 칩(두 줄 제목까지) 3개 + "+n" 만큼 늘어난다.
         //   여기서는 가장 낮은 칸 높이만 정한다 (칩 수를 칸 높이로 맞추면 칸이 늘어나며 달력이 크기를 다시 재는 고리를 돌았다)
         const topH = calEl.querySelector('[role="gridcell"] > :first-child')?.offsetHeight || 24;
-        const rowH = compact ? (room - weekdays) / 6 : topH + 26; // 낮은 창(색 점)은 한 달이 다 보이게
-        calendar?.setOption('aspectRatio', Math.min(8, Math.max(0.5, w / Math.max(100, rowH * 6))));
+        const rowH = compact ? (room - weekdays) / weeks : topH + 26; // 낮은 창(색 점)은 한 달이 다 보이게
+        calendar?.setOption('aspectRatio', Math.min(8, Math.max(0.5, w / Math.max(100, rowH * weeks))));
       }
     }
   }

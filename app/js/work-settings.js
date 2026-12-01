@@ -29,7 +29,7 @@ function switchRow(id, title, note, checked) {
  */
 export function renderWorkSettings(box, { enabled, setEnabled, hours, save, openHelper, quietNote }) {
   let h = normalizeHours(hours);
-  const main = switchRow('work-life', 'Work / Life 나누기', '일할 때 쓰는 메모와 일상 메모를 나눠 봐요. 메모마다 Work · Life 태그가 붙고, 화면 밝기는 그대로예요. 끄면 모든 메모가 한 목록에 보여요', enabled);
+  const main = switchRow('work-life', 'Work / Life 나누기', '일 메모와 일상 메모를 나눠 봐요. 끄면 한 목록에 보여요', enabled);
   const rest = el('div', 'work-life-more');
   rest.hidden = !enabled;
   main.input.addEventListener('change', () => {
@@ -39,14 +39,14 @@ export function renderWorkSettings(box, { enabled, setEnabled, hours, save, open
 
   const helper = el('div', 'setting-row');
   const hw = el('span', '', UI.modeHelper);
-  hw.append(' ', el('small', '', 'Life 메모 중 일 이야기 같은 메모를 골라 Work로 옮겨요'));
+  hw.append(' ', el('small', '', '일 이야기 같은 Life 메모를 골라 Work로 옮겨요'));
   const open = el('button', 'btn small', '열기');
   open.type = 'button';
   open.id = 'mode-helper-btn';
   open.addEventListener('click', openHelper);
   helper.append(hw, open);
 
-  const auto = switchRow('work-auto', '업무 시간에는 Work로', '업무 시간이 시작되면 Work, 끝나면 Life로 저절로 바뀌어요. 그 사이 손으로 바꾼 건 그대로예요', h.auto);
+  const auto = switchRow('work-auto', '업무 시간에는 Work로', '업무 시간에 맞춰 Work · Life가 저절로 바뀌어요', h.auto);
   const quiet = switchRow('work-quiet', '퇴근 뒤 Work 알림은 조용히', quietNote, h.quiet);
 
   const wh = el('div', 'setting-sub work-hours');

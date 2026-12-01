@@ -978,7 +978,8 @@ button.noti-text { display: block; padding: 0; border: 0; background: none; colo
 .file-drop-box span { font-size: 12.5px; color: var(--muted); }
 
 /* 일정 탭 달력: 창 크기에 맞춰 (PC 목록 창은 작게 줄일 수 있어 달력이 잘리던 문제)
-   - 낮은 창: 칸을 줄여 한 달이 다 보이게  · 넓은 창: 달력은 왼쪽에 붙고 일정 목록은 오른쪽 */
+   - 낮은 창: 칸을 줄여 한 달이 다 보이게  · 넓은 창도 한 줄: 달력이 위에서 창을 채우고 고른 날 · 다가오는 일정은 아래로 (Google 캘린더 월 보기처럼)
+     예전: 넓으면 달력은 왼쪽 · 목록은 오른쪽 두 칸이라 달력 칸이 좁아 일정 이름 대신 점만 보였다 */
 #view-reminders { container: evrows / size; } /* 크기는 창이 정함 (내용으로 늘지 않음) */
 @container evrows (max-height: 560px) {
   .cal { padding: 6px 6px 4px; }
@@ -996,12 +997,11 @@ button.noti-text { display: block; padding: 0; border: 0; background: none; colo
   .cal-bar { margin-bottom: 2px; }
   .cal-views { padding: 2px; }
   .cal-views button { height: 22px; }
+  /* 아주 낮은 창: 아래 가운데 "12월 1일에 추가" 캡슐이 달력 칸을 가려 오른쪽 아래 + 동그라미로 (누르면 그대로 펼쳐진다) */
+  .cal-quick:not(.is-expanded) { left: auto; right: 14px; width: 44px; transform: none; }
+  .cal-quick:not(.is-expanded) .cal-quick-label { display: none; }
 }
-@container evrows (min-width: 640px) {
-  #reminder-groups { display: grid; grid-template-columns: minmax(300px, 1.15fr) minmax(280px, 1fr); column-gap: 16px; align-content: start; }
-  #reminder-groups > * { grid-column: 2; }
-  #reminder-groups > .cal { grid-column: 1; grid-row: 1 / span 999; align-self: start; position: sticky; top: 0; }
-}
+#reminder-groups > * { max-width: 1120px; margin-inline: auto; } /* 아주 넓은 창: 가운데 1120px 까지 (목록 줄이 화면 끝까지 늘지 않게) */
 
 
 /* 설정 › 업데이트 · 새 버전 대화 상자 */

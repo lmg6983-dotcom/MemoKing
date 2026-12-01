@@ -1299,7 +1299,7 @@ async function loadSettings() {
     hours: s.workHours,
     save: (h) => api.mode?.setHours(h),
     openHelper: () => openHelper(),
-    quietNote: '업무 시간 밖에는 Work 메모의 알림을 띄우지 않고 알림 보관함에 모아요. 상단 고정한 메모의 알림은 늘 울려요',
+    quietNote: '업무 시간 밖 Work 알림은 보관함에만 모아요 (상단 고정은 울림)',
   });
   if (api.stt) renderStt(await api.stt.status());
   if (api.ai) renderAi(await api.ai.status());
@@ -1366,7 +1366,7 @@ function renderStt(st) {
   $('stt-speaker-note').textContent = spk.state === 'downloading' ? `말한 사람 나누기 데이터를 받는 중 ${pct(spk.progress)}`
     : spk.error && st.speakerOn ? `받지 못했어요: ${spk.error}`
       : st.speakerOn && spk.state !== 'ready' ? `데이터(${spk.size})를 받으면 켜져요`
-        : '녹음이 끝난 뒤 "화자 1:" 처럼 이름표를 붙여요 (긴 녹음은 몇 분 걸려요)';
+        : '녹음 뒤 "화자 1:" 처럼 이름표를 붙여요';
 }
 if (api.stt) {
   api.on('stt:status', renderStt);
