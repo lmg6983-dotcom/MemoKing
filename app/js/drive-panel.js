@@ -2,7 +2,7 @@
 // 연결: ① (처음 한 번) OAuth 클라이언트 붙여 넣기 ② 브라우저 로그인 ③ Drive 폴더 고르기 ④ 첫 동기화
 import { koClock, relativeDay, koMonthDay } from './core/time.js';
 import { UI } from './core/ui-text.js';
-import { deviceSummary } from './core/devices.js';
+import { deviceRows } from './core/devices.js';
 import { progressText, progressFraction } from './core/sync-progress.js';
 
 const $ = (id) => document.getElementById(id);
@@ -316,14 +316,15 @@ export function setupDrivePanel({ api, onVault, confirm, showFiles = () => {}, m
     const ul = $('drive-devices');
     if (!ul || !api.drive.devices) return;
     const list = info?.connected && info?.active ? await api.drive.devices().catch(() => []) : [];
-    const now = Date.now();
-    ul.replaceChildren(...list.map((d) => {
+    const rows = deviceRows(list, Date.now());
+    ul.replaceChildren(...rows.map((r) => {
       const li = document.createElement('li');
-      li.textContent = `${deviceSummary(d, now)}${d.me ? ' (이 PC)' : ''}`;
-      li.title = d.lines.join('\n'); // 메모 폴더 · PC 다리 · 최근 오류
+      li.textContent = r.text;
+      li.classList.toggle('on', r.on); // 앞의 점: 켜짐 초록 · 꺼짐 회색
+      li.title = r.title; // 메모 폴더 · PC 다리 · 최근 오류
       return li;
     }));
-    ul.hidden = !list.length;
+    ul.hidden = !rows.length;
   }
 
   // ---------- 연결 창 ----------

@@ -646,6 +646,9 @@ write('sheet_inbox', [
   ...planSets.map((rows) => ({ kind: 'plan', rows, plan: sheet.plan(rows), csv: sheet.rowsToCsv(rows) })),
   ...[[sheetRows(25, [srow('p1', 'trash', 'm1'), srow('p2', 'trash', 'm2')]), [{ index: 25, id: 'm1' }, { index: 26, error: '잠긴 메모는 고칠 수 없어요' }]], [sheetRows(3, [srow('p', 'create')]), [{ index: 3, id: 'new' }]]]
     .map(([rows, results]) => ({ kind: 'finish', rows, results, out: sheet.finish(rows, results) })),
+  // 정리만 (새 요청 없음): done 줄 본문 비우기 · error 줄 본문은 남김 · 20개 넘는 처리 끝난 줄 지우기 · "done한" 같은 한글 뒤붙음도 done
+  ...[sheetRows(23), [srow('e', 'create'), { ...srow('x', 'create'), status: 'error: 까닭' }, { ...srow('k', 'create'), status: 'done한' }, { ...srow('b', 'create'), status: '' }], sheetRows(2).map((r) => ({ ...r, body: '', find: '' }))]
+    .map((rows) => ({ kind: 'tidy', rows, out: sheet.tidy(rows) })),
   ...[['가 나 다', '나', '라'], ['가 나 나', '나', '라'], ['가', '나', '라'], ['$1 값', '$1', '$&$$'], ['abab', 'aba', 'x']].map(([text, find, to]) => ({ kind: 'replace', text, find, to, out: sheet.replaceOnce(text, find, to) })),
   ...[['# 제목\n본문\n\n', '  더  '], ['', '첫 줄'], ['본문', '']].map(([body, add]) => ({ kind: 'append', body, add, out: sheet.appendText(body, add) })),
 ]);

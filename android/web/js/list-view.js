@@ -29,6 +29,7 @@ import { askSecretPassword, askNewSecretPassword } from '../../app/js/secret-ui.
 import { isSecretId } from '../../app/js/core/secret-folders.js';
 import { openContextMenu } from '../../app/js/ctx-menu.js';
 import { folderList, movedText, isFolderName, UNFILED, UNFILED_LABEL, memosInFolder, withUnfiled } from '../../app/js/core/folders.js';
+import { searchPlaceholder, otherFolderLink, otherFolderEmpty } from '../../app/js/core/list-context.js';
 
 const $ = (x) => document.getElementById(x);
 const el = {
@@ -206,7 +207,8 @@ export async function openHelper() {
   });
   if (n) toast(`메모 ${n}개를 Work로 옮겼어요`);
 }
-$('other-mode').addEventListener('click', () => setMode(otherMode(state.mode)));
+// 결과 줄 링크: 다른 폴더에서도 찾았으면 모든 메모에서(먼저), 다른 모드에서 찾았으면 그 모드로 (render 가 data-go 를 정한다)
+$('other-mode').addEventListener('click', (e) => (e.currentTarget.dataset.go === 'folder' ? setFolder('') : setMode(otherMode(state.mode))));
 showMode();
 
 let remindersTab = null;
@@ -412,7 +414,7 @@ new ResizeObserver(() => {
 }
 
 // 빈 목록: 그림 + 다음에 할 일 단추 (검색·필터로 비었으면 풀기, 메모가 없으면 첫 메모 만들기)
-function renderEmpty(narrowed, elsewhere = 0) {
+function renderEmpty(narrowed, elsewhere = 0, outside = 0) {
   const art = document.createElement('span');
   art.className = 'empty-art';
   art.append(icon(narrowed ? 'search' : 'note')); // 이모지 대신 앱의 선 아이콘 (보관함 빈 화면과 같은 모양)
@@ -420,7 +422,9 @@ function renderEmpty(narrowed, elsewhere = 0) {
   const other = MODE_LABEL[otherMode(state.mode)];
   const receiving = !narrowed && document.body.dataset.sync === 'syncing'; // 첫 동기화: Drive 에서 메모를 받는 중
   if (receiving) art.replaceChildren(icon('cloud'));
+  const folderEmpty = narrowed && !elsewhere && outside > 0 ? otherFolderEmpty(folderLabel(state.folder), state.query, outside) : null;
   text.textContent = receiving ? 'Google Drive에서 메모를 받아 오는 중이에요.\n그동안 새 메모를 바로 써도 돼요.'
+    : folderEmpty ? folderEmpty.text
     : narrowed && elsewhere
     ? `${MODE_LABEL[state.mode]}에는 '${state.query}' 메모가 없어요.\n${other}에서 ${elsewhere}개를 찾았어요.`
     : narrowed
@@ -440,6 +444,7 @@ function renderEmpty(narrowed, elsewhere = 0) {
     actions.append(b);
   };
   if (narrowed && elsewhere) button(`${other}에서 보기`, () => setMode(otherMode(state.mode)), true);
+  else if (folderEmpty) button(folderEmpty.button, () => setFolder(''), true);
   else if (narrowed) {
     button(UI.clearFilters, () => {
       state.filter = { tags: [], colors: [], kinds: [] };
@@ -476,13 +481,18 @@ export function render() {
   const memos = sortMemos(withViews(filterMemos(source, pick)), sort);
   // 검색어가 다른 모드의 메모에도 걸리면 알려 준다 (누르면 그 모드로)
   const elsewhere = state.query && workLifeOn() && !secretPool ? filterMemos(inFolder(splitByMode(state.results ?? state.memos, otherMode(state.mode)).mine), pick).length : 0;
-  $('other-mode').hidden = !elsewhere || !memos.length; // 하나도 없으면 빈 화면 안내가 대신
-  $('other-mode').textContent = elsewhere ? `${MODE_LABEL[otherMode(state.mode)]}에서 ${elsewhere}개 더 찾았어요` : '';
+  // 폴더를 고른 채 검색하면 그 폴더 안에서만 — 다른 폴더에도 걸리면 알려 준다 (누르면 모든 메모에서)
+  const outside = state.query && state.folder && !secretPool ? filterMemos(all, pick).length - memos.length : 0;
+  if (state.tab === 'memos' || !state.tab) el.search.placeholder = searchPlaceholder(folderLabel(state.folder), '메모나 #태그 검색');
+  const link = $('other-mode');
+  link.hidden = !(elsewhere || outside > 0) || !memos.length; // 하나도 없으면 빈 화면 안내가 대신
+  link.dataset.go = outside > 0 ? 'folder' : 'mode';
+  link.textContent = outside > 0 ? otherFolderLink(outside) : elsewhere ? `${MODE_LABEL[otherMode(state.mode)]}에서 ${elsewhere}개 더 찾았어요` : '';
   // 다시 그려도 남은 카드는 옛 자리에서 새 자리로 미끄러진다 (지우기·되돌리기·필터 — 툭 끊겨 바뀌지 않게)
   glideCards(() => layoutCards(memos));
   el.empty.hidden = memos.length > 0;
   el.empty.parentElement.classList.toggle('is-empty', !memos.length); // 안내 · 단추를 목록 칸 가운데에 (PC 와 같이)
-  if (!memos.length) renderEmpty(narrowed, elsewhere);
+  if (!memos.length) renderEmpty(narrowed, elsewhere, outside);
   renderFilters();
   renderFolderSide();
   if (memos.length >= 2) setTimeout(hintCards, 800);
@@ -1024,7 +1034,7 @@ function setTab(tab) {
   placeBar(tab);
   el.filterBtn.hidden = tab !== 'memos';
   el.folderBtn.hidden = tab !== 'memos'; // 폴더는 메모에만 (일정 · 보관함에는 쓸 데가 없다)
-  el.search.placeholder = { memos: '메모나 #태그 검색', reminders: '일정 검색', history: UI.searchHistory }[tab];
+  el.search.placeholder = tab === 'memos' ? searchPlaceholder(folderLabel(state.folder), '메모나 #태그 검색') : { reminders: '일정 검색', history: UI.searchHistory }[tab];
   $('fab').hidden = tab !== 'memos'; // + 는 메모 탭에만. 일정 탭은 아래 빠른 추가 캡슐(list-reminders.js), 보관함엔 없음
   // 무거운 일(달력 · 카드 다시 그리기)은 탭 표시가 먼저 바뀐 다음 프레임에 — 누른 손가락 아래에서 탭이 바로 바뀌게
   //   (예전: 누르는 순간 목록 카드 전체를 다시 그려 150ms 넘게 멈춘 뒤에야 탭이 바뀌어 끊겨 보였다)

@@ -1171,7 +1171,7 @@ fn ai_events() {
 // AI 받은함 시트 (app/js/core/sheet-inbox.js ↔ core/src/sheet_inbox.rs)
 #[test]
 fn sheet_inbox() {
-    use memoking_core::sheet_inbox::{append_text, finish, parse_csv, plan, replace_once, rows_from_csv, rows_to_csv, to_csv, Job, Row};
+    use memoking_core::sheet_inbox::{append_text, finish, parse_csv, plan, replace_once, rows_from_csv, rows_to_csv, tidy, to_csv, Job, Row};
     let row_json = |r: &Row| json!({ "req_id": r.req_id, "action": r.action, "memo_id": r.memo_id, "folder": r.folder, "color": r.color, "body": r.body, "find": r.find, "status": r.status });
     let row_of = |v: &Value| {
         let s = |k: &str| v[k].as_str().unwrap_or_default().to_string();
@@ -1211,6 +1211,10 @@ fn sheet_inbox() {
                         .map(|r| (r["index"].as_u64().unwrap() as usize, r["error"].as_str().map_or_else(|| Ok(r["id"].as_str().unwrap().to_string()), |e| Err(e.to_string()))))
                         .collect();
                     (json!(finish(rows, &results).iter().map(row_json).collect::<Vec<_>>()), c["out"].clone())
+                }
+                "tidy" => {
+                    let rows: Vec<Row> = c["rows"].as_array().unwrap().iter().map(row_of).collect();
+                    (json!(tidy(rows).iter().map(row_json).collect::<Vec<_>>()), c["out"].clone())
                 }
                 "replace" => {
                     let out = replace_once(c["text"].as_str().unwrap(), c["find"].as_str().unwrap(), c["to"].as_str().unwrap());

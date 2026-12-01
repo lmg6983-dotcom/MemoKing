@@ -19,3 +19,18 @@ export function listContext({ folder = '', mode = '', workLife = false, query = 
   if (filters) return `${scope} · 필터 ${filters}개로 ${shown}개`;
   return scope;
 }
+
+// 폴더를 고른 채 검색하면 그 폴더 안에서만 찾는다 — 눈치채기 어려워 검색창 · 결과 줄 · 빈 화면에 범위를 적는다 (PC · 휴대폰 같은 글)
+const folderWhere = (folder) => (folder === UNFILED ? UNFILED_LABEL : `'${folder}' 폴더`);
+
+/** 검색창 안내: 폴더를 골랐으면 "'업무' 폴더에서 검색", 아니면 fallback */
+export const searchPlaceholder = (folder, fallback) => (folder ? `${folderWhere(folder)}에서 검색` : fallback);
+
+/** 고른 폴더 밖에서도 찾았을 때 결과 줄의 링크 (누르면 모든 메모에서) */
+export const otherFolderLink = (n) => `다른 폴더에서 ${n}개 더`;
+
+/** 고른 폴더에서는 하나도 못 찾고 다른 폴더에서 찾았을 때의 빈 화면 글 · 단추 */
+export const otherFolderEmpty = (folder, query, n) => ({
+  text: `${folderWhere(folder)}에는 '${query}' 메모가 없어요.\n다른 폴더에서 ${n}개를 찾았어요.`,
+  button: '모든 메모에서 보기',
+});

@@ -81,12 +81,43 @@ export function needsWrite(prevText, next, now) {
   return now - prev.alive >= HEARTBEAT_MS || prev.name !== draft.name || keep(prev.lines) !== keep(draft.lines);
 }
 
-/** 화면에 한 줄: "제1 PC · PC · 3분 전 동기화" (꺼진 지 오래면 "꺼짐") */
+export const HIDE_AFTER_MS = 30 * 86_400_000; // 이만큼 소식이 없는 기기는 설정 목록에서 뺀다 (파일은 그대로 — 다시 켜지면 돌아온다)
+
+const agoText = (ms, now) => {
+  const m = Math.max(0, Math.round((now - ms) / 60_000));
+  return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 24 * 60 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
+};
+
+/** 화면에 한 줄: "제1 PC · 이 PC · 3분 전 동기화" — 켜짐 · 꺼짐은 줄 앞 점으로 (deviceRows) */
 export function deviceSummary(d, now) {
-  const ago = (ms) => {
-    const m = Math.max(0, Math.round((now - ms) / 60_000));
-    return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 24 * 60 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
-  };
+  const kind = d.kind === 'pc' ? 'PC' : '휴대폰';
   const off = now - d.alive > ALIVE_MS;
-  return `${d.name} · ${d.kind === 'pc' ? 'PC' : '휴대폰'} · ${off ? `꺼짐 (${ago(d.alive)} 마지막)` : d.lastSync ? `${ago(d.lastSync)} 동기화` : '켜짐'}`;
+  const when = off ? `${agoText(d.lastSync || d.alive, now)} 마지막 동기화` : d.lastSync ? `${agoText(d.lastSync, now)} 동기화` : '켜짐';
+  return `${d.name} · ${d.me ? `이 ${kind}` : kind} · ${when}`;
+}
+
+/**
+ * 설정의 기기 목록: 같은 이름 · 종류는 가장 최근 한 줄로 (휴대폰을 업데이트할 때마다 새 기기로 쌓여 같은 휴대폰이 수십 줄이었다 —
+ *   켜져 있는 같은 이름의 기기는 따로 둔다), HIDE_AFTER_MS 넘게 소식 없는 기기는 뺀다. 이 기기 → 켜진 기기 → 최근 순
+ * @param {Array<{ name: string, kind: string, alive: number, lastSync?: number, me?: boolean, lines?: string[] }>} list
+ * @returns {Array<{ text: string, on: boolean, title: string }>}
+ */
+export function deviceRows(list, now) {
+  const on = (d) => now - d.alive <= ALIVE_MS;
+  const sorted = [...list].sort((a, b) => Number(Boolean(b.me)) - Number(Boolean(a.me)) || Number(on(b)) - Number(on(a)) || b.alive - a.alive);
+  const seen = new Set();
+  return sorted
+    .filter((d) => {
+      if (!d.me && now - d.alive > HIDE_AFTER_MS) return false;
+      const key = `${d.kind}\n${d.name}`;
+      if (seen.has(key) && !d.me && !on(d)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((d) => ({ text: deviceSummary(d, now), on: on(d), title: (d.lines ?? []).join('\n') }));
+}
+
+/** 지워도 되는 옛 기기 파일: 이 기기와 이름 · 종류가 같은 다른 파일 가운데 HIDE_AFTER_MS 넘게 소식 없는 것 (예전 번호로 적힌 같은 휴대폰) */
+export function staleCopies(list, me, now) {
+  return list.filter((d) => d.file !== me.file && d.kind === me.kind && d.name === me.name && now - d.alive > HIDE_AFTER_MS).map((d) => d.file);
 }

@@ -20,7 +20,7 @@
 | `color` | create 할 때 메모 색 (비우면 기본값 `yellow`. `yellow` · `green` · `pink` · `purple` · `blue` · `gray` · `charcoal`) |
 | `body` | create: 첫 줄이 제목인 메모 전체 · append: 끝에 덧붙일 글 · replace: 바꿀 새 글 |
 | `find` | replace 할 때 바꿀 원래 글. **본문에 정확히 한 번 있는 글**로 적는다 |
-| `status` | 늘 `pending` 으로 적는다. 메모킹이 `done (<memo_id>)` 이나 `error: <까닭>` 으로 바꾼다 |
+| `status` | 늘 `pending` 으로 적는다. 메모킹이 `done (<memo_id>)` 이나 `error: <까닭>` 으로 바꾼다. 처리를 마친 줄은 최근 20개만 남고, `done` 줄의 `body` · `find` 는 비워진다 (내용은 메모에서 확인) |
 
 - **create**: 새 메모. `body` 의 첫 줄이 제목, 본문에 `#태그`. 색은 `color` 열에 적는다 (비우면 `yellow`).
 - **append**: 메모 끝에 줄을 바꿔 `body` 를 덧붙인다. 큰 메모에 글을 더할 때도 이것을 쓴다 (다시 쓰지 않는다).

@@ -1368,6 +1368,374 @@
     "memo_id": "",
     "folder": "",
     "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m7)"
+   },
+   {
+    "req_id": "d8",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m8)"
+   },
+   {
+    "req_id": "d9",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m9)"
+   },
+   {
+    "req_id": "d10",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m10)"
+   },
+   {
+    "req_id": "d11",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m11)"
+   },
+   {
+    "req_id": "d12",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m12)"
+   },
+   {
+    "req_id": "d13",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m13)"
+   },
+   {
+    "req_id": "d14",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m14)"
+   },
+   {
+    "req_id": "d15",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m15)"
+   },
+   {
+    "req_id": "d16",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m16)"
+   },
+   {
+    "req_id": "d17",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m17)"
+   },
+   {
+    "req_id": "d18",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m18)"
+   },
+   {
+    "req_id": "d19",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m19)"
+   },
+   {
+    "req_id": "d20",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m20)"
+   },
+   {
+    "req_id": "d21",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m21)"
+   },
+   {
+    "req_id": "d22",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m22)"
+   },
+   {
+    "req_id": "d23",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m23)"
+   },
+   {
+    "req_id": "d24",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m24)"
+   },
+   {
+    "req_id": "p1",
+    "action": "trash",
+    "memo_id": "m1",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m1)"
+   },
+   {
+    "req_id": "p2",
+    "action": "trash",
+    "memo_id": "m2",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "error: 잠긴 메모는 고칠 수 없어요"
+   }
+  ]
+ },
+ {
+  "kind": "finish",
+  "rows": [
+   {
+    "req_id": "d0",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m0)"
+   },
+   {
+    "req_id": "d1",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m1)"
+   },
+   {
+    "req_id": "d2",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m2)"
+   },
+   {
+    "req_id": "p",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "pending"
+   }
+  ],
+  "results": [
+   {
+    "index": 3,
+    "id": "new"
+   }
+  ],
+  "out": [
+   {
+    "req_id": "d0",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m0)"
+   },
+   {
+    "req_id": "d1",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m1)"
+   },
+   {
+    "req_id": "d2",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m2)"
+   },
+   {
+    "req_id": "p",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (new)"
+   }
+  ]
+ },
+ {
+  "kind": "tidy",
+  "rows": [
+   {
+    "req_id": "d0",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m0)"
+   },
+   {
+    "req_id": "d1",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m1)"
+   },
+   {
+    "req_id": "d2",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m2)"
+   },
+   {
+    "req_id": "d3",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m3)"
+   },
+   {
+    "req_id": "d4",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m4)"
+   },
+   {
+    "req_id": "d5",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m5)"
+   },
+   {
+    "req_id": "d6",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "# x",
+    "find": "",
+    "status": "done (m6)"
+   },
+   {
+    "req_id": "d7",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
     "body": "# x",
     "find": "",
     "status": "done (m7)"
@@ -1521,51 +1889,300 @@
     "body": "# x",
     "find": "",
     "status": "done (m22)"
-   },
+   }
+  ],
+  "out": [
    {
-    "req_id": "d23",
+    "req_id": "d3",
     "action": "create",
     "memo_id": "",
     "folder": "",
     "color": "",
-    "body": "# x",
+    "body": "",
     "find": "",
-    "status": "done (m23)"
+    "status": "done (m3)"
    },
    {
-    "req_id": "d24",
+    "req_id": "d4",
     "action": "create",
     "memo_id": "",
     "folder": "",
     "color": "",
-    "body": "# x",
+    "body": "",
     "find": "",
-    "status": "done (m24)"
+    "status": "done (m4)"
    },
    {
-    "req_id": "p1",
-    "action": "trash",
-    "memo_id": "m1",
+    "req_id": "d5",
+    "action": "create",
+    "memo_id": "",
     "folder": "",
     "color": "",
     "body": "",
     "find": "",
-    "status": "done (m1)"
+    "status": "done (m5)"
    },
    {
-    "req_id": "p2",
-    "action": "trash",
-    "memo_id": "m2",
+    "req_id": "d6",
+    "action": "create",
+    "memo_id": "",
     "folder": "",
     "color": "",
     "body": "",
     "find": "",
-    "status": "error: 잠긴 메모는 고칠 수 없어요"
+    "status": "done (m6)"
+   },
+   {
+    "req_id": "d7",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m7)"
+   },
+   {
+    "req_id": "d8",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m8)"
+   },
+   {
+    "req_id": "d9",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m9)"
+   },
+   {
+    "req_id": "d10",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m10)"
+   },
+   {
+    "req_id": "d11",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m11)"
+   },
+   {
+    "req_id": "d12",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m12)"
+   },
+   {
+    "req_id": "d13",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m13)"
+   },
+   {
+    "req_id": "d14",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m14)"
+   },
+   {
+    "req_id": "d15",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m15)"
+   },
+   {
+    "req_id": "d16",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m16)"
+   },
+   {
+    "req_id": "d17",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m17)"
+   },
+   {
+    "req_id": "d18",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m18)"
+   },
+   {
+    "req_id": "d19",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m19)"
+   },
+   {
+    "req_id": "d20",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m20)"
+   },
+   {
+    "req_id": "d21",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m21)"
+   },
+   {
+    "req_id": "d22",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done (m22)"
    }
   ]
  },
  {
-  "kind": "finish",
+  "kind": "tidy",
+  "rows": [
+   {
+    "req_id": "e",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "pending"
+   },
+   {
+    "req_id": "x",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "error: 까닭"
+   },
+   {
+    "req_id": "k",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done한"
+   },
+   {
+    "req_id": "b",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": ""
+   }
+  ],
+  "out": [
+   {
+    "req_id": "e",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "pending"
+   },
+   {
+    "req_id": "x",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "error: 까닭"
+   },
+   {
+    "req_id": "k",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": "done한"
+   },
+   {
+    "req_id": "b",
+    "action": "create",
+    "memo_id": "",
+    "folder": "",
+    "color": "",
+    "body": "",
+    "find": "",
+    "status": ""
+   }
+  ]
+ },
+ {
+  "kind": "tidy",
   "rows": [
    {
     "req_id": "d0",
@@ -1573,7 +2190,7 @@
     "memo_id": "",
     "folder": "",
     "color": "",
-    "body": "# x",
+    "body": "",
     "find": "",
     "status": "done (m0)"
    },
@@ -1583,35 +2200,9 @@
     "memo_id": "",
     "folder": "",
     "color": "",
-    "body": "# x",
-    "find": "",
-    "status": "done (m1)"
-   },
-   {
-    "req_id": "d2",
-    "action": "create",
-    "memo_id": "",
-    "folder": "",
-    "color": "",
-    "body": "# x",
-    "find": "",
-    "status": "done (m2)"
-   },
-   {
-    "req_id": "p",
-    "action": "create",
-    "memo_id": "",
-    "folder": "",
-    "color": "",
     "body": "",
     "find": "",
-    "status": "pending"
-   }
-  ],
-  "results": [
-   {
-    "index": 3,
-    "id": "new"
+    "status": "done (m1)"
    }
   ],
   "out": [
@@ -1621,7 +2212,7 @@
     "memo_id": "",
     "folder": "",
     "color": "",
-    "body": "# x",
+    "body": "",
     "find": "",
     "status": "done (m0)"
    },
@@ -1631,29 +2222,9 @@
     "memo_id": "",
     "folder": "",
     "color": "",
-    "body": "# x",
-    "find": "",
-    "status": "done (m1)"
-   },
-   {
-    "req_id": "d2",
-    "action": "create",
-    "memo_id": "",
-    "folder": "",
-    "color": "",
-    "body": "# x",
-    "find": "",
-    "status": "done (m2)"
-   },
-   {
-    "req_id": "p",
-    "action": "create",
-    "memo_id": "",
-    "folder": "",
-    "color": "",
     "body": "",
     "find": "",
-    "status": "done (new)"
+    "status": "done (m1)"
    }
   ]
  },

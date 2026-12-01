@@ -1,5 +1,5 @@
 // 메모 목록 창 — 폴더 지정, 메모 카드 목록, 검색, 새 메모.
-import { listContext } from './core/list-context.js';
+import { listContext, searchPlaceholder, otherFolderLink, otherFolderEmpty } from './core/list-context.js';
 import { hotkeyLabel } from './core/memo-hotkeys.js';
 import { setupAiAsk } from './ai-ask.js';
 import { DEFAULT_MODEL } from './core/model-catalog.js';
@@ -194,6 +194,9 @@ function render() {
   const memos = only ?? sortMemos(filterMemos(mine, { ...state.filter, tags: [...state.filter.tags, ...state.queryTags] }), sort);
   // 검색어가 다른 모드의 메모에도 걸리면 알려 준다 (누르면 그 모드로)
   const elsewhere = !only && state.query && state.workLife && !secretPool ? filterMemos(inFolder(splitByMode(state.results ?? state.memos, otherMode(state.mode)).mine), { ...state.filter, tags: [...state.filter.tags, ...state.queryTags] }).length : 0;
+  // 폴더를 고른 채 검색하면 그 폴더 안에서만 — 다른 폴더에도 걸리면 알려 준다 (누르면 모든 메모에서)
+  const outside = !only && state.query && state.folder && !secretPool ? filterMemos(all, { ...state.filter, tags: [...state.filter.tags, ...state.queryTags] }).length - memos.length : 0;
+  if ((document.body.dataset.tab ?? 'memos') === 'memos') el.search.placeholder = searchPlaceholder(folderLabel(state.folder), '메모 검색 (Ctrl+F)'); // 일정 · 보관함 탭의 안내는 그대로
   const cols = columnsFor(el.cards.clientWidth || window.innerWidth);
   const nextRenderKey = `${layout}|${cols}|${state.folder}|${state.query}|${state.picking ? 1 : 0}|${memos.map(cardKey).join('\n')}`;
   if (nextRenderKey !== lastRenderKey || !el.cards.querySelector('.col')) {
@@ -204,11 +207,12 @@ function render() {
   }
   el.empty.hidden = memos.length > 0;
   el.cards.classList.toggle('is-empty', !memos.length); // 빈 카드 칸이 자리를 반 나눠 가져 안내가 아래로 치우치지 않게
-  if (!memos.length) renderEmpty(narrowed, elsewhere);
+  if (!memos.length) renderEmpty(narrowed, elsewhere, outside);
   // 검색·필터로 좁혔을 때: 무엇으로 몇 개를 찾았는지 (휴대폰 큰 제목 아래와 같은 글 — core/list-context.js)
   el.count.replaceChildren(listContext({ folder: folderLabel(state.folder), mode: state.mode, workLife: state.workLife, query: state.query, filters: filterCount(), shown: memos.length }));
+  if (outside > 0) el.count.append(', ', otherFolderButton(outside));
   if (elsewhere) el.count.append(', ', otherModeLink(elsewhere));
-  el.count.hidden = !narrowed || !memos.length; // 하나도 없으면 빈 화면 안내가 "다른 모드에서 보기" 를 맡는다
+  el.count.hidden = !narrowed || !memos.length; // 하나도 없으면 빈 화면 안내가 "다른 모드에서 보기" · "모든 메모에서 보기" 를 맡는다
   renderFilters();
   renderFolders();
 }
@@ -616,6 +620,16 @@ function split(memos, mode) {
   return state.workLife ? splitByMode(memos, mode) : { mine: memos ?? [], other: 0 };
 }
 
+function otherFolderButton(n) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'link-btn other-mode';
+  b.textContent = otherFolderLink(n);
+  b.title = '모든 메모에서 보기 (검색어는 그대로)';
+  b.addEventListener('click', () => setFolder(''));
+  return b;
+}
+
 function otherModeLink(n) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -754,14 +768,16 @@ $('filter-clear').addEventListener('click', () => {
 });
 
 // 빈 목록: 그림 + 다음에 할 일 단추 (휴대폰과 같음) — 검색·필터로 비었으면 풀기, 메모가 없으면 새 메모
-function renderEmpty(narrowed, elsewhere = 0) {
+function renderEmpty(narrowed, elsewhere = 0, outside = 0) {
   const art = document.createElement('span');
   art.className = 'empty-art';
   art.append(icon(narrowed ? 'search' : 'note')); // 이모지 대신 앱의 선 아이콘 (보관함 빈 화면과 같은 모양)
   const text = document.createElement('span');
   const other = MODE_LABEL[otherMode(state.mode)];
+  const folderEmpty = narrowed && !elsewhere && outside > 0 ? otherFolderEmpty(folderLabel(state.folder), state.query, outside) : null;
   text.textContent = narrowed && elsewhere
     ? `${MODE_LABEL[state.mode]}에는 '${state.query}' 메모가 없어요.\n${other}에서 ${elsewhere}개를 찾았어요.`
+    : folderEmpty ? folderEmpty.text
     : narrowed
     ? state.query ? `'${state.query}' 검색 결과가 없어요.` : UI.noMatch
     : state.folder === UNFILED ? `${UNFILED_LABEL} 메모가 없어요.\n모든 메모가 폴더에 들어 있어요. 여기서 쓰는 새 메모는 폴더 없이 만들어져요.`
@@ -771,9 +787,10 @@ function renderEmpty(narrowed, elsewhere = 0) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'btn primary';
-  b.textContent = narrowed && elsewhere ? `${other}에서 보기` : narrowed ? UI.clearFilters : '새 메모 (Ctrl+N)';
+  b.textContent = narrowed && elsewhere ? `${other}에서 보기` : folderEmpty ? folderEmpty.button : narrowed ? UI.clearFilters : '새 메모 (Ctrl+N)';
   b.addEventListener('click', () => {
     if (narrowed && elsewhere) return setMode(otherMode(state.mode));
+    if (folderEmpty) return setFolder('');
     if (!narrowed) return newMemo();
     state.filter = { tags: [], colors: [], kinds: [] };
     el.search.value = '';
@@ -1594,7 +1611,7 @@ function showTab(tab) {
   memosView.classList.toggle('covered', tab !== 'memos');
   document.body.dataset.tab = tab;
   if (el.folderBtn) el.folderBtn.hidden = tab !== 'memos';
-  el.search.placeholder = TAB_PLACEHOLDER[tab];
+  el.search.placeholder = tab === 'memos' ? searchPlaceholder(folderLabel(state.folder), TAB_PLACEHOLDER.memos) : TAB_PLACEHOLDER[tab];
   el.search.value = '';
   // 메모 탭으로 돌아올 때: 그사이 바뀐 것이 없으면 다시 그리지 않는다 (숨겨 둔 카드는 그대로 남아 있다)
   //   — 늘 모든 카드를 다시 쌓아(배치 계산) 탭의 표시가 미끄러지는 동안 화면이 멈칫했다
