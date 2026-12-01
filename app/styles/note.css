@@ -179,6 +179,11 @@ body, .note-screen, .share-paper {
 }
 /* 본문 요소(.mk-doc)에도 .editor class 가 붙으므로 바깥 스크롤 상자는 id 로 */
 #editor { scrollbar-gutter: stable; padding-right: 8px; }
+/* 넓은 창(최대화 · 태블릿 두 칸)에서는 양옆 여백을 늘려 글 칸을 가운데 760px 까지 — 한 줄이 화면 끝까지 늘어나 읽기 힘들었다. 좁은 창은 여백 그대로.
+   글 칸(.mk-doc) 폭을 묶지 않고 여백으로 — 묶으면 휴대폰 글자 배율(zoom)과 겹쳐 짧은 줄도 넘어갔다.
+   표가 든 메모는 빼고 창 폭 그대로 — 넓은 표는 편집 칸 폭에 맞춰 배율 · 창 크기를 정한다 (note.js fitWide · editor.js fitTable) */
+#editor:not(:has(table)) { padding-left: max(16px, calc(50% - 380px)); padding-right: max(8px, calc(50% - 380px)); }
+.note-screen #editor:not(:has(table)) { padding-left: max(20px, calc(50% - 380px)); }
 #editor::-webkit-scrollbar { width: 8px; }
 #editor::-webkit-scrollbar-track { background: transparent; }
 #editor::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 4px; background: color-mix(in srgb, var(--note-text) 22%, transparent) padding-box; }
