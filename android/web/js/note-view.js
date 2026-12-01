@@ -566,6 +566,14 @@ async function openAttachmentOutside(rel) {
 
 function openHref(href) {
   if (/^https?:/i.test(href)) call('openUrl', { url: href }).catch((err) => setStatus(err.message, true));
+  // 메일 주소: 메일 앱(Gmail 등)의 새 메일 — 메일 앱이 없으면 주소를 복사해 둔다
+  else if (/^mailto:/i.test(href)) {
+    call('openUrl', { url: href }).then((ok) => {
+      if (ok) return;
+      native.copyText(decodeURIComponent(href.slice(7).split('?')[0]));
+      toast('메일 앱이 없어 주소를 복사했어요');
+    }).catch((err) => setStatus(err.message, true));
+  }
   else if (href.startsWith('attachments/')) openAttachment(href);
 }
 

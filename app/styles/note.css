@@ -374,7 +374,7 @@ body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .
 .mk-doc a[data-file="program"]:not([data-ext=""])::after { background: var(--danger); color: var(--on-danger); }
 
 /* 인터넷 링크: 한 번 누르면 브라우저로 */
-.mk-doc a[href^="http"] { cursor: pointer; }
+.mk-doc a:is([href^="http"], [href^="mailto:"]) { cursor: pointer; }
 .mk-doc .mk-image { cursor: zoom-in; }
 
 /* 링크 미리보기 카드 */
