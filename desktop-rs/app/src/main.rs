@@ -191,7 +191,8 @@ fn main() {
                 let app = app.clone();
                 move || prune_thumbs(&app)
             });
-            let list = os::place_list(app, window(app, "list", "index.html").title("메모킹").inner_size(440.0, 680.0).min_inner_size(440.0, 380.0)).build()?;
+            // 너비는 os::LIST_MAX_W 까지 (넓히면 카드 · 달력이 허전하게 퍼졌다), 높이는 화면 끝까지 · 최대화 단추 없음 (제목 줄 두 번 누르기 최대화도)
+            let list = os::place_list(app, window(app, "list", "index.html").title("메모킹").inner_size(440.0, 680.0).min_inner_size(440.0, 380.0).max_inner_size(os::LIST_MAX_W, 16384.0).maximizable(false)).build()?;
             os::paint_bg(&list);
             windows::sync_resize(&list);
             os::start(app, &list);

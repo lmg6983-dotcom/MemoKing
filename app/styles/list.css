@@ -53,10 +53,11 @@ body {
 .toolbar {
   display: flex;
   align-items: center;
+  justify-content: center; /* 검색창은 위 탭 묶음과 같은 폭(560px)으로 가운데, 폴더 · 필터 단추는 그 양옆 */
   gap: 8px;
   padding: 2px 4px 10px; /* 아이콘 그림(36px 안 20px)이 탭 · 카드와 같은 12px 선에 */
 }
-.search { position: relative; flex: 1; }
+.search { position: relative; flex: 1; max-width: 560px; } /* 위 탭 묶음(.tabs)과 같은 길이 */
 .search-icon {
   position: absolute;
   left: 13px;
@@ -272,10 +273,12 @@ body.drag-outside .drag-hint { background: var(--accent); color: var(--accent-te
 .tabs {
   display: flex;
   gap: 2px;
-  margin: 0 12px 8px;
+  width: calc(100% - 24px);
+  margin: 0 auto 8px; /* 넓은 창에서는 가운데 (왼쪽에 붙어 있으면 창을 키웠을 때 한쪽으로 쏠려 보였다) */
   padding: 3px;
   border-radius: 999px;
   max-width: 560px; /* 넓은 창에서 탭 줄이 창 끝까지 늘어나지 않게 */
+  box-sizing: border-box;
   background: var(--fill-tab);
 }
 .tabs button {
@@ -342,7 +345,7 @@ body.drag-outside .drag-hint { background: var(--accent); color: var(--accent-te
 .consent-icon { width: 56px; height: 56px; padding: 15px; border-radius: 50%; background: var(--brand-yellow-soft); color: var(--text-strong); } /* 노랑은 아래 시작 단추에만 (휴대폰과 같이) */
 .consent h2 { margin: 10px 0 6px; font-size: 20px; line-height: 28px; letter-spacing: -0.015em; }
 .consent p { margin: 0 0 12px; color: var(--muted); line-height: 1.6; }
-.consent ul { margin: 0 0 18px; padding-left: 20px; text-align: left; line-height: 1.7; font-size: 13px; }
+.consent ul { width: fit-content; max-width: 100%; margin: 0 auto 18px; padding-left: 20px; text-align: left; line-height: 1.7; font-size: 13px; } /* 목록 묶음은 가운데, 글은 왼쪽부터 — 위아래가 가운데인데 목록만 칸 왼쪽 끝에 붙어 있었다 */
 #history-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .history-bar { display: flex; align-items: center; gap: 6px; padding: 0 12px 6px; }
 .history-off { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 12px 6px; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--fill-hover, color-mix(in oklab, var(--ok-gray-1000) 4%, transparent)); color: var(--muted); font-size: 12.5px; }
@@ -1002,6 +1005,8 @@ button.noti-text { display: block; padding: 0; border: 0; background: none; colo
   .cal-quick:not(.is-expanded) .cal-quick-label { display: none; }
 }
 #reminder-groups > * { max-width: 1120px; margin-inline: auto; } /* 아주 넓은 창: 가운데 1120px 까지 (목록 줄이 화면 끝까지 늘지 않게) */
+/* 알림 보관함도 같은 가운데 칸 */
+#view-history { padding-inline: max(0px, calc((100% - 1120px) / 2)); }
 
 
 /* 설정 › 업데이트 · 새 버전 대화 상자 */
