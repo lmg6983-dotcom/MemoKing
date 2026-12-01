@@ -8,7 +8,7 @@ import { COLORS, DEFAULT_COLOR } from './memo-file.js';
 export const SHEET_NAME = 'AI 받은함';
 export const COLUMNS = ['req_id', 'action', 'memo_id', 'folder', 'color', 'body', 'find', 'status'];
 export const BATCH = 20; // 한 차례에 처리하는 요청 수
-export const KEEP_DONE = 20; // 처리를 마친 줄은 최근 이만큼만
+export const KEEP_DONE = 20; // 처리를 마친 줄은 최근 이만큼만 (본문 · find 는 비운다 — 시트가 끝없이 무거워지지 않게, 본문은 이미 메모에)
 
 /** RFC 4180 CSV → 줄마다 칸들. 따옴표 안의 쉼표 · 줄바꿈 · "" 를 읽고, 맨 앞 BOM · 끝의 빈 줄은 뗀다 */
 export function parseCsv(text) {
@@ -86,6 +86,7 @@ export function rowsFromCsv(text) {
 export const rowsToCsv = (rows) => toCsv([COLUMNS, ...rows.map((r) => COLUMNS.map((name) => r[name] ?? ''))]);
 
 const isPending = (r) => r.status.trim().toLowerCase() === 'pending';
+const isDone = (r) => /^done\b/i.test(r.status.trim());
 
 /**
  * 처리할 줄 (최대 BATCH 개): [{ index, job } | { index, error }]
@@ -145,7 +146,7 @@ function jobOf(r) {
 }
 
 /**
- * 처리 결과를 status 에 적고, 처리를 마친 줄은 최근 KEEP_DONE 개만 남긴다 (아직 pending 인 줄은 모두 남김)
+ * 처리 결과를 status 에 적고 정리한다 (tidy)
  * @param {object[]} rows  @param {{ index: number, id?: string, error?: string }[]} results
  */
 export function finish(rows, results) {
@@ -153,6 +154,13 @@ export function finish(rows, results) {
   for (const { index, id, error } of results) {
     if (next[index]) next[index].status = error ? `error: ${error}` : `done (${id})`;
   }
+  return tidy(next);
+}
+
+/** 정리: 처리를 마친(done) 줄은 본문 · find 를 비우고, pending 이 아닌 줄은 최근 KEEP_DONE 개만 (아직 pending 인 줄은 모두 남김).
+ *   error 줄은 본문을 남긴다 (고쳐서 다시 보낼 수 있게) */
+export function tidy(rows) {
+  const next = rows.map((r) => (isDone(r) && (r.body || r.find) ? { ...r, body: '', find: '' } : r));
   let drop = Math.max(0, next.filter((r) => !isPending(r)).length - KEEP_DONE);
   return next.filter((r) => {
     if (drop > 0 && !isPending(r)) {
@@ -175,14 +183,19 @@ export function replaceOnce(text, find, replacement) {
 export const appendText = (body, add) => `${body.trim()}\n${add.trim()}`;
 
 /**
- * 시트 CSV 한 번 처리: 처리할 줄마다 apply(job, reqId) → { id } | { error } 를 부르고 결과를 적은 새 CSV (처리할 것이 없으면 null)
+ * 시트 CSV 한 번 처리: 처리할 줄마다 apply(job, reqId) → { id } | { error } 를 부르고 결과를 적은 새 CSV
+ *   처리할 것이 없어도 정리(tidy)할 것이 있으면 정리한 CSV (done: 0) — 새 요청이 없을 때도 시트가 쌓이지 않게. 둘 다 없으면 null
  *   reqId 를 넘기는 까닭: 결과를 시트에 적지 못한 차례(그사이 시트가 바뀜)의 요청을 다음 차례에 다시 적용하지 않게 부르는 쪽이 기억한다
  *   apply 가 던지면 그 줄만 error 로 (나머지는 그대로 처리) — PC 는 core/src/sheet_inbox.rs run
  */
 export function runSheet(csv, apply) {
   const rows = rowsFromCsv(csv);
   const todo = plan(rows);
-  if (!todo.length) return null;
+  if (!todo.length) {
+    const tidied = tidy(rows);
+    const same = tidied.length === rows.length && tidied.every((r, i) => r === rows[i]);
+    return same ? null : { csv: rowsToCsv(tidied), done: 0 };
+  }
   const results = todo.map(({ index, job, error }) => {
     if (error) return { index, error };
     try {

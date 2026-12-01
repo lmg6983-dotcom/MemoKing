@@ -207,7 +207,7 @@ fn job_of(r: &Row) -> Result<Job, String> {
     }
 }
 
-/// 처리 결과를 status 에 적고, 처리를 마친 줄은 최근 KEEP_DONE 개만 남긴다 (아직 pending 인 줄은 모두 남김)
+/// 처리 결과를 status 에 적고 정리한다 (tidy)
 ///   results: (줄 번호, 성공이면 Ok(memo_id) · 실패면 Err(까닭))
 pub fn finish(mut rows: Vec<Row>, results: &[(usize, Result<String, String>)]) -> Vec<Row> {
     for (i, r) in results {
@@ -217,6 +217,21 @@ pub fn finish(mut rows: Vec<Row>, results: &[(usize, Result<String, String>)]) -
                 Err(e) => format!("error: {e}"),
             };
         }
+    }
+    tidy(rows)
+}
+
+fn is_done(r: &Row) -> bool {
+    let s = js::trim(&r.status).to_lowercase();
+    s.strip_prefix("done").is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_'))
+}
+
+/// 정리: 처리를 마친(done) 줄은 본문 · find 를 비우고, pending 이 아닌 줄은 최근 KEEP_DONE 개만 (아직 pending 인 줄은 모두 남김).
+///   error 줄은 본문을 남긴다 (고쳐서 다시 보낼 수 있게) — JS tidy
+pub fn tidy(mut rows: Vec<Row>) -> Vec<Row> {
+    for r in rows.iter_mut().filter(|r| is_done(r)) {
+        r.body.clear();
+        r.find.clear();
     }
     let done = rows.iter().filter(|r| !pending(r)).count();
     let mut drop = done.saturating_sub(KEEP_DONE);
@@ -230,13 +245,15 @@ pub fn finish(mut rows: Vec<Row>, results: &[(usize, Result<String, String>)]) -
     rows
 }
 
-/// 시트 CSV 한 번 처리: 처리할 줄마다 apply(req_id, job) → memo_id | 까닭 을 부르고 결과를 적은 새 CSV · 해낸 수 (처리할 것이 없으면 None)
+/// 시트 CSV 한 번 처리: 처리할 줄마다 apply(req_id, job) → memo_id | 까닭 을 부르고 결과를 적은 새 CSV · 해낸 수
+///   처리할 것이 없어도 정리(tidy)할 것이 있으면 정리한 CSV · 0 — 새 요청이 없을 때도 시트가 쌓이지 않게. 둘 다 없으면 None
 ///   req_id 를 넘기는 까닭: 결과를 시트에 적지 못한 차례(그사이 시트가 바뀜)의 요청을 다음 차례에 다시 적용하지 않게 부르는 쪽이 기억한다
 pub fn run(csv: &str, mut apply: impl FnMut(&str, &Job) -> Result<String, String>) -> Option<(String, usize)> {
     let rows = rows_from_csv(csv);
     let todo = plan(&rows);
     if todo.is_empty() {
-        return None;
+        let tidied = tidy(rows.clone());
+        return (tidied != rows).then(|| (rows_to_csv(&tidied), 0));
     }
     let results: Vec<(usize, Result<String, String>)> = todo.into_iter().map(|(i, job)| (i, job.and_then(|j| apply(js::trim(&rows[i].req_id), &j)))).collect();
     let done = results.iter().filter(|(_, r)| r.is_ok()).count();
