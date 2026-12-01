@@ -53,10 +53,11 @@ body {
 .toolbar {
   display: flex;
   align-items: center;
+  justify-content: center; /* 검색창은 위 탭 묶음과 같은 폭(560px)으로 가운데, 폴더 · 필터 단추는 그 양옆 */
   gap: 8px;
   padding: 2px 4px 10px; /* 아이콘 그림(36px 안 20px)이 탭 · 카드와 같은 12px 선에 */
 }
-.search { position: relative; flex: 1; }
+.search { position: relative; flex: 1; max-width: 560px; } /* 위 탭 묶음(.tabs)과 같은 길이 */
 .search-icon {
   position: absolute;
   left: 13px;
@@ -1004,9 +1005,8 @@ button.noti-text { display: block; padding: 0; border: 0; background: none; colo
   .cal-quick:not(.is-expanded) .cal-quick-label { display: none; }
 }
 #reminder-groups > * { max-width: 1120px; margin-inline: auto; } /* 아주 넓은 창: 가운데 1120px 까지 (목록 줄이 화면 끝까지 늘지 않게) */
-/* 알림 보관함도 같은 가운데 칸, 일정 · 보관함 탭의 검색창도 그 칸에 맞춘다 (메모 탭은 폴더 목록 · 카드가 창을 다 써서 그대로) */
+/* 알림 보관함도 같은 가운데 칸 */
 #view-history { padding-inline: max(0px, calc((100% - 1120px) / 2)); }
-body:is([data-tab="reminders"], [data-tab="history"]) .toolbar { padding-inline: max(4px, calc((100% - 1120px) / 2)); }
 
 
 /* 설정 › 업데이트 · 새 버전 대화 상자 */
