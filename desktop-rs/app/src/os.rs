@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, Wi
 
 type Builder<'a> = WebviewWindowBuilder<'a, Wry, AppHandle>;
 
-/// 끝내는 중 — 이때 닫히는 메모는 "열려 있던 메모"로 남긴다 (다음에 켜면 다시 연다)
+/// 끝내는 중 — 이때 닫히는 메모는 "열려 있던 메모"로 남긴다 (다음에 켜면 테이프로 붙인 메모만 다시 연다 — start)
 static QUITTING: AtomicBool = AtomicBool::new(false);
 
 // ---------- 창 자리 ----------
@@ -473,7 +473,7 @@ pub fn second_launch(app: &AppHandle, argv: Vec<String>, _cwd: String) {
     });
 }
 
-/// 켤 때 (setup, 메모 폴더를 연 뒤): 알림 영역 · 목록 창 닫기 = 숨기기 · 열려 있던 메모 · 실행 인자
+/// 켤 때 (setup, 메모 폴더를 연 뒤): 알림 영역 · 목록 창 닫기 = 숨기기 · 테이프로 붙여 둔 메모 · 실행 인자
 pub fn start(app: &AppHandle, list: &WebviewWindow) {
     if let Err(err) = tray(app) {
         elog!("알림 영역 아이콘을 만들지 못했어요: {err}");
@@ -508,7 +508,14 @@ pub fn start(app: &AppHandle, list: &WebviewWindow) {
     let has_vault = state(app).vault.lock().unwrap().is_some();
     // --hidden: 로그인 때 자동 실행 — 창 없이 알림 영역에서 (메모 폴더가 없으면 고르게 띄운다)
     let show = !launch(app, &args) && !(has_vault && args.iter().any(|a| a == "--hidden"));
-    let open: Vec<String> = state(app).setting("openNotes").as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect();
+    // 다시 켤 때는 테이프로 바탕화면에 붙여 둔 메모만 다시 연다 — 그 밖의 메모는 열어 둔 채 껐어도 다시 띄우지 않는다
+    //   (닫았다고 여긴 메모가 다시 뜨는 일이 없게). 띄우지 않는 메모는 열린 메모 기억에서도 뺀다
+    let taped = state(app).setting("onBottom");
+    let (open, closed): (Vec<String>, Vec<String>) =
+        state(app).setting("openNotes").as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).partition(|id| taped[id] == true);
+    for id in &closed {
+        set_open(app, id, false);
+    }
     RESTORING.store(!open.is_empty(), Ordering::SeqCst);
     // 목록은 바로 — 앱 바탕색에 로딩 화면(index.html #boot)을 보이다가, 열어 둔 메모가 함께 뜰 때(app:ready) 걷는다
     if show {
@@ -517,7 +524,7 @@ pub fn start(app: &AppHandle, list: &WebviewWindow) {
     if open.is_empty() {
         return;
     }
-    // 지난번 열어 둔 메모: 숨긴 채 모두 만들어 다 그리면(늦어도 RESTORE_WAIT) 목록과 함께 한꺼번에 보인다 — 하나씩 뜨면 굼떠 보였다.
+    // 지난번 테이프로 붙여 둔 메모: 숨긴 채 모두 만들어 다 그리면(늦어도 RESTORE_WAIT) 목록과 함께 한꺼번에 보인다 — 하나씩 뜨면 굼떠 보였다.
     //   창 만들기는 이벤트 처리 안에서 하면 Windows 에서 멈춘다 — 다른 스레드에서
     let app = app.clone();
     std::thread::spawn(move || restore_notes(&app, &open));
