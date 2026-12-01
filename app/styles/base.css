@@ -93,7 +93,7 @@
   --purple-bg: var(--ok-paper-purple); --purple-bar: var(--ok-paper-purple-bar); --purple-chip: var(--ok-paper-purple-chip);
   --blue-bg: var(--ok-paper-blue); --blue-bar: var(--ok-paper-blue-bar); --blue-chip: var(--ok-paper-blue-chip);
   --gray-bg: var(--ok-paper-gray); --gray-bar: var(--ok-paper-gray-bar); --gray-chip: var(--ok-paper-gray-chip);
-  --charcoal-bg: var(--ok-gray-900); --charcoal-bar: var(--ok-gray-950); --charcoal-chip: var(--ok-gray-950);
+  --charcoal-bg: #2e3036; --charcoal-bar: #25272b; --charcoal-chip: var(--ok-gray-950); /* 검정 메모는 한 단 밝은 푸른 먹색 — 꽉 찬 검정 카드가 목록에서 혼자 튀었다 (어두운 화면도 같게) */
   --note-text-default: var(--ok-gray-850);
   --note-black-text: var(--ok-gray-50);
 
@@ -141,7 +141,7 @@
     --purple-bg: var(--ok-paper-purple-dark); --purple-bar: var(--ok-paper-purple-dark-bar); --purple-chip: var(--ok-paper-purple-dark-chip);
     --blue-bg: var(--ok-paper-blue-dark); --blue-bar: var(--ok-paper-blue-dark-bar); --blue-chip: var(--ok-paper-blue-dark-chip);
     --gray-bg: var(--ok-paper-gray-dark); --gray-bar: var(--ok-paper-gray-dark-bar); --gray-chip: var(--ok-paper-gray-dark-chip);
-    --charcoal-bg: var(--ok-gray-900); --charcoal-bar: var(--ok-gray-950); --charcoal-chip: var(--ok-gray-50);
+    --charcoal-bg: #2e3036; --charcoal-bar: #25272b; --charcoal-chip: var(--ok-gray-50);
     --note-text-default: var(--ok-gray-50);
     color-scheme: dark;
   }
@@ -1748,11 +1748,11 @@ dialog.quick-event[open] {
 .folder-tag span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .folder-tag:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 /* 카드의 폴더 이름 (전체 · 검색에서만 — folder-ui.js) */
-/* 카드의 폴더 이름: 태그(#굵은 글자)와 다르게 "자리" 로 읽히게 — 흐린 글자의 옅은 알약 */
+/* 카드의 폴더 이름: 폴더 아이콘으로 "자리" 로 읽히게 — 알약 바탕은 없이, 태그 · 날짜와 같은 흐린 작은 글자 한 톤 (아래 줄이 본문보다 시끄러웠다) */
 ::selection { background: color-mix(in srgb, var(--brand-yellow) 42%, transparent); }
 .card-folder {
-  display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 0 7px 0 5px; overflow: hidden;
-  border-radius: 999px; background: color-mix(in srgb, currentColor 9%, transparent); font-weight: 500; white-space: nowrap; text-overflow: ellipsis; opacity: 0.8; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 3px; max-width: 100%; overflow: hidden;
+  font-weight: 500; white-space: nowrap; text-overflow: ellipsis; cursor: pointer;
 }
 .card-folder svg { flex: none; width: 12px; height: 12px; }
 .card-folder { max-width: 55%; } /* 긴 폴더 이름이 태그 자리를 다 차지하지 않게 */

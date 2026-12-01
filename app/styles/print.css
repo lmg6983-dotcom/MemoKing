@@ -9,7 +9,7 @@ html.print-page {
   --purple-bg: var(--ok-purple-200); --purple-bar: var(--ok-purple-200);
   --blue-bg: var(--ok-blue-100); --blue-bar: var(--ok-blue-100);
   --gray-bg: var(--ok-gray-100); --gray-bar: var(--ok-gray-200);
-  --charcoal-bg: var(--ok-gray-900); --charcoal-bar: var(--ok-gray-950);
+  --charcoal-bg: #2e3036; --charcoal-bar: #25272b; /* base.css 와 같은 먹색 */
   --note-text-default: var(--ok-gray-850);
   background: var(--page-bg, var(--ok-gray-0)) !important;
   -webkit-print-color-adjust: exact;
