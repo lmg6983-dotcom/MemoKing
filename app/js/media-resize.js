@@ -10,6 +10,7 @@ const SEL = '.mk-image:not(.mk-album-img), .mk-video';
 // 문서 카드 (파일 칩 + PDF 첫 쪽 한 문단): 손잡이는 카드 전체에 붙고 카드가 통째로 줄고 커진다 — 크기는 썸네일 설명에 그대로
 const CARD = 'p:has(> img.mk-pdf-thumb)';
 const CARD_MAX_PX = 360; // note.css 문서 카드 폭 — 이보다 크게는 늘지 않는다 (원래 크기)
+const CARD_MIN_PX = 200; // note.css 문서 카드 가장 작은 폭 — 이름 2줄 · ↗ 가 읽히게
 const boxOf = (el) => el?.closest?.(CARD) ?? el?.closest?.(SEL);
 const mediaOf = (box) => (box.matches(SEL) ? box : box.querySelector('img.mk-pdf-thumb'));
 // 카드 폭은 문단에 (썸네일 그림이 아니라) — 그림 설명의 "|50%" 를 문단 꾸밈으로.
@@ -157,7 +158,8 @@ export function mediaResizePlugin() {
         const r = target.getBoundingClientRect();
         const card = !target.matches(SEL);
         const max = card ? Math.min(100, (CARD_MAX_PX / base) * 100) : 100;
-        drag = { x: e.clientX, y: e.clientY, w: r.width, ratio: r.height ? r.width / r.height : 1, base, max, card, pos, pct: null, snapped: null, id: e.pointerId };
+        const min = card ? Math.min(max, Math.max(MIN_MEDIA_PCT, Math.ceil((CARD_MIN_PX / base) * 100))) : MIN_MEDIA_PCT;
+        drag = { x: e.clientX, y: e.clientY, w: r.width, ratio: r.height ? r.width / r.height : 1, base, max, min, card, pos, pct: null, snapped: null, id: e.pointerId };
         e.currentTarget.setPointerCapture?.(e.pointerId);
         layer.classList.add('dragging');
         if (!card) target.classList.add('mk-sized');
@@ -173,7 +175,7 @@ export function mediaResizePlugin() {
         let pct = ((drag.w + dx) / drag.base) * 100;
         const snap = SNAPS.find((s) => Math.abs(s - pct) < 2.5);
         if (snap) pct = snap;
-        pct = Math.round(Math.min(drag.max, Math.max(MIN_MEDIA_PCT, pct)));
+        pct = Math.round(Math.min(drag.max, Math.max(drag.min, pct)));
         if (pct >= Math.floor(drag.max)) pct = 100; // 문서 카드는 원래 폭이 가장 크다 (크기 표시를 지운다)
         if (snap && snap !== drag.snapped) haptic(6); // 딱 붙을 때 손끝에 (휴대폰)
         drag.snapped = snap ?? null;

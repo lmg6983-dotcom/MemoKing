@@ -324,9 +324,9 @@ fn link_preview(app: &AppHandle, url: &str, refresh: bool) -> Value {
     preview_view(&root, url, entry.as_ref())
 }
 
-/// 웹 주소를 브라우저로 (http · https 만) → 열었나
+/// 웹 주소를 브라우저로 (http · https), 메일 주소를 기본 메일 앱의 새 메일로 (mailto) → 열었나
 fn open_web_page(app: &AppHandle, url: &str) -> bool {
-    let Some(target) = Url::parse(url).ok().filter(|u| matches!(u.scheme(), "http" | "https")) else { return false };
+    let Some(target) = Url::parse(url).ok().filter(|u| matches!(u.scheme(), "http" | "https" | "mailto")) else { return false };
     let _ = app.opener().open_url(target.as_str(), None::<&str>);
     true
 }

@@ -696,8 +696,17 @@ class MainActivity : Activity() {
     fun openUrl(id: Int, url: String) {
         val uri = Uri.parse(url)
         bridge.resolve(id) {
-            if (uri.scheme != "http" && uri.scheme != "https") throw IllegalArgumentException("인터넷 주소가 아니에요")
-            launchView(uri)
+            when (uri.scheme) {
+                "http", "https" -> launchView(uri)
+                // 메일 주소: 메일 앱의 새 메일 (받는 사람이 채워진 채) — 메일 앱이 없으면 false (화면이 주소를 복사)
+                "mailto" -> try {
+                    startActivity(Intent(Intent.ACTION_SENDTO, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    true
+                } catch (e: ActivityNotFoundException) {
+                    false
+                }
+                else -> throw IllegalArgumentException("인터넷 주소가 아니에요")
+            }
         }
     }
 

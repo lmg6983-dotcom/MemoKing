@@ -208,9 +208,9 @@ body[data-color="yellow"] .mk-doc blockquote { border-left-color: var(--note-tex
 .mk-doc pre { padding: 12px 14px; border-radius: 14px; background: var(--note-hover); font-family: ui-monospace, Consolas, Menlo, "Roboto Mono", "Droid Sans Mono", "DejaVu Sans Mono", "Pretendard Variable", Pretendard, monospace; font-size: 0.9em; line-height: 1.6; overflow-x: auto; }
 .mk-doc pre code { padding: 0; background: none; }
 .mk-doc hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--note-text) 15%, transparent); margin: 1.2em 0; }
-/* 링크: 글자색은 그대로, 굵은 파란 밑줄 — 메모 색 밑줄은 노랑 메모에서 회색이 되어 그냥 검정 밑줄처럼 보였다 (어두운 화면은 밝은 파랑) */
-.mk-doc a { --link-line: var(--ok-blue-600); color: inherit; text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .mk-doc a { --link-line: var(--ok-blue-400); } }
+/* 링크: 글자색은 그대로, 굵은 진한 노랑 밑줄 — 메모 색 밑줄은 노랑 메모에서 회색이 되어 그냥 검정 밑줄처럼 보였다 (어두운 화면은 밝은 노랑) */
+.mk-doc a { --link-line: var(--ok-yellow-500); color: inherit; text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .mk-doc a { --link-line: var(--ok-yellow-300); } }
 .mk-doc .ProseMirror-selectednode { outline: 2px solid var(--note-accent); outline-offset: 2px; border-radius: 4px; }
 /* 메모 창이 비활성(다른 창으로 감)이면 고른 내용의 테두리는 없다 — 활성 창의 선택과 헷갈리지 않게 */
 body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .mk-ink.ProseMirror-selectednode img { outline: none; }
@@ -324,6 +324,7 @@ body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .
 
 /* 그 밖의 파일: 파일 칩 (끌어서 순서 바꾸기 · 한 번 눌러 열기) */
 .mk-doc a[href^="attachments/"] {
+  --chip-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3.5H7a2 2 0 00-2 2v13a2 2 0 002 2h10a2 2 0 002-2V8.5l-5-5z'/%3E%3Cpath d='M14 3.5v5h5'/%3E%3C/svg%3E");
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -349,7 +350,7 @@ body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .
   flex: none;
   background: var(--chip-ico, currentColor);
   opacity: 0.85;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3.5H7a2 2 0 00-2 2v13a2 2 0 002 2h10a2 2 0 002-2V8.5l-5-5z'/%3E%3Cpath d='M14 3.5v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--chip-mask) center / contain no-repeat;
 }
 
 /* 파일 종류: 아이콘 색 + 확장자 표시 */
@@ -373,7 +374,7 @@ body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .
 .mk-doc a[data-file="program"]:not([data-ext=""])::after { background: var(--danger); color: var(--on-danger); }
 
 /* 인터넷 링크: 한 번 누르면 브라우저로 */
-.mk-doc a[href^="http"] { cursor: pointer; }
+.mk-doc a:is([href^="http"], [href^="mailto:"]) { cursor: pointer; }
 .mk-doc .mk-image { cursor: zoom-in; }
 
 /* 링크 미리보기 카드 */
@@ -2733,11 +2734,11 @@ body.mk-block-dragging .mk-doc p.mk-block-lift > .mk-image.mk-sized { box-shadow
 .mk-doc p:has(> img.mk-pdf-thumb) > :is(img.ProseMirror-separator, br) { display: none !important; }
 .mk-doc p:has(> img.mk-pdf-thumb)::after { content: "PDF 보기"; position: absolute; right: 8px; bottom: 10px; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--ok-gray-1000) 64%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--ok-gray-0); font-size: 11px; font-weight: 700; line-height: 1.5; pointer-events: none; } /* 빨강 대신 차분한 어두운 알약 — 빨강은 지우기 · 녹음 같은 경고에만 */
 /* 문서 캡슐: 두 칸이 무엇을 여는지 — 위 이름 줄은 원본을 그 앱으로(↗ 다른 앱), 아래 첫 쪽은 메모킹 안 PDF 보기. 확장자 자리에 할 일을 적는다 */
-.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]::after { content: "원본 열기 ↗"; margin-left: auto; padding: 0 6px; font-weight: 600; }
-.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="DOCX"], [data-ext="DOC"])::after { content: "Word로 열기 ↗"; }
-.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="PPTX"], [data-ext="PPT"])::after { content: "PowerPoint로 열기 ↗"; }
-.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="XLSX"], [data-ext="XLS"])::after { content: "Excel로 열기 ↗"; }
-.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="HWP"], [data-ext="HWPX"])::after { content: "한글로 열기 ↗"; }
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]::before { content: "원본 열기 ↗"; font-weight: 600; }
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="DOCX"], [data-ext="DOC"])::before { content: "Word로 열기 ↗"; }
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="PPTX"], [data-ext="PPT"])::before { content: "PowerPoint로 열기 ↗"; }
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="XLSX"], [data-ext="XLS"])::before { content: "Excel로 열기 ↗"; }
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext="HWP"], [data-ext="HWPX"])::before { content: "한글로 열기 ↗"; }
 /* PC: 마우스를 올린 칸만 진해진다 (어느 칸을 누르는지) */
 @media (hover: hover) and (pointer: fine) {
   .mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:hover { background: color-mix(in srgb, var(--doc-head-fg) 5%, var(--doc-head-bg)); }
@@ -2745,12 +2746,18 @@ body.mk-block-dragging .mk-doc p.mk-block-lift > .mk-image.mk-sized { box-shadow
   .mk-doc p:has(> img.mk-pdf-thumb) > img.mk-pdf-thumb:hover { filter: brightness(0.95); }
 }
 /* 문서 칩 + PDF 첫 쪽(바꾸는 동안은 임시 칸): 동영상처럼 한 덩어리 카드. 위는 이름 줄(칩), 아래는 첫 쪽, 테두리 · 둥글기 · 그림자는 카드 하나에 */
-.mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { display: flex; flex-direction: column; width: min(100%, 360px); max-width: min(100%, 360px); min-width: min(100%, 160px); margin: 6px 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--line, color-mix(in oklab, var(--ok-gray-1000) 12%, transparent)), 0 2px 8px color-mix(in oklab, var(--ok-gray-1000) 12%, transparent); }
+.mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { display: flex; flex-direction: column; width: min(100%, 360px); max-width: min(100%, 360px); min-width: min(100%, 200px); margin: 6px 0; overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--line, color-mix(in oklab, var(--ok-gray-1000) 12%, transparent)), 0 2px 8px color-mix(in oklab, var(--ok-gray-1000) 12%, transparent); }
 /* 이름 줄도 첫 쪽과 같은 불투명 종이 — 반투명 칩 바탕이 흰 쪽과 따로 놀던 것. 어두운 화면은 불투명한 어두운 판 */
 .mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { --doc-head-bg: var(--ok-gray-0); --doc-head-fg: var(--ok-gray-850); --doc-head-line: color-mix(in oklab, var(--ok-gray-1000) 8%, transparent); background: var(--ok-gray-0); }
 @media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) { --doc-head-bg: var(--ok-gray-850); --doc-head-fg: var(--ok-gray-50); --doc-head-line: color-mix(in oklab, var(--ok-gray-0) 8%, transparent); } }
 .mk-doc p:is(:has(> img.mk-pdf-thumb), :has(> .mk-doc-pending)) > a[href^="attachments/"] { display: flex; align-items: center; max-width: none; min-height: 44px; padding: 8px 10px 8px 14px; border-radius: 0; background: var(--doc-head-bg); color: var(--doc-head-fg); box-shadow: inset 0 -1px 0 var(--doc-head-line); }
-.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]::after { padding: 2px 10px !important; border-radius: 999px !important; background: color-mix(in srgb, var(--doc-head-fg) 8%, transparent) !important; color: var(--doc-head-fg) !important; opacity: 0.8; font-size: 12px; line-height: 18px; }
+/* 이름 줄: 이름은 2줄까지 "…" (마우스를 올리면 전체 이름) — 좁힌 카드에서 이름이 한 글자씩 세로로 늘어서 카드가 한없이 길어졌다.
+   여는 알약은 오른쪽 위에 띄워 이름이 그 둘레로 흐르고(그래서 앞의 ::before 가 알약, 파일 아이콘은 ::after), 카드가 좁으면 ↗ 만 */
+.mk-doc p:has(> img.mk-pdf-thumb) { container-type: inline-size; }
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; position: relative; padding: 0 10px 0 38px; border-block: 12px solid transparent; line-height: 20px; overflow-wrap: anywhere; } /* 위아래 여백은 테두리로 — 안쪽 여백이면 잘린 셋째 줄이 그 자리에 비친다 */
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]::before { float: right; width: auto; height: auto; margin: 0 0 0 8px; padding: 0 10px; border-radius: 999px; -webkit-mask: none; mask: none; background: color-mix(in srgb, var(--doc-head-fg) 8%, transparent); color: var(--doc-head-fg); opacity: 0.8; font-size: 12px; line-height: 20px; }
+.mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]::after { content: ""; position: absolute; left: 14px; top: 2px; width: 16px; height: 16px; padding: 0; border-radius: 0; background: var(--chip-ico, currentColor); opacity: 0.85; -webkit-mask: var(--chip-mask) center / contain no-repeat; }
+@container (max-width: 279px) { .mk-doc p:has(> img.mk-pdf-thumb) > a[data-file]:is([data-ext], [data-file])::before { content: "↗"; padding: 0 8px; } }
 .mk-doc p:has(> img.mk-pdf-thumb) > img.mk-pdf-thumb { width: 100%; margin: 0; border-radius: 0; outline: 0; box-shadow: none; }
 .mk-doc p:has(> .mk-doc-pending) > .mk-doc-pending { width: 100%; margin: 0; }
 .mk-doc p:has(> .mk-doc-pending) .mk-doc-pending-page { border-radius: 0; box-shadow: none; }

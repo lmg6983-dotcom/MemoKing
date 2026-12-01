@@ -1127,7 +1127,7 @@ window.addEventListener('mk:pdf-closed', async () => {
 });
 
 function openHref(href) {
-  if (/^https?:/i.test(href)) api.links.open(href);
+  if (/^(https?|mailto):/i.test(href)) api.links.open(href); // 메일 주소: 기본 메일 앱의 새 메일 (받는 사람이 채워진 채)
   else if (href.startsWith('attachments/')) openAttachment(href);
 }
 
@@ -1152,25 +1152,30 @@ hint.hidden = true;
 document.body.append(hint);
 let hintFor = null;
 el.editorRoot.addEventListener('mouseover', async (e) => {
-  const a = e.target.closest?.('a[data-file]');
+  const mail = e.target.closest?.('a[href^="mailto:"]');
+  const a = mail ?? e.target.closest?.('a[data-file]');
   if (!a || a === hintFor) return;
   hintFor = a;
+  if (mail) return showHint(a, '누르면 메일을 써요');
   const href = a.getAttribute('href');
   const info = await api.attachments.info(href).catch(() => null);
   if (hintFor !== a) return;
   const program = a.dataset.file === 'program';
-  hint.textContent = !info?.exists
+  showHint(a, !info?.exists
     ? '이 PC의 메모 폴더에 파일이 아직 없어요'
-    : `${a.textContent} (${formatBytes(info.size)}). ${program ? '누르면 실행할지 물어볼게요' : '누르면 열려요'}`;
+    : `${a.textContent} (${formatBytes(info.size)}). ${program ? '누르면 실행할지 물어볼게요' : '누르면 열려요'}`);
+});
+function showHint(a, text) {
+  hint.textContent = text;
   const r = a.getBoundingClientRect();
   hint.hidden = false;
   const left = Math.max(6, Math.min(r.left, window.innerWidth - hint.offsetWidth - 6));
   const top = r.bottom + 6 + hint.offsetHeight > window.innerHeight ? r.top - hint.offsetHeight - 6 : r.bottom + 6;
   hint.style.left = `${left}px`;
   hint.style.top = `${top}px`;
-});
+}
 el.editorRoot.addEventListener('mouseout', (e) => {
-  const a = e.target.closest?.('a[data-file]');
+  const a = e.target.closest?.('a[data-file], a[href^="mailto:"]');
   if (!a || a.contains(e.relatedTarget)) return;
   hintFor = null;
   hint.hidden = true;
