@@ -3,6 +3,7 @@
 import { keymapGroups, comboFromEvent, comboLabel, comboFromAccelerator } from './core/keymap.js';
 import { displayAccelerator, DEFAULT_SHORTCUTS } from './core/accelerators.js';
 import { startKeyCapture, stopKeyCapture, isCapturing, modsLabel, globalShortcutResult, captureGlobalKey } from './key-capture.js';
+import { isCloseKey } from './dom.js';
 
 const api = window.memoking;
 const $ = (id) => document.getElementById(id);
@@ -294,7 +295,10 @@ $('reset-all').addEventListener('click', async () => {
 const closeWindow = () => api.win.close();
 $('done').addEventListener('click', closeWindow);
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !isCapturing()) closeWindow();
+  if (!isCapturing() && isCloseKey(e)) {
+    e.preventDefault();
+    closeWindow();
+  }
 });
 
 async function load() {

@@ -37,7 +37,7 @@ import { setupDrivePanel } from './drive-panel.js';
 import { isAllClear } from './core/tasks.js';
 import { stepZoom, clampZoom, zoomLabel } from './core/zoom.js';
 import { attachSlider } from './seg-slider.js';
-import { reduceMotion, tabKeys, syncTabStops, radioGroups, stackCards, withViewTransition, setModeSwitch, swipeDismiss, EASE_OUT, slideSide, busyWhile, busyUntilBlur } from './dom.js';
+import { reduceMotion, tabKeys, syncTabStops, radioGroups, stackCards, withViewTransition, setModeSwitch, swipeDismiss, EASE_OUT, slideSide, busyWhile, busyUntilBlur, isCloseKey } from './dom.js';
 import { UI } from './core/ui-text.js';
 import { renderFolderList, askFolderName, pickFolder, createPickBar, pinItem } from './folder-ui.js';
 import { askSecretPassword, askNewSecretPassword, pickSecretFolder } from './secret-ui.js';
@@ -2097,9 +2097,12 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     el.search.focus();
     el.search.select();
-  } else if (e.key === 'Escape' && document.activeElement === el.search) {
-    el.search.value = '';
+  } else if (e.key === 'Escape' && !e.isComposing && document.activeElement === el.search && el.search.value) {
+    el.search.value = ''; // 찾던 글부터 지우고, 한 번 더 Esc 면 닫는다
     runSearch();
+  } else if (isCloseKey(e)) {
+    e.preventDefault();
+    api.win.close(); // 목록은 숨기만 한다 (메모킹은 알림 영역에서 계속)
   }
 });
 

@@ -1,5 +1,6 @@
 // 영역 캡처 오버레이 — 메인 프로세스가 찍어 준 화면 위에서 끌어 사각형을 고른다.
 // 좌표는 이 모니터 기준 화면 좌표(창 = 모니터 전체). 자르기는 메인이 원래 해상도로 한다.
+import { isCloseKey } from './dom.js';
 const api = window.memoking;
 const $ = (id) => document.getElementById(id);
 const sel = $('sel');
@@ -57,7 +58,7 @@ window.addEventListener('mouseup', (e) => {
   api.capture.done(r);
 });
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') cancel();
+  if (isCloseKey(e)) cancel();
 });
 window.addEventListener('contextmenu', (e) => {
   e.preventDefault();

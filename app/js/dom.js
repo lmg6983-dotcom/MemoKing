@@ -8,6 +8,14 @@ export function haptic(pattern) {
   if (matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(pattern);
 }
 
+/** 창 닫기 키 — Esc · Ctrl+W (모든 창 같게). 한글 조합을 그만두는 Esc · 메뉴 · 판이 먼저 받은 키 · 열린 대화 상자의 Esc 는 빼고 */
+export function isCloseKey(e) {
+  if (e.isComposing || e.keyCode === 229 || e.defaultPrevented || e.altKey || e.shiftKey) return false;
+  const mod = e.ctrlKey || e.metaKey;
+  if (e.key === 'Escape') return !mod && !document.querySelector('dialog[open]');
+  return mod && e.code === 'KeyW';
+}
+
 // 움직임 줄이기를 켠 사람에게는 날아다니는 효과를 쉬게
 export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

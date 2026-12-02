@@ -1,7 +1,7 @@
 // PDF 만들기 창 — 크기·비율·방향·여백을 고르면 미리보기가 바로 바뀌고, 저장하면 메인 프로세스가 PDF 를 만든다.
 import { PAPERS, RATIOS, MARGINS, pageSize, keepRatio, ratioLabel, mmToPx, clampPrintScale, clampMarginMm } from './core/pdf-page.js';
 import { attachSliders } from './seg-slider.js';
-import { flipFrom, radioGroups } from './dom.js';
+import { flipFrom, radioGroups, isCloseKey } from './dom.js';
 import { UI } from './core/ui-text.js';
 
 const api = window.memoking;
@@ -215,7 +215,10 @@ function showMore() {
 form.addEventListener('scroll', showMore, { passive: true });
 new ResizeObserver(() => requestAnimationFrame(showMore)).observe(form); // 다음 화면에서 (안내를 켜고 끄며 생기는 고리 경고 없이)
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') api.win.close();
+  if (isCloseKey(e)) {
+    e.preventDefault();
+    api.win.close();
+  }
 });
 let stageSize = '';
 let stageFrame = 0;

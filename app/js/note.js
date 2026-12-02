@@ -22,7 +22,7 @@ import { stepZoom, clampZoom, zoomLabel } from './core/zoom.js';
 import { attachSliders } from './seg-slider.js';
 import { setupVoiceRecorder } from './voice-recorder.js';
 import { setupAnnotation } from './ink-annotate.js';
-import { reduceMotion, replayClass, menuKeys, focusFirstIfKeyboard, radioGroups, swipeDismiss, EASE_OUT, busyWhile, busyUntilBlur } from './dom.js';
+import { reduceMotion, replayClass, menuKeys, focusFirstIfKeyboard, radioGroups, swipeDismiss, EASE_OUT, busyWhile, busyUntilBlur, isCloseKey } from './dom.js';
 import { createClearStamp } from './clear-stamp.js';
 import { trackPlaceholder } from './suggest-chips.js';
 import { setupFileDrop } from './file-drop.js';
@@ -1548,6 +1548,7 @@ api.on('keymap:changed', (o) => useKeymap(o));
 window.addEventListener('keydown', (e) => {
   if (!editor || el.confirm.open) return;
   if (e.key === 'Escape') {
+    if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return; // 한글 조합 취소 · 메뉴가 먼저 받은 Esc
     if (closeAddMenu()) return;
     if (!styleMenu.hidden) closeStyleMenu();
     else if (!el.palette.hidden) closePalette();
@@ -1558,6 +1559,7 @@ window.addEventListener('keydown', (e) => {
     else if (aiPanel?.open) aiPanel.toggle(false);
     else if (reminderPanel?.open) reminderPanel.toggle(false);
     else if (findBar.isOpen) findBar.close({ focus: true }); // 글을 고치다가 Esc: 찾기 막대를 닫고 찾은 곳을 고른 채
+    else if (isCloseKey(e)) closeTabOrWindow(); // 열린 판이 없으면 Ctrl+W 처럼 창(탭)을 닫는다
     return;
   }
   // F3 · Shift+F3: 찾기 막대가 열려 있으면 글에서도 다음 · 이전 찾은 곳으로 (워드처럼)
