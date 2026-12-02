@@ -1548,8 +1548,8 @@ api.on('keymap:changed', (o) => useKeymap(o));
 window.addEventListener('keydown', (e) => {
   if (!editor || el.confirm.open) return;
   if (e.key === 'Escape') {
-    if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return; // 한글 조합 취소 · 메뉴가 먼저 받은 Esc
-    if (closeAddMenu()) return;
+    if (e.isComposing || e.keyCode === 229) return; // 한글 조합 취소
+    if (closeAddMenu()) return e.preventDefault();
     if (!styleMenu.hidden) closeStyleMenu();
     else if (!el.palette.hidden) closePalette();
     else if (!el.morePanel.hidden) closeMore();
@@ -1559,7 +1559,8 @@ window.addEventListener('keydown', (e) => {
     else if (aiPanel?.open) aiPanel.toggle(false);
     else if (reminderPanel?.open) reminderPanel.toggle(false);
     else if (findBar.isOpen) findBar.close({ focus: true }); // 글을 고치다가 Esc: 찾기 막대를 닫고 찾은 곳을 고른 채
-    else if (isCloseKey(e)) closeTabOrWindow(); // 열린 판이 없으면 Ctrl+W 처럼 창(탭)을 닫는다
+    else return; // 열린 판이 없다 — 창 닫기는 아래에서
+    e.preventDefault(); // 판만 닫았다 (창까지 닫지 않게)
     return;
   }
   // F3 · Shift+F3: 찾기 막대가 열려 있으면 글에서도 다음 · 이전 찾은 곳으로 (워드처럼)
@@ -1603,6 +1604,10 @@ window.addEventListener('keydown', (e) => {
     document.getElementById(name)?.click(); // 메뉴의 그 단추와 똑같이
   }
 }, true);
+// 열린 판이 없으면 Esc · Ctrl+W 로 창(스택이면 보이는 탭)을 닫는다 — 맨 뒤(bubble)에서: PDF · 사진 보기 · 메뉴처럼 Esc 를 먼저 받은 곳이 있으면 오지 않는다
+window.addEventListener('keydown', (e) => {
+  if (editor && !el.confirm.open && isCloseKey(e)) closeTabOrWindow();
+});
 
 // ---------- 본문 확대·축소 (Ctrl+마우스 휠, Ctrl+= / Ctrl+-) — 웹 브라우저처럼 글·사진·표가 함께 ----------
 // 배율은 메모마다 이 PC에 기억한다. 위 막대·서식 막대는 그대로.
