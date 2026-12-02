@@ -89,9 +89,9 @@
 | 글자 색 (마지막 색) | `Ctrl+Shift+C` | 하이라이트 (마지막 색) | `Ctrl+Shift+H` |
 | 코드 | `Ctrl+E` | 파일 넣기 | `Ctrl+Shift+I` |
 | 제목 1·2·3 / 본문 (도구막대 `스타일`에서도) | `Ctrl+1·2·3` / `Ctrl+0` | 연결 패널 | `Ctrl+K` |
-| 새 메모 창 | `Ctrl+N` | 닫기(저장) · 스택에서는 보이는 탭만 | `Ctrl+W` |
+| 새 메모 창 | `Ctrl+N` | 닫기(저장) · 스택에서는 보이는 탭만 | `Ctrl+W` · `Esc` |
 | 늘 위에 두기 (왕관) | `Ctrl+Shift+T` | 바탕화면에 붙이기 (테이프) | `Ctrl+Shift+G` |
-| 예약 알림 | `Ctrl+Shift+A` | | |
+| 예약 알림 | `Ctrl+Shift+A` | 창 닫기 (목록 · 단축키 · PDF 창도, 한글 조합 중 `Esc` 는 빼고) | `Ctrl+W` · `Esc` |
 | 다음·이전 탭 (스택) | `Ctrl+Tab` / `Ctrl+Shift+Tab` | 표: 다음·이전 셀 | `Tab` / `Shift+Tab` |
 | 음성 녹음 시작·끝내기 | `Ctrl+Shift+R` | 손 메모 넣기 · 주석 그리기 | `Ctrl+Shift+D` · `Ctrl+Shift+E` |
 | 단축키 보기 | `Ctrl+/` | 이전 버전 | 메뉴 › 이전 버전 |

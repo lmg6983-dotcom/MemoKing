@@ -90,6 +90,7 @@ export function hintOnce(name, text, { anchor = null, avoid = null } = {}) {
   };
   // 단축키(Ctrl · Alt 와 함께)나 Esc 로 다른 창 · 판을 열면 그 위에 남지 않게 닫는다 (글자를 치는 것으로는 닫지 않음)
   const onKey = (e) => {
+    if (e.key === 'Escape') e.preventDefault(); // 풍선말만 닫는다 (창 닫기 Esc 로 가지 않게)
     if (e.key === 'Escape' || e.ctrlKey || e.altKey || e.metaKey) close();
   };
   // 이 힌트를 띄운 바로 그 누르기로 닫히지 않게 다음 틱부터

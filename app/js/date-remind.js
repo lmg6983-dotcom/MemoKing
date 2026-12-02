@@ -139,7 +139,11 @@ class DateChip {
     // 메모를 열어 둔 사이 시각이 지나면 밑줄도 거둔다 (지난 "3시 회의" 에 일정 추가 단추가 남지 않게)
     this.tick = setInterval(() => !this.view.isDestroyed && !this.suspended && refreshDateRemind(this.view), 60_000);
     this.onPointer = () => (this.pointer = this.armed = true);
-    this.onKey = (e) => e.key === 'Escape' && this.chip && this.hide();
+    this.onKey = (e) => {
+      if (e.key !== 'Escape' || !this.chip) return;
+      e.preventDefault(); // 단추만 숨긴다 (창 닫기 Esc 로 가지 않게)
+      this.hide();
+    };
     view.dom.addEventListener('pointerdown', this.onPointer);
     view.dom.addEventListener('keydown', this.onKey);
     this.onScroll = () => this.place();
