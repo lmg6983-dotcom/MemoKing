@@ -141,7 +141,7 @@ class DateChip {
     this.onPointer = () => (this.pointer = this.armed = true);
     this.onKey = (e) => {
       if (e.key !== 'Escape' || !this.chip) return;
-      e.preventDefault(); // 단추만 숨긴다 (창 닫기 Esc 로 가지 않게)
+      e.stopPropagation(); // 단추만 숨긴다 (창 닫기 Esc 로 가지 않게)
       this.hide();
     };
     view.dom.addEventListener('pointerdown', this.onPointer);

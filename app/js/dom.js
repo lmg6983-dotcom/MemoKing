@@ -8,9 +8,10 @@ export function haptic(pattern) {
   if (matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(pattern);
 }
 
-/** 창 닫기 키 — Esc · Ctrl+W (모든 창 같게). 한글 조합을 그만두는 Esc · 메뉴 · 판이 먼저 받은 키 · 열린 대화 상자의 Esc 는 빼고 */
-export function isCloseKey(e) {
-  if (e.isComposing || e.keyCode === 229 || e.defaultPrevented || e.altKey || e.shiftKey) return false;
+/** 창 닫기 키 — Esc · Ctrl+W (모든 창 같게). 한글 조합을 그만두는 Esc · 메뉴 · 판이 먼저 받은 키 · 열린 대화 상자의 Esc 는 빼고.
+ *  편집기(ProseMirror)는 Esc 를 늘 preventDefault 한다 — 메모 창은 prevented: false 로 묻고, Esc 를 받은 판은 stopPropagation 한다 */
+export function isCloseKey(e, { prevented = e.defaultPrevented } = {}) {
+  if (e.isComposing || e.keyCode === 229 || prevented || e.altKey || e.shiftKey) return false;
   const mod = e.ctrlKey || e.metaKey;
   if (e.key === 'Escape') return !mod && !document.querySelector('dialog[open]');
   return mod && e.code === 'KeyW';

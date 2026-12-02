@@ -178,7 +178,8 @@ export function openContextMenu({ x, y, icons = [], items = [], label = '메뉴'
     const active = document.activeElement;
     const row = rowsOf().find((r) => r.group && r.buttons.includes(active));
     if (k === 'Escape') {
-      e.preventDefault(); // 메뉴만 닫는다 (창 닫기 Esc 로 가지 않게)
+      e.preventDefault();
+      e.stopPropagation(); // 메뉴만 닫는다 (창 닫기 Esc 로 가지 않게)
       closeContextMenu();
     }
     else if (k === 'ArrowDown') stepRow(1);
