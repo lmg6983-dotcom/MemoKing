@@ -41,6 +41,7 @@ import { UI } from './core/ui-text.js';
 import { pickFolder } from './folder-ui.js';
 import { pickSecretFolder } from './secret-ui.js';
 import { folderOf, UNFILED_LABEL } from './core/folders.js';
+import { openContextMenu } from './ctx-menu.js';
 import { paintTableBar, bindTableBar, createPalette, showNoteBanner } from './note-shared.js';
 
 const SAVE_DELAY = 600;
@@ -656,7 +657,6 @@ $('share-btn').addEventListener('click', async () => {
   await flush();
   await shareMemo({ id }, { x: Math.round(r.left), y: Math.round(r.bottom) }, api, { flash: (text) => setStatus(text) });
 });
-$('image-copy-btn').addEventListener('click', () => memoImage('copy'));
 /** 확인 창 (confirm-dialog): 확인 단추 글자를 바꿔 쓴다 */
 function confirmDialog(message, okLabel) {
   return new Promise((resolve) => {
@@ -727,7 +727,13 @@ async function editHotkey() {
 $('hotkey-menu-btn').addEventListener('click', editHotkey);
 // 메모 단축키로 복사하기 직전: 막 고친 글까지 저장 (main.js memoHotkeyPressed)
 window.__memokingFlush = () => flush();
-$('image-save-btn').addEventListener('click', () => memoImage('save'));
+// 그림으로: 복사 · 저장 중 하나를 단추 옆 작은 메뉴에서 (⋯ 메뉴의 한 칸으로 합침)
+$('image-btn').addEventListener('click', async (e) => {
+  const at = e.currentTarget.getBoundingClientRect();
+  closeMenu();
+  const kind = await openContextMenu({ x: at.left, y: at.bottom, label: '그림으로', clamp: true, items: [{ id: 'copy', label: '이미지로 복사' }, { id: 'save', label: UI.saveAsImage }] });
+  if (kind) memoImage(kind);
+});
 $('pdf-btn').addEventListener('click', async () => {
   closeMenu();
   await flush(); // 지금 적은 내용까지 PDF 에
@@ -861,11 +867,6 @@ if (api.ai) {
   window.addEventListener('focus', showAiBtn);
 }
 // 끌어서 합치기(스택)의 메뉴 버전 — 끌기가 어려운 사람도
-$('join-btn').addEventListener('click', async () => {
-  closeMenu();
-  await flush();
-  api.stack.joinMenu(id);
-});
 // 단축키 모음: 전역 단축키(매직 카피·매직키)는 설정에서 바꾼 키로
 async function openShortcutSheet() {
   let keys;
@@ -1509,6 +1510,7 @@ window.addEventListener('keydown', (e) => {
   else if (name === 'tape') toggleLayer('bottom');
   else if (name === 'reminders') reminderPanel?.toggle();
   else if (name === 'list') api.win.showList();
+  else if (name === 'imageCopy' || name === 'imageSave') memoImage(name === 'imageCopy' ? 'copy' : 'save');
   else if (name === 'new') api.memo.create({ color: memo.color });
   else if (name === 'close') closeTabOrWindow();
   else if (name === 'shortcuts') openShortcutSheet();

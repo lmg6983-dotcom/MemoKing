@@ -2342,14 +2342,6 @@ pub fn handle(app: &AppHandle, label: &str, channel: &str, args: &[Value]) -> Op
             let dir = if memoking_core::js::number(args.get(1).unwrap_or(&Value::Null)) < 0.0 { -1 } else { 1 };
             stacks(app, |s| s.neighbor(&arg(0), dir)).flatten().is_some_and(|next| show_tab(app, &next, None, true)).into()
         }
-        "stack:join-menu" => {
-            let me = arg(0);
-            return Some(popup(app, label, || {
-                let items = join_items(app, &me)?;
-                let items: Vec<&dyn IsMenuItem<Wry>> = items.iter().map(|i| i as &dyn IsMenuItem<Wry>).collect();
-                Menu::with_items(app, &items)
-            }));
-        }
         "stack:menu" => {
             let me = arg(0);
             return Some(popup(app, label, || stack_menu(app, &me)));
