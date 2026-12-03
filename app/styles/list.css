@@ -665,7 +665,7 @@ body.is-dragging .card-actions { visibility: hidden; }
 /* 창 단추(최소화 · 닫기): Windows 기본 단추 대신 옆 단추와 같은 메모킹 아이콘 단추 — shim.js 가 Tauri 목록 창에만 만든다.
    대화 상자가 뜨면 뒤 막이 함께 덮는다 (최상위 층) */
 .mk-caption { position: fixed; z-index: 102; top: 0; right: 8px; height: 44px; display: flex; align-items: center; gap: 2px; }
-.mk-caption .close:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.mk-caption .close:hover { background: none; color: var(--danger); } /* 닫기는 바탕 없이 ✕ 만 붉게 */
 .titlebar-btn[aria-pressed="true"], .titlebar-btn[aria-pressed="true"]:hover {
   background: color-mix(in srgb, var(--text-strong) 11%, transparent);
   color: var(--text-strong);
