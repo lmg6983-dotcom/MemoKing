@@ -103,9 +103,9 @@ window.addEventListener('load', () => setTimeout(async () => {
     await check('동영상이 아닌 파일의 첫 장면은 204', async () => (await fetch(`${mk.posterBase}attachments/dot.png`)).status === 204);
     await check('CSS app-region 읽힘 (창 끌기)', () => dragRegion('.titlebar'));
     await check('창 위쪽 띠로 창을 옮길 수 있음', () => topMovable());
-    await check('창 단추 셋 (CSP 아래에서도 모양)', () => {
+    await check('창 단추 둘 (내리기 · 닫기, 메모킹 아이콘)', () => {
       const b = document.querySelectorAll('.mk-caption button');
-      return b.length === 3 && getComputedStyle(b[0]).width === '46px';
+      return b.length === 2 && getComputedStyle(b[0]).width === '32px' && b[1].querySelector('use')?.getAttribute('href') === '#i-close';
     });
     // 새 메모 → 메모 창이 열려 글을 저장하면(아래 note 점검) 목록이 새로 그린다
     let pushed = null;
@@ -175,6 +175,9 @@ window.addEventListener('load', () => setTimeout(async () => {
     });
     await check('AI 엔진: 받을 수 있음 (설치 파일에 없어도)', async () => (await mk.ai.status()).engine === true);
     await check('속도 기록', async () => (await mk.perf.log('점검')) === null);
+    // AI 비서에 연결 (skill.rs): 정해진 폴더에 쓰고 그곳을 알려 준다 · 다른 폴더로 새는 이름은 거절 (점검 PC 의 사용자 폴더에 쓴다)
+    await check('AI 비서에 연결 (스킬 파일 쓰기)', async () => /[\\/]\.claude[\\/]skills[\\/]memoking$/.test(await mk.skill.install('claude-code', [{ path: 'SKILL.md', text: '---\nname: memoking\n---\n점검' }]))
+      && (await mk.skill.install('claude-code', [{ path: '../x.md', text: '' }]).then(() => false, () => true)));
     // 앱 화면 밖으로 넘어가지 않는다 (넘어가면 이 점검이 끝나지 않아 실패로 보인다)
     await check('다른 주소로 넘어가지 않음', async () => {
       const here = location.href;

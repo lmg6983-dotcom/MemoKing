@@ -82,25 +82,17 @@
     }
   }, true);
 
-  // 목록 창의 창 단추(최소화 · 최대화 · 닫기): Electron 은 Windows 가 그려 줬다(titleBarOverlay). Tauri 에는 없어
-  //   list.css 가 비워 둔 오른쪽 142px 에 화면이 그린다. 대화 상자 뒤 막이 덮으니 어둡게 맞추던 일(win:dim-titlebar)도 필요 없다
+  // 목록 창의 창 단추(최소화 · 닫기): Electron 은 Windows 가 그려 줬다(titleBarOverlay). Tauri 에는 없어
+  //   list.css 가 비워 둔 오른쪽 76px 에 옆 단추와 같은 메모킹 아이콘 단추로 그린다 (모양은 list.css .mk-caption).
+  //   최대화는 없다 — 목록 창은 최대화하지 않는다 (main.rs maximizable(false))
   if (tauri().metadata.currentWindow.label === 'list') {
     window.addEventListener('DOMContentLoaded', () => {
       const label = 'list';
       const bar = document.createElement('div');
       bar.className = 'mk-caption';
-      // 목록 창 CSP 는 style-src 'self' — <style> 대신 CSSOM 시트로
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(`
-        .mk-caption { position: fixed; top: 0; right: 0; height: 44px; display: flex; z-index: 102; -webkit-app-region: no-drag; }
-        .mk-caption button { width: 46px; height: 100%; border: 0; background: transparent; color: inherit; font: 10px 'Segoe Fluent Icons', 'Segoe MDL2 Assets'; }
-        .mk-caption button:hover { background: rgba(127, 127, 127, 0.18); }
-        .mk-caption button.close:hover { background: #c42b1c; color: #fff; }`);
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
       bar.innerHTML = `
-      <button tabindex="-1" aria-label="최소화" data-cmd="minimize">&#xE921;</button>
-      <button tabindex="-1" aria-label="최대화" data-cmd="toggle_maximize">&#xE922;</button>
-      <button tabindex="-1" aria-label="닫기" class="close" data-cmd="close">&#xE8BB;</button>`;
+      <button class="icon-btn titlebar-btn" tabindex="-1" title="내리기" aria-label="내리기" data-cmd="minimize"><svg><use href="#i-minimize"/></svg></button>
+      <button class="icon-btn titlebar-btn close" tabindex="-1" title="닫기" aria-label="닫기" data-cmd="close"><svg><use href="#i-close"/></svg></button>`;
       bar.addEventListener('click', (e) => {
         const cmd = e.target.closest('button')?.dataset.cmd;
         if (cmd) tauri().invoke(`plugin:window|${cmd}`, { label });

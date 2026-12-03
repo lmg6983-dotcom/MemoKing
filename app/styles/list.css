@@ -13,9 +13,8 @@ body {
   gap: 8px;
   height: 44px;
   flex: none;
-  /* 오른쪽은 창 버튼(최소화 · 최대화 · 닫기) 자리만큼만 비운다 — 창 버튼이 실제로 차지하는 폭(titlebar-area)을 쓰고, 모르면 142px.
-     오른쪽 위 단추 묶음(왕관 · 동기화 · 설정)이 창 버튼 바로 옆, 오른쪽 끝에 붙게 */
-  padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 142px)) + 4px) 0 12px; /* 로고도 탭 · 카드와 같은 12px 선 */
+  /* 오른쪽은 창 단추(최소화 · 닫기, 아래 .mk-caption) 자리 76px 을 비운다 — 단추 묶음(왕관 · 동기화 · 설정)이 같은 간격으로 이어지게 */
+  padding: 0 76px 0 12px; /* 로고도 탭 · 카드와 같은 12px 선 */
   -webkit-app-region: drag;
   user-select: none;
 }
@@ -53,11 +52,13 @@ body {
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: center; /* 검색창은 위 탭 묶음과 같은 폭(560px)으로 가운데, 폴더 · 필터 단추는 그 양옆 */
   gap: 8px;
-  padding: 2px 4px 10px; /* 아이콘 그림(36px 안 20px)이 탭 · 카드와 같은 12px 선에 */
+  /* 위 탭 묶음(.tabs)과 같은 상자: 폴더 단추 왼쪽 끝 · 필터 단추 오른쪽 끝이 탭 줄 양 끝과 한 줄, 창 폭을 따라 함께 늘어난다 */
+  width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 2px 0 10px;
 }
-.search { position: relative; flex: 1; max-width: 560px; } /* 위 탭 묶음(.tabs)과 같은 길이 */
+.search { position: relative; flex: 1; }
 .search-icon {
   position: absolute;
   left: 13px;
@@ -274,10 +275,9 @@ body.drag-outside .drag-hint { background: var(--accent); color: var(--accent-te
   display: flex;
   gap: 2px;
   width: calc(100% - 24px);
-  margin: 0 auto 8px; /* 넓은 창에서는 가운데 (왼쪽에 붙어 있으면 창을 키웠을 때 한쪽으로 쏠려 보였다) */
+  margin: 0 auto 8px; /* 창 폭을 따라 늘어난다 (양옆 12px — 아래 검색 줄과 같은 상자) */
   padding: 3px;
   border-radius: 999px;
-  max-width: 560px; /* 넓은 창에서 탭 줄이 창 끝까지 늘어나지 않게 */
   box-sizing: border-box;
   background: var(--fill-tab);
 }
@@ -658,10 +658,14 @@ body.is-dragging .card-actions { visibility: hidden; }
 .cards .item:hover .card-meta, .item:has(.card-actions:focus-within) .card-meta, .cards .item:has(.card:focus-visible) .card-meta { visibility: hidden; }
 
 /* 목록 창 늘 위에 두기: 창 제목 줄 오른쪽 끝 (Windows 최소화 버튼 바로 옆), 켜짐은 메모 창과 같은 은은한 바탕 */
-/* 세 단추는 창 버튼처럼 한 덩어리로 붙여(사이 2px) 좁은 창에서도 Life/Work 스위치와 창 버튼 사이에 들어가게 */
+/* 세 단추는 창 단추처럼 한 덩어리로 붙여(사이 2px) 좁은 창에서도 Life/Work 스위치와 창 단추 사이에 들어가게 */
 .titlebar-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .titlebar-btn { width: 32px; height: 30px; -webkit-app-region: no-drag; }
 .titlebar-btn svg { width: 18px; height: 18px; }
+/* 창 단추(최소화 · 닫기): Windows 기본 단추 대신 옆 단추와 같은 메모킹 아이콘 단추 — shim.js 가 Tauri 목록 창에만 만든다.
+   대화 상자가 뜨면 뒤 막이 함께 덮는다 (최상위 층) */
+.mk-caption { position: fixed; z-index: 102; top: 0; right: 8px; height: 44px; display: flex; align-items: center; gap: 2px; }
+.mk-caption .close:hover { background: none; color: var(--danger); } /* 닫기는 바탕 없이 ✕ 만 붉게 */
 .titlebar-btn[aria-pressed="true"], .titlebar-btn[aria-pressed="true"]:hover {
   background: color-mix(in srgb, var(--text-strong) 11%, transparent);
   color: var(--text-strong);

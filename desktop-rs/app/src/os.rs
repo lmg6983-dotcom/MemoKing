@@ -47,7 +47,7 @@ fn place<'a>(app: &AppHandle, b: Builder<'a>, saved: &Value) -> Builder<'a> {
 
 /// 목록 창: 기억한 자리에, 처음에는 숨겨서 (start 가 띄울지 정한다) · 늘 위에 두던 목록은 그대로
 /// 목록 창의 가장 넓은 폭 (main.rs max_inner_size)
-pub const LIST_MAX_W: f64 = 960.0;
+pub const LIST_MAX_W: f64 = 860.0; // 폴더 막대를 켠 채 메모 카드가 3열까지 (list.js columnsFor: 카드 칸 180px 마다 1열)
 
 pub fn place_list<'a>(app: &AppHandle, b: Builder<'a>) -> Builder<'a> {
     let mut saved = state(app).setting("listBounds");

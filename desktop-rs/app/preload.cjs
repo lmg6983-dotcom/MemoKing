@@ -222,6 +222,10 @@ contextBridge.exposeInMainWorld('memoking', {
     copy: invoke('image:copy'),
     save: invoke('image:save'),
   },
+  // AI 비서에 연결 (설정): 스킬 파일 쓰기 (대상, [{ path, text }], ZIP 바이트) → 설치한 곳
+  skill: {
+    install: invoke('skill:install'),
+  },
   // 메모를 PDF 로
   pdf: {
     open: invoke('pdf:open'),

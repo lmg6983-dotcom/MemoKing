@@ -42,6 +42,7 @@ import { UI } from './core/ui-text.js';
 import { renderFolderList, askFolderName, pickFolder, createPickBar, pinItem } from './folder-ui.js';
 import { askSecretPassword, askNewSecretPassword, pickSecretFolder } from './secret-ui.js';
 import { folderList, movedText, UNFILED, UNFILED_LABEL, memosInFolder, withUnfiled } from './core/folders.js';
+import { skillBundle } from './core/ai-skill.js';
 
 let listZoom = 1; // 메모 카드 확대 배율 (아래 "메모 카드 확대·축소")
 
@@ -1339,6 +1340,37 @@ $('share-both').addEventListener('click', async () => {
   await api.copyText(installShareText());
   $('pc-note').textContent = 'PC와 휴대폰 설치 링크를 함께 복사했어요';
 });
+
+// ---------- AI 비서에 연결: 누른 AI 에 맞는 스킬을 설치 (core/ai-skill.js) ----------
+const SKILL_DONE = {
+  'claude-code': (at) => `Claude Code 에 설치했어요 (${at}). Claude Code 를 새로 열고 "메모킹에서 회의 메모 찾아 줘" 처럼 말해 보세요`,
+  'gemini-cli': (at) => `Gemini CLI 에 설치했어요 (${at}). gemini 를 새로 켜면 /extensions 에 memoking 이 보여요`,
+  'claude-app': () => '다운로드 폴더에 memoking-skill.zip 을 만들었어요. 열린 Claude 설정 › 기능 › 스킬에서 "스킬 업로드" 로 올리고, Google Drive 연결도 켜 주세요',
+  'gemini-web': () => 'Gemini 를 열었어요. 입력칸에 붙여 넣고(Ctrl+V) 보내면 연결돼요. Gem 을 만들어 지침에 붙여 두면 매번 붙이지 않아도 돼요',
+};
+for (const b of document.querySelectorAll('[data-skill]')) {
+  b.addEventListener('click', async () => {
+    const target = b.dataset.skill;
+    const note = $('skill-note');
+    try {
+      const [{ vaultPath }, drive] = await Promise.all([api.info(), api.drive.status().catch(() => ({}))]);
+      const bundle = skillBundle(target, { vaultPath, driveFolder: drive.folderName });
+      let at = '';
+      if (bundle.prompt) {
+        await api.copyText(bundle.prompt);
+        api.links.open('https://gemini.google.com/app');
+      } else {
+        at = await api.skill.install(target, bundle.files ?? [], bundle.zip ?? null);
+        if (target === 'claude-app') api.links.open('https://claude.ai/settings/capabilities');
+      }
+      // 웹의 AI 는 Drive 에 있는 메모만 본다
+      const web = target === 'claude-app' || target === 'gemini-web';
+      note.textContent = SKILL_DONE[target](at) + (web && !drive.active ? '. 먼저 위의 Google Drive 동기화를 켜야 웹의 AI 가 메모를 볼 수 있어요' : '');
+    } catch (err) {
+      note.textContent = err?.message || '연결하지 못했어요';
+    }
+  });
+}
 
 // ---------- 단축키: 모두 단축키 설정 창에서 (shortcuts-window.js) ----------
 $('keymap-open').addEventListener('click', () => api.keymap.openWindow());

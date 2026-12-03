@@ -58,6 +58,9 @@ pub fn dispatch(app: &AppHandle, label: &str, channel: &str, args: Vec<Value>) -
     if let Some(r) = crate::services::handle(app, label, channel, &args) {
         return r;
     }
+    if let Some(r) = crate::skill::handle(app, label, channel, &args) {
+        return r;
+    }
     if let Some(r) = crate::stt::handle(app, label, channel, &args) {
         return r;
     }
