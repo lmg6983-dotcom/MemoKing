@@ -216,6 +216,15 @@ fn memo_hotkey_pressed(app: &AppHandle, slot: &str) {
         return;
     };
     let label = state(app).note_labels.lock().unwrap().get(&id).cloned();
+    // 띄우기만 하는 키: 그 메모 창이 이미 앞에 떠 있으면 닫는다 — 목록 키(Ctrl+Alt+`)처럼 껐다 켰다 (닫기는 창이 저장하고 사라지며)
+    if b["show"] == true && b["copy"] != true {
+        if let Some(w) = label.as_deref().and_then(|l| app.get_webview_window(l)) {
+            if w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false) && w.is_focused().unwrap_or(false) {
+                let _ = app.emit_to(w.label(), "memo:hotkey-close", [Value::Null; 0]);
+                return;
+            }
+        }
+    }
     let mut copied = false;
     if b["copy"] == true && memo["needsPassword"] != true {
         // 그 메모 창에서 막 고친 글까지 (저장 기다림 600ms 안에 눌러도)
@@ -234,10 +243,7 @@ fn memo_hotkey_pressed(app: &AppHandle, slot: &str) {
         if copied {
             crate::windows::keep_focus_after_show(app, &id);
         }
-        let _ = crate::memos::open_note(app, &id);
-        if let Some(l) = state(app).note_labels.lock().unwrap().get(&id) {
-            let _ = app.emit_to(l.as_str(), "memo:highlight", [Value::Null; 0]);
-        }
+        let _ = crate::memos::open_note(app, &id); // 창은 목록 창처럼 짧게 나타난다 (note.js markPainted)
     }
     // 붙여 넣는 법은 처음 몇 번만 (매일 수십 번 쓰는 사람에게는 군더더기)
     let tips = state(app).setting("hotkeyTips").as_u64().unwrap_or(0);

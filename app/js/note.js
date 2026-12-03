@@ -106,6 +106,14 @@ if (params.get('spare') === '1') {
   }
 }
 const id = params.get('id');
+// 창이 나타날 때 · 닫을 때 짧게 흐려졌다 또렷해진다 — 목록 창(Windows 가 그리는 창)과 같은 느낌. 메모 창은 투명 창이라 Windows 가 움직여 주지 않는다.
+//   숨은 창은 그리지 않아 애니메이션이 첫 장면에서 기다리다가 보이는 순간부터 돈다
+const WIN_FADE_MS = 160;
+let appearing = null;
+function appear() {
+  if (!globalThis.__TAURI_INTERNALS__ || reduceMotion()) return;
+  appearing = document.documentElement.animate([{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { duration: WIN_FADE_MS, easing: EASE_OUT });
+}
 // 메모를 그렸다 → 예비 창이면 이제 보여 달라고 (보통 창은 ready-to-show 로 이미 보임 — 메인이 무시)
 let paintedSent = false;
 function markPainted() {
@@ -115,6 +123,7 @@ function markPainted() {
   const send = () => {
     if (done) return;
     done = true;
+    appear();
     api.win.painted?.();
     if (perf.editor) {
       const len = memo?.body?.length ?? 0;
@@ -1833,7 +1842,7 @@ let closeGen = 0;
 api.on('close:cancel', () => {
   closeGen++;
   closingWin = false;
-  document.documentElement.style.opacity = '';
+  document.documentElement.getAnimations().forEach((a) => a.cancel());
 });
 const DOC_WAIT_MS = 3 * 60 * 1000; // 문서 바꾸기를 숨은 채 기다리는 최대 시간 (그 뒤에는 칩만 남기고 닫는다 — 칩 오른쪽 클릭 › PDF 짝 만들기)
 async function finishClose(hide, vanish = false) {
@@ -1843,7 +1852,9 @@ async function finishClose(hide, vanish = false) {
   const t0 = performance.now();
   // PC Rust 판의 메모 창은 투명 창 — 화면을 바로 투명하게 해 누르는 순간 사라져 보이게 (창을 숨기는 데는 100~300ms 가 걸린다).
   //   스택 탭 하나만 닫을 때는 옆 탭이 이 자리에 뜨니 그대로 둔다 (vanish 없음)
-  if (vanish && globalThis.__TAURI_INTERNALS__) document.documentElement.style.opacity = '0';
+  if (vanish && globalThis.__TAURI_INTERNALS__) {
+    document.documentElement.animate([{ opacity: 0, transform: 'scale(0.98)' }], { duration: reduceMotion() ? 0 : WIN_FADE_MS * 0.75, easing: 'ease-in', fill: 'forwards' }); // 나타날 때의 거꾸로
+  }
   await hide?.catch(() => {});
   const hidden = Math.round(performance.now() - t0);
   // 문서를 PDF 로 바꾸는 중이면: 창은 숨긴 채 끝까지 바꿔 썸네일을 붙이고 저장한 뒤 닫는다 (그사이 같은 메모를 열면 이 창이 다시 뜬다)
@@ -1865,6 +1876,7 @@ const closeWindow = () => finishClose(api.win.hideForClose?.(), true);
 
 // Ctrl+W: 스택이면 보이는 탭만 닫는다 (탭의 × 와 같음 — 옆 탭이 바로 보인다). 스택이 아니면 창을 닫는다.
 const closeTabOrWindow = () => (tabsEl.hidden ? closeWindow() : finishClose(api.stack.removeHidden(id)));
+api.on('memo:hotkey-close', () => closeTabOrWindow()); // 메모 단축키(Ctrl+Alt+숫자)를 다시 눌렀다 — 앞에 떠 있던 이 메모를 닫는다
 
 // 새 탭 (스택의 탭 줄 +): 새 메모를 이 창의 새 탭으로. 윗막대 + · Ctrl+N 은 언제나 새 창
 // 빠르게 두 번 눌러도 새 메모는 하나만 (예전: 빈 메모 탭이 두 개 생겼다)
@@ -1914,6 +1926,7 @@ function renderStack(state) {
   const stacked = members.length >= 2;
   tabsEl.hidden = !stacked;
   document.body.classList.toggle('stacked', stacked);
+  if (stacked) appearing?.finish(); // 스택의 탭은 바꿀 때 그 자리에 바로 (미리 만든 숨은 탭이 처음 보일 때 흐려졌다 나타나지 않게)
   if (stacked) setTimeout(() => hintOnce('stack-reorder', '탭을 위아래로 끌어 순서를 바꾸고, 옆으로 끌어내면 따로 떼어져요', { anchor: tabsEl }), 800);
   if (!stacked) return tabsEl.replaceChildren();
   const tabs = members.map((m) => {
