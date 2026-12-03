@@ -460,6 +460,13 @@ dialog.dialog::backdrop { transition: background-color 0.18s ease-out, overlay 0
 @keyframes mk-rise-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes mk-drop-in { from { opacity: 0; transform: translateY(-6px); } }
 
+/* 게이지(input range — PDF 여백 · 글자 크기 · 긴 변, PC · 휴대폰): 손잡이가 트랙 · 채운 색과 같은 색이면 보이지 않았다 (accent-color 는 둘을 한 색으로 칠한다).
+   트랙은 옅은 회색, 손잡이는 판 색에 진한 테두리 + 그림자 — 밝기 · 메모 색이 무엇이든 보인다. 동영상 · 소리 재생기(plyr)는 제 모양 */
+:where(input[type="range"]):not(.plyr *) { appearance: none; height: 24px; margin: 0; background: none; cursor: pointer; }
+:where(input[type="range"]):not(.plyr *)::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--text-strong) 22%, transparent); }
+:where(input[type="range"]):not(.plyr *)::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border: 2px solid var(--text-strong); border-radius: 50%; background: var(--surface-2); box-shadow: 0 1px 3px color-mix(in oklab, var(--ok-gray-950) 35%, transparent); }
+:where(input[type="range"]):not(.plyr *):focus-visible { outline: none; }
+:where(input[type="range"]):not(.plyr *):focus-visible::-webkit-slider-thumb { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* 여럿 중 하나 고르기: 선택 표시(흰 칸)가 다음 칸으로 미끄러진다 (seg-slider.js) */
 .mk-slider { position: relative; isolation: isolate; }
 .mk-slider > button { position: relative; z-index: 1; transition: color 0.18s ease-out, transform 0.16s var(--ease-out); } /* 누르면 살짝 눌렸다 돌아오게 (줄어드는 것도 부드럽게) */
