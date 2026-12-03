@@ -103,9 +103,9 @@ window.addEventListener('load', () => setTimeout(async () => {
     await check('동영상이 아닌 파일의 첫 장면은 204', async () => (await fetch(`${mk.posterBase}attachments/dot.png`)).status === 204);
     await check('CSS app-region 읽힘 (창 끌기)', () => dragRegion('.titlebar'));
     await check('창 위쪽 띠로 창을 옮길 수 있음', () => topMovable());
-    await check('창 단추 셋 (CSP 아래에서도 모양)', () => {
+    await check('창 단추 둘 (내리기 · 닫기, 메모킹 아이콘)', () => {
       const b = document.querySelectorAll('.mk-caption button');
-      return b.length === 3 && getComputedStyle(b[0]).width === '46px';
+      return b.length === 2 && getComputedStyle(b[0]).width === '32px' && b[1].querySelector('use')?.getAttribute('href') === '#i-close';
     });
     // 새 메모 → 메모 창이 열려 글을 저장하면(아래 note 점검) 목록이 새로 그린다
     let pushed = null;

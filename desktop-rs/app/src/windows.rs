@@ -1706,8 +1706,8 @@ fn sticker_size(kind: &str) -> (f64, f64) {
 
 // 목록 창 제목 줄: 왼쪽은 로고 · Life/Work 스위치, 오른쪽은 단추 묶음 + 창 단추 — 스티커는 그 사이 빈 줄에
 const LIST_STICKER_LEFT: f64 = 200.0;
-// 오른쪽 = 단추 세 칸(46 × 3) + 창 단추(138) — list.css .titlebar-btn · shim.js .mk-caption
-const LIST_STICKER_RIGHT: f64 = 280.0;
+// 오른쪽 = 단추 묶음(32 × 3 + 사이) + 창 단추 자리(76 — list.css .titlebar padding-right · .mk-caption)
+const LIST_STICKER_RIGHT: f64 = 180.0;
 // 다시 붙일 때는 빈 줄이 16px 더 넉넉해야 — 창 폭을 조금씩 바꾸는 동안 스티커와 작은 왕관을 오가며 깜빡이지 않게
 const LIST_STICKER_SLACK: f64 = 16.0;
 
