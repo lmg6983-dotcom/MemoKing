@@ -62,7 +62,6 @@ body, .note-screen, .share-paper {
 .count-btn .count { font-size: 12px; font-weight: 700; }
 .count-btn.has-links { color: var(--note-text); }
 /* 불러오기 키: 정했을 때만 윗막대에 번개 + 오른쪽 아래 작은 숫자 (Ctrl+Alt+숫자) — 정하기 전에는 ⋯ 메뉴에서 (윗막대를 휴대폰처럼 가볍게) */
-#links-count:empty { display: none; }
 
 /* ---------- 메뉴 ---------- */
 .menu {
@@ -89,17 +88,15 @@ body, .note-screen, .share-paper {
 /* 맨 위 줄: 아이콘 넷 | 알림 · 일정 · 바탕화면 — 한 줄에 같은 폭으로 (두 묶음 사이 세로 줄) */
 .menu-top { display: flex; gap: 2px; padding: 0 0 4px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
 .menu-top > .menu-icons, .menu-top > .menu-quick { display: contents; }
+/* 색 아래: 나머지도 같은 아이콘 + 이름 단추로 네 칸씩 (숨은 단추는 자리를 비우지 않고 당겨진다) */
+.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
 .menu-vsep { flex: none; width: 1px; margin: 6px 2px; background: var(--border); }
 .menu-item.menu-ic { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; height: 44px; padding: 0; color: var(--text); }
 /* 아이콘 아래 이름 — 눌러 보기 전에는 뜻을 알기 어려웠다 (가위 · 테이프). 화면 낭독기는 aria-label 을 읽는다 */
 .menu-item.menu-ic[data-label]::after { content: attr(data-label); font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--muted); white-space: nowrap; }
 .menu-item.menu-ic.danger[data-label]::after { color: inherit; }
-.menu-more-toggle svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.16s var(--ease-out); }
-.menu-more-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .menu-more-toggle svg { transition: none; } }
 .menu-item.menu-ic svg { width: 18px; height: 18px; color: inherit; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; } /* content-icons 의 선 그림 (카드 메뉴 .mk-ctx-ic 와 같은 굵기) */
 .menu-item.menu-ic.danger { color: var(--danger); }
-.menu-sep { height: 1px; margin: 3px 2px; border: 0; background: var(--border); }
 .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 2px 2px 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
 .swatch {
   aspect-ratio: 1;
@@ -117,13 +114,6 @@ body, .note-screen, .share-paper {
 #menu .swatches { flex: 1; display: flex; justify-content: space-between; padding: 0; margin: 0; border: 0; }
 #menu .swatch { width: 24px; height: 24px; padding: 0; border: 0; background: var(--note-chip); }
 #menu .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--surface-2), 0 0 0 4px var(--text-strong); }
-#menu .menu-item:not(.menu-ic, .menu-mini) { padding-block: 4px; }
-#menu .menu-item > span { display: flex; align-items: baseline; gap: 8px; }
-#menu .menu-item > span > small { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; } /* 회상 날짜 · 불러오기 키 · 연결 수: 카드 메뉴처럼 오른쪽 끝에 */
-/* 아래 작은 줄: 그림 복사 · 그림 저장 · 목록 · 단축키 (키는 풍선말에) */
-#menu .menu-foot { display: flex; gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
-#menu .menu-item.menu-mini { flex: 1 1 auto; width: auto; justify-content: center; padding: 4px 4px; font-size: 12px; color: var(--muted); white-space: nowrap; }
-@media (hover: hover) and (pointer: fine) { #menu .menu-item.menu-mini:hover { color: var(--text); } } /* 기본 메모 창(380px) 높이에 메뉴가 스크롤 없이 들어가게 (휴대폰 시트는 그대로) */
 .menu-item {
   display: flex;
   align-items: center;
@@ -143,8 +133,6 @@ body, .note-screen, .share-paper {
 .menu-item[aria-checked="true"] { background: var(--brand-yellow-soft); }
 .menu-item.danger { color: var(--danger); }
 .menu-item > span { flex: 1; min-width: 0; }
-.menu-item > .key-hint { flex: none; margin: 0; padding: 0 0 0 8px; border: 0; background: none; font: 600 11px/1 var(--font-sans); letter-spacing: -0.01em; color: var(--muted); white-space: nowrap; }
-.menu-item > .key-hint[hidden] { display: none; }
 .menu-item.danger svg { color: var(--danger); }
 
 /* ---------- 알림 띠 ---------- */

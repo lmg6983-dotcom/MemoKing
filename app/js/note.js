@@ -140,7 +140,6 @@ const el = {
   status: $('status'),
   editorRoot: $('editor'),
   linksBtn: $('links-btn'),
-  linksCount: $('links-count'),
   menu: $('menu'),
   menuBtn: $('menu-btn'),
   swatches: $('swatches'),
@@ -442,9 +441,9 @@ function applyMeta(next) {
   document.body.dataset.color = memo.color;
   for (const s of el.swatches.children) s.setAttribute('aria-checked', String(s.dataset.color === memo.color));
   el.pinToggle.setAttribute('aria-checked', String(memo.pinned));
-  el.pinToggle.querySelector('span').textContent = memo.pinned ? UI.unpin : UI.pin;
-  $('day-label').textContent = memo.day ? dayText(memo.day) : UI.madeDay;
-  $('mode-btn').querySelector('span').textContent = moveLabel(memo);
+  nameIc(el.pinToggle, memo.pinned ? UI.unpin : UI.pin, memo.pinned ? '고정 풀기' : '고정');
+  nameIc(el.dayBtn, `회상 날짜 정하기 · ${memo.day ? dayText(memo.day) : UI.madeDay}`, '회상');
+  nameIc($('mode-btn'), moveLabel(memo), moveLabel(memo).replace(/ 옮기기$/, ''));
   showModeTheme();
   // 메모킹 폴더: 폴더에 있으면 윗막대에 이름 (누르면 옮기기), 메뉴에는 지금 폴더
   // 폴더가 없으면 "미분류" — 폴더에 넣는 곳이 윗막대에 늘 보이게 (예전: 폴더가 없으면 숨어 메뉴 안에서만 옮길 수 있었다)
@@ -453,7 +452,6 @@ function applyMeta(next) {
   $('folder-tag').classList.toggle('unfiled', !folder);
   $('folder-tag').title = folder ? '다른 폴더로 옮기기' : '폴더에 넣기';
   $('folder-tag').querySelector('span').textContent = folder || UNFILED_LABEL;
-  $('folder-label').textContent = folder || UNFILED_LABEL;
   showSecretState();
 }
 
@@ -462,9 +460,9 @@ function applyMeta(next) {
 function showSecretState() {
   const secret = Boolean(memo?.secret);
   document.body.classList.toggle('is-secret', secret);
-  for (const b of ['folder-tag', 'folder-btn', 'lock-btn', 'versions-btn']) if (secret) $(b).hidden = true;
-  if (!secret) for (const b of ['folder-btn', 'lock-btn', 'versions-btn']) $(b).hidden = false;
-  $('secret-move-btn').querySelector('span').textContent = secret ? '비밀 폴더에서 꺼내기' : '비밀 폴더로 옮기기';
+  for (const b of ['folder-tag', 'lock-btn', 'versions-btn']) if (secret) $(b).hidden = true;
+  if (!secret) for (const b of ['lock-btn', 'versions-btn']) $(b).hidden = false;
+  nameIc($('secret-move-btn'), secret ? '비밀 폴더에서 꺼내기' : '비밀 폴더로 옮기기', secret ? '꺼내기' : '비밀로');
   $('secret-move-btn').hidden = !secret;
   if (!secret) api.secret?.state().then((s) => ($('secret-move-btn').hidden = !s?.folders?.some((f) => f.open))).catch(() => {});
 }
@@ -522,7 +520,6 @@ async function moveFolder() {
     setStatus(err.message || '옮기지 못했어요', true);
   }
 }
-$('folder-btn').addEventListener('click', moveFolder);
 $('folder-tag').addEventListener('click', moveFolder);
 // Work ↔ Life 로 옮기기 (목록에서는 그 모드에서 보인다)
 $('mode-btn').addEventListener('click', () => {
@@ -677,10 +674,15 @@ function confirmDialog(message, okLabel) {
     el.confirm.showModal();
   });
 }
+// ⋯ 메뉴 아이콘 단추의 이름: 아래 글자(data-label) · 낭독(aria-label) · 풍선말(title, 끝에 useKeymap 이 정한 단축키)
+function nameIc(btn, name, label = name) {
+  btn.dataset.label = label;
+  btn.setAttribute('aria-label', name);
+  btn.title = btn.dataset.keys ? `${name} (${btn.dataset.keys})` : name;
+}
 // 잠그기 / 잠금 풀기 (연 동안만)
 function showLockState() {
-  const label = $('lock-btn').querySelector('span');
-  label.textContent = memo?.locked ? '잠금 풀기' : '잠그기';
+  nameIc($('lock-btn'), memo?.locked ? '잠금 풀기' : '잠그기');
   document.body.classList.toggle('is-locked', Boolean(memo?.locked));
 }
 $('lock-btn').addEventListener('click', async () => {
@@ -715,7 +717,7 @@ $('lock-btn').addEventListener('click', async () => {
 //   ⋯ 메뉴에서 정하고, 정한 키도 거기 보인다 (다른 메모가 그 숫자를 가져갈 수 있어 창에 돌아올 때마다 다시 본다)
 function showHotkey(state) {
   const slot = state?.slot ?? null;
-  $('hotkey-menu-label').textContent = slot ? hotkeyLabel(slot) : 'Ctrl+Alt+숫자'; // 정하기 전에도 무슨 키인지
+  nameIc($('hotkey-menu-btn'), `불러오기 키 정하기 · ${slot ? hotkeyLabel(slot) : 'Ctrl+Alt+숫자'}`, '불러오기'); // 정하기 전에도 무슨 키인지
 }
 const refreshHotkey = () => api.hotkeys?.state(id).then(showHotkey, () => {});
 window.addEventListener('focus', () => memo && refreshHotkey());
@@ -754,10 +756,6 @@ api.on('stt:speakers', async ({ src, text }) => {
 });
 
 $('list-btn').addEventListener('click', () => api.win.showList());
-$('show-list').addEventListener('click', () => {
-  api.win.showList();
-  closeMenu();
-});
 $('delete-btn').addEventListener('click', async () => {
   closeMenu();
   // 비밀 메모는 휴지통에 두지 않고 바로 지운다 — 되돌릴 수 없으니 먼저 묻는다
@@ -782,14 +780,12 @@ api.on('memo:meta', applyMeta);
 function toggleMenu(e) {
   el.menu.hidden = !el.menu.hidden;
   el.menuBtn.setAttribute('aria-expanded', String(!el.menu.hidden));
-  if (!el.menu.hidden) focusFirstIfKeyboard(e, el.menu, '.menu-item:not(.menu-ic)'); // 키보드로 열면 글 메뉴 첫 항목에 (위 아이콘 줄은 ↑ · Home 으로)
+  if (!el.menu.hidden) focusFirstIfKeyboard(e, el.menu, '.menu-item'); // 키보드로 열면 첫 아이콘에
 }
 function closeMenu() {
   if (el.menu.hidden) return;
   el.menu.hidden = true;
   el.menuBtn.setAttribute('aria-expanded', 'false');
-  $('menu-more').hidden = true;
-  $('menu-more-btn').setAttribute('aria-expanded', 'false');
   if (el.menu.contains(document.activeElement)) el.menuBtn.focus(); // 키보드로 쓰던 사람이 제자리로
 }
 el.menuBtn.addEventListener('click', (e) => {
@@ -797,13 +793,6 @@ el.menuBtn.addEventListener('click', (e) => {
   toggleMenu(e);
 });
 menuKeys(el.menu, '.menu-item');
-// 더 보기: 가끔 쓰는 항목을 그 자리에서 펼친다 (메뉴는 닫지 않는다 — 닫을 때 다시 접는다)
-$('menu-more-btn').addEventListener('click', (e) => {
-  const more = $('menu-more');
-  more.hidden = !more.hidden;
-  e.currentTarget.setAttribute('aria-expanded', String(!more.hidden));
-  if (!more.hidden) more.lastElementChild.scrollIntoView({ block: 'nearest' });
-});
 document.addEventListener('mousedown', (e) => {
   if (!el.menu.hidden && !el.menu.contains(e.target) && !el.menuBtn.contains(e.target)) closeMenu();
 });
@@ -824,7 +813,7 @@ async function refreshLinks() {
   if (el.linksBtn?.hidden) return;
   const { links, backlinks, suggestions } = await api.memo.links(id);
   const total = new Set([...links, ...backlinks].map((m) => m.id)).size;
-  el.linksCount.textContent = total ? String(total) : '';
+  el.linksBtn.dataset.label = total ? `연결 ${total}` : '연결';
   el.linksBtn.classList.toggle('has-links', total > 0);
   if (el.linksPanel.hidden) return;
   el.linksOut.replaceChildren(...links.map((m) => linkItem(m, { onRemove: () => setLink(m.id, false) })));
@@ -1522,28 +1511,13 @@ function useKeymap(overrides) {
   for (const [btnId, combos] of byBtn) {
     const btn = document.getElementById(btnId);
     if (!btn) continue;
-    // 맨 위 아이콘 줄 · 아래 작은 줄은 글자 자리가 없어 풍선말에 키를 함께
-    if (btn.matches('.menu-ic, .menu-mini')) {
-      const k = combos.map(comboLabel).join(', ');
-      const name = btn.getAttribute('aria-label') ?? (btn.dataset.name ??= btn.title.replace(/ \(.*\)$/, ''));
-      btn.title = k ? `${name} (${k})` : name;
-      continue;
-    }
-    // 키 글자는 메뉴 글(잠그기 ↔ 잠금 풀기처럼 바뀜)과 따로, 단추 오른쪽 끝에
-    btn.querySelector(':scope > span > small:not([id])')?.remove(); // 예전에 글 안에 적어 둔 키 글자
-    let hint = btn.querySelector(':scope > .key-hint');
-    if (!hint) {
-      hint = document.createElement('kbd');
-      hint.className = 'key-hint';
-      btn.append(hint);
-    }
-    hint.textContent = combos.map(comboLabel).join(', ');
-    hint.hidden = !hint.textContent;
+    btn.dataset.keys = combos.map(comboLabel).join(', '); // 아이콘 단추는 글자 자리가 없어 풍선말에 키를 함께
+    nameIc(btn, btn.getAttribute('aria-label'), btn.dataset.label);
   }
   // 단추 풍선말(title) · 글자 모양 메뉴의 키 글자도 지금 키로 (처음 적힌 기본 키 글자를 바꿔 끼운다)
   const swap = new Map(KEYMAP_ACTIONS.filter((a) => a.keys.length).map((a) => [comboLabel(a.keys[0]), keys[a.id].length ? comboLabel(keys[a.id][0]) : '키 없음']));
   const re = new RegExp(`(?<![\\w+])(${[...swap.keys()].sort((x, y) => y.length - x.length).map((k) => k.replace(/[+]/g, '\\+')).join('|')})(?![\\w+])`, 'g');
-  for (const node of document.querySelectorAll('[title], #style-menu kbd')) {
+  for (const node of document.querySelectorAll('[title]:not([data-keys]), #style-menu kbd')) {
     const attr = node.matches('kbd') ? 'text' : 'title';
     node.dataset.keyText0 ??= attr === 'text' ? node.textContent : node.getAttribute('title');
     const next = node.dataset.keyText0.replace(re, (m) => swap.get(m) ?? m);
@@ -1603,6 +1577,7 @@ window.addEventListener('keydown', (e) => {
   else if (name === 'top') toggleLayer('top'); // 붙어 있으면 떼고, 테이프가 붙어 있으면 왕관으로 바꿔 붙임
   else if (name === 'tape') toggleLayer('bottom');
   else if (name === 'reminders') reminderPanel?.toggle();
+  else if (name === 'list') api.win.showList();
   else if (name === 'new') api.memo.create({ color: memo.color });
   else if (name === 'close') closeTabOrWindow();
   else if (name === 'shortcuts') openShortcutSheet();

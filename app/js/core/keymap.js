@@ -18,7 +18,7 @@ export const KEYMAP_ACTIONS = [
   { id: 'links', group: '메모 창', label: '메모 연결', help: '관련된 메모를 이어 두거나, 이어 둔 메모를 봐요.', keys: ['ctrl+KeyK'], run: ['app', 'links'] },
   { id: 'pdf', group: '메모 창', label: UI.saveAsPdf, help: '종이 크기, 여백, 글자 크기를 골라 이 메모를 PDF 파일로 저장해요.', keys: ['ctrl+shift+KeyP'], run: ['menu', 'pdf-btn'] },
   { id: 'versions', group: '메모 창', label: '이전 버전', help: '10분마다 남겨 둔 이 메모의 지난 모습을 보고, 되돌릴 수 있어요.', keys: ['ctrl+shift+KeyY'], run: ['menu', 'versions-btn'] },
-  { id: 'list', group: '메모 창', label: UI.openList, help: '모든 메모가 모인 목록 창을 앞으로 가져와요.', keys: ['ctrl+shift+KeyM'], run: ['menu', 'show-list'] },
+  { id: 'list', group: '메모 창', label: UI.openList, help: '모든 메모가 모인 목록 창을 앞으로 가져와요.', keys: ['ctrl+shift+KeyM'], run: ['app', 'list'] },
   { id: 'imageCopy', group: '메모 창', label: '이미지로 복사', help: '메모를 보이는 그대로 이미지로 복사해요. 메신저나 문서에 바로 붙여 넣을 수 있어요.', keys: [], run: ['menu', 'image-copy-btn'] },
   { id: 'imageSave', group: '메모 창', label: UI.saveAsImage, help: '메모를 보이는 그대로 이미지 파일(PNG)로 저장해요.', keys: [], run: ['menu', 'image-save-btn'] },
   { id: 'pin', group: '메모 창', label: UI.pin, help: '이 메모를 메모 목록에 상단 고정하거나 풀어요.', keys: [], run: ['menu', 'pin-toggle'] },
