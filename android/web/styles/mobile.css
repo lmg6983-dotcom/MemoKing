@@ -928,7 +928,7 @@ body.sheet-open .mk-date-chip { visibility: hidden; } /* 시트가 열리면 메
 .print-size-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .print-size-row input { width: 76px; height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text-strong); font: inherit; text-align: right; }
 .print-range { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--muted); }
-.print-range input { flex: 1; accent-color: var(--brand-yellow); }
+.print-range input { flex: 1; }
 .print-range output { min-width: 3.2em; font-weight: 700; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
 .print-go { width: 100%; margin-top: 6px; }
 .share-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 4px 0 8px; }

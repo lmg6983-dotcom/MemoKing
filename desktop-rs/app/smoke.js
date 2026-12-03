@@ -251,6 +251,20 @@ window.addEventListener('load', () => setTimeout(async () => {
     await until(() => !document.querySelector('.mk-album-view')).catch(() => { throw new Error('Esc 로 닫히지 않음'); });
     return true;
   });
+  // PDF 창의 미리보기처럼 iframe 에 print.html — 메모 글이 그려지고 몇 쪽인지 알려 와야 한다 (예전: Windows iframe 은 앱을 부르지 못해 흰 쪽만)
+  await check('PDF 미리보기 (iframe 에 글이 그려짐)', async () => {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position: fixed; left: -10000px; width: 400px; height: 600px';
+    const told = new Promise((resolve) => addEventListener('message', (e) => e.source === f.contentWindow && e.data?.type === 'pdf-preview' && resolve(e.data.pages)));
+    f.src = `print.html?id=${encodeURIComponent(id)}&w=210&h=297&m=16&preview=1`;
+    document.body.append(f);
+    try {
+      await until(() => f.contentDocument?.body?.innerText.includes('새 메모'), 10000).catch(() => { throw new Error(`글이 그려지지 않음 (memoking ${typeof f.contentWindow?.memoking})`); });
+      return (await told) >= 1;
+    } finally {
+      f.remove();
+    }
+  });
   await check('닫을 때 화면 스냅샷이 남음', () => {
     window.mkFlushSync?.();
     return JSON.parse(localStorage.getItem(`memoking.snap.${id}`) ?? 'null')?.html?.includes('milkdown');

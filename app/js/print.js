@@ -6,13 +6,15 @@ import { injectIcons } from './icons.js';
 import { clampPrintScale } from './core/pdf-page.js';
 import { fitPages, spaceBreaks } from './print-fit.js';
 
-const api = window.memoking;
 const q = new URLSearchParams(location.search);
 const id = q.get('id');
 const W = Number(q.get('w')) || 210;
 const H = Number(q.get('h')) || 297;
 const M = Number(q.get('m')) || 0;
 const preview = q.get('preview') === '1';
+// 미리보기는 PDF 창 안의 iframe — Windows(WebView2)의 iframe 은 앱을 부를 길이 없어(CSP · chrome.webview 가 없음) 메모를 못 받고 흰 쪽만 보였다.
+//   같은 앱 주소의 부모 창(pdf.html)이 가진 window.memoking 으로 부른다 (PDF 만들기 자체는 iframe 이 아니라 그대로)
+const api = (preview && window.parent !== window && window.parent.memoking) || window.memoking;
 // 글자 크기 (내용 전체를 확대 · 축소 — 휴대폰 PDF 와 같은 50~200%). 줄은 쪽 폭에 다시 맞춰진다
 const Z = clampPrintScale(q.get('z'));
 const PAGE_GAP = 28; // 미리보기 쪽 사이 (실제 크기 px — 줄여 보이면 10px 쯤)

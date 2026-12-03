@@ -90,7 +90,9 @@ body, .note-screen, .share-paper {
 .menu-top > .menu-icons, .menu-top > .menu-quick { display: contents; }
 /* 색 아래: 나머지도 같은 아이콘 + 이름 단추로 네 칸씩 (숨은 단추는 자리를 비우지 않고 당겨진다) */
 .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
-#hotkey-menu-btn { grid-column: span 2; } /* "단축키로 불러오기" 는 한 칸에 들어가지 않는다 */
+/* 모든 칸이 같은 폭 · 같은 아이콘: 긴 이름은 칸을 넓히지 않고 두 줄로 (그 줄만 조금 높아짐) — 아이콘은 줄마다 같은 높이에 */
+.menu-grid > .menu-item.menu-ic { height: auto; min-height: 44px; justify-content: flex-start; padding: 6px 2px 4px; }
+.menu-grid > .menu-item.menu-ic[data-label]::after { white-space: normal; text-align: center; line-height: 1.1; word-break: keep-all; }
 .menu-vsep { flex: none; width: 1px; margin: 6px 2px; background: var(--border); }
 .menu-item.menu-ic { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; height: 44px; padding: 0; color: var(--text); }
 /* 아이콘 아래 이름 — 눌러 보기 전에는 뜻을 알기 어려웠다 (가위 · 테이프). 화면 낭독기는 aria-label 을 읽는다 */
