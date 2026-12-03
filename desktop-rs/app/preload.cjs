@@ -3,7 +3,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const EVENTS = [
-  'app:ready', 'schedule:magic', 'close:cancel',
+  'app:ready', 'schedule:magic', 'close:cancel', 'memo:hotkey-close',
   'memos:changed', 'shortcuts:changed', 'memo:external', 'memo:removed', 'memo:trashed', 'memo:meta', 'memo:links-changed', 'vault:opened',
   'drag:state', 'ghost:data', 'ghost:visible', 'ghost:drop',
   'reminders:changed', 'memo:reminders', 'memo:alarm', 'history:changed', 'list:tab', 'memo:highlight',
@@ -251,7 +251,6 @@ contextBridge.exposeInMainWorld('memoking', {
     tearMove: (x, y) => ipcRenderer.send('stack:tear-move', { x, y }),
     tearEnd: (x, y) => ipcRenderer.invoke('stack:tear-end', x == null ? null : { x, y }),
     cycle: invoke('stack:cycle'),
-    joinMenu: invoke('stack:join-menu'),
     menu: invoke('stack:menu'),
   },
   // 편집 명령을 이 창의 글 칸에 (잘라내기 · 복사 · 붙여넣기 · 서식 없이 붙여넣기) — 화면이 그린 메뉴(표 오른쪽 클릭)에서

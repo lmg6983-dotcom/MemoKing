@@ -41,7 +41,8 @@ import { UI } from './core/ui-text.js';
 import { pickFolder } from './folder-ui.js';
 import { pickSecretFolder } from './secret-ui.js';
 import { folderOf, UNFILED_LABEL } from './core/folders.js';
-import { paintTableBar, bindTableBar, createPalette, linkItem as sharedLinkItem, showNoteBanner } from './note-shared.js';
+import { openContextMenu } from './ctx-menu.js';
+import { paintTableBar, bindTableBar, createPalette, showNoteBanner } from './note-shared.js';
 
 const SAVE_DELAY = 600;
 
@@ -106,6 +107,14 @@ if (params.get('spare') === '1') {
   }
 }
 const id = params.get('id');
+// 창이 나타날 때 · 닫을 때 짧게 흐려졌다 또렷해진다 — 목록 창(Windows 가 그리는 창)과 같은 느낌. 메모 창은 투명 창이라 Windows 가 움직여 주지 않는다.
+//   숨은 창은 그리지 않아 애니메이션이 첫 장면에서 기다리다가 보이는 순간부터 돈다
+const WIN_FADE_MS = 160;
+let appearing = null;
+function appear() {
+  if (!globalThis.__TAURI_INTERNALS__ || reduceMotion()) return;
+  appearing = document.documentElement.animate([{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { duration: WIN_FADE_MS, easing: EASE_OUT });
+}
 // 메모를 그렸다 → 예비 창이면 이제 보여 달라고 (보통 창은 ready-to-show 로 이미 보임 — 메인이 무시)
 let paintedSent = false;
 function markPainted() {
@@ -115,6 +124,7 @@ function markPainted() {
   const send = () => {
     if (done) return;
     done = true;
+    appear();
     api.win.painted?.();
     if (perf.editor) {
       const len = memo?.body?.length ?? 0;
@@ -130,8 +140,6 @@ const $ = (x) => document.getElementById(x);
 const el = {
   status: $('status'),
   editorRoot: $('editor'),
-  linksBtn: $('links-btn'),
-  linksCount: $('links-count'),
   menu: $('menu'),
   menuBtn: $('menu-btn'),
   swatches: $('swatches'),
@@ -140,12 +148,6 @@ const el = {
   topBtn: $('top-btn'),
   tapeBtn: $('tape-btn'),
   banner: $('banner'),
-  linksPanel: $('links-panel'),
-  linkSearch: $('link-search'),
-  linkResults: $('link-results'),
-  linksOut: $('links-out'),
-  linksIn: $('links-in'),
-  linksSuggest: $('links-suggest'),
   formatBar: $('format-bar'),
   formatItems: $('format-items'),
   moreBtn: $('more-btn'),
@@ -433,9 +435,9 @@ function applyMeta(next) {
   document.body.dataset.color = memo.color;
   for (const s of el.swatches.children) s.setAttribute('aria-checked', String(s.dataset.color === memo.color));
   el.pinToggle.setAttribute('aria-checked', String(memo.pinned));
-  el.pinToggle.querySelector('span').textContent = memo.pinned ? UI.unpin : UI.pin;
-  $('day-label').textContent = memo.day ? dayText(memo.day) : UI.madeDay;
-  $('mode-btn').querySelector('span').textContent = moveLabel(memo);
+  nameIc(el.pinToggle, memo.pinned ? UI.unpin : UI.pin, memo.pinned ? '고정 풀기' : '고정');
+  nameIc(el.dayBtn, `회상 날짜 정하기 · ${memo.day ? dayText(memo.day) : UI.madeDay}`, '회상 날짜');
+  nameIc($('mode-btn'), moveLabel(memo), moveLabel(memo).replace(/ 옮기기$/, ''));
   showModeTheme();
   // 메모킹 폴더: 폴더에 있으면 윗막대에 이름 (누르면 옮기기), 메뉴에는 지금 폴더
   // 폴더가 없으면 "미분류" — 폴더에 넣는 곳이 윗막대에 늘 보이게 (예전: 폴더가 없으면 숨어 메뉴 안에서만 옮길 수 있었다)
@@ -444,7 +446,6 @@ function applyMeta(next) {
   $('folder-tag').classList.toggle('unfiled', !folder);
   $('folder-tag').title = folder ? '다른 폴더로 옮기기' : '폴더에 넣기';
   $('folder-tag').querySelector('span').textContent = folder || UNFILED_LABEL;
-  $('folder-label').textContent = folder || UNFILED_LABEL;
   showSecretState();
 }
 
@@ -453,9 +454,9 @@ function applyMeta(next) {
 function showSecretState() {
   const secret = Boolean(memo?.secret);
   document.body.classList.toggle('is-secret', secret);
-  for (const b of ['folder-tag', 'folder-btn', 'lock-btn', 'versions-btn']) if (secret) $(b).hidden = true;
-  if (!secret) for (const b of ['folder-btn', 'lock-btn', 'versions-btn']) $(b).hidden = false;
-  $('secret-move-btn').querySelector('span').textContent = secret ? '비밀 폴더에서 꺼내기' : '비밀 폴더로 옮기기';
+  for (const b of ['folder-tag', 'lock-btn', 'versions-btn']) if (secret) $(b).hidden = true;
+  if (!secret) for (const b of ['lock-btn', 'versions-btn']) $(b).hidden = false;
+  nameIc($('secret-move-btn'), secret ? '비밀 폴더에서 꺼내기' : '비밀 폴더로 옮기기', secret ? '꺼내기' : '비밀로');
   $('secret-move-btn').hidden = !secret;
   if (!secret) api.secret?.state().then((s) => ($('secret-move-btn').hidden = !s?.folders?.some((f) => f.open))).catch(() => {});
 }
@@ -513,7 +514,6 @@ async function moveFolder() {
     setStatus(err.message || '옮기지 못했어요', true);
   }
 }
-$('folder-btn').addEventListener('click', moveFolder);
 $('folder-tag').addEventListener('click', moveFolder);
 // Work ↔ Life 로 옮기기 (목록에서는 그 모드에서 보인다)
 $('mode-btn').addEventListener('click', () => {
@@ -657,7 +657,6 @@ $('share-btn').addEventListener('click', async () => {
   await flush();
   await shareMemo({ id }, { x: Math.round(r.left), y: Math.round(r.bottom) }, api, { flash: (text) => setStatus(text) });
 });
-$('image-copy-btn').addEventListener('click', () => memoImage('copy'));
 /** 확인 창 (confirm-dialog): 확인 단추 글자를 바꿔 쓴다 */
 function confirmDialog(message, okLabel) {
   return new Promise((resolve) => {
@@ -668,10 +667,15 @@ function confirmDialog(message, okLabel) {
     el.confirm.showModal();
   });
 }
+// ⋯ 메뉴 아이콘 단추의 이름: 아래 글자(data-label) · 낭독(aria-label) · 풍선말(title, 끝에 useKeymap 이 정한 단축키)
+function nameIc(btn, name, label = name) {
+  btn.dataset.label = label;
+  btn.setAttribute('aria-label', name);
+  btn.title = btn.dataset.keys ? `${name} (${btn.dataset.keys})` : name;
+}
 // 잠그기 / 잠금 풀기 (연 동안만)
 function showLockState() {
-  const label = $('lock-btn').querySelector('span');
-  label.textContent = memo?.locked ? '잠금 풀기' : '잠그기';
+  nameIc($('lock-btn'), memo?.locked ? '잠금 풀기' : '잠그기');
   document.body.classList.toggle('is-locked', Boolean(memo?.locked));
 }
 $('lock-btn').addEventListener('click', async () => {
@@ -706,7 +710,7 @@ $('lock-btn').addEventListener('click', async () => {
 //   ⋯ 메뉴에서 정하고, 정한 키도 거기 보인다 (다른 메모가 그 숫자를 가져갈 수 있어 창에 돌아올 때마다 다시 본다)
 function showHotkey(state) {
   const slot = state?.slot ?? null;
-  $('hotkey-menu-label').textContent = slot ? hotkeyLabel(slot) : 'Ctrl+Alt+숫자'; // 정하기 전에도 무슨 키인지
+  nameIc($('hotkey-menu-btn'), `단축키로 불러오기 · ${slot ? hotkeyLabel(slot) : 'Ctrl+Alt+숫자'}`, '단축키로 불러오기'); // 정하기 전에도 무슨 키인지
 }
 const refreshHotkey = () => api.hotkeys?.state(id).then(showHotkey, () => {});
 window.addEventListener('focus', () => memo && refreshHotkey());
@@ -723,7 +727,13 @@ async function editHotkey() {
 $('hotkey-menu-btn').addEventListener('click', editHotkey);
 // 메모 단축키로 복사하기 직전: 막 고친 글까지 저장 (main.js memoHotkeyPressed)
 window.__memokingFlush = () => flush();
-$('image-save-btn').addEventListener('click', () => memoImage('save'));
+// 그림으로: 복사 · 저장 중 하나를 단추 옆 작은 메뉴에서 (⋯ 메뉴의 한 칸으로 합침)
+$('image-btn').addEventListener('click', async (e) => {
+  const at = e.currentTarget.getBoundingClientRect();
+  closeMenu();
+  const kind = await openContextMenu({ x: at.left, y: at.bottom, label: '그림으로', clamp: true, items: [{ id: 'copy', label: '이미지로 복사' }, { id: 'save', label: UI.saveAsImage }] });
+  if (kind) memoImage(kind);
+});
 $('pdf-btn').addEventListener('click', async () => {
   closeMenu();
   await flush(); // 지금 적은 내용까지 PDF 에
@@ -745,10 +755,6 @@ api.on('stt:speakers', async ({ src, text }) => {
 });
 
 $('list-btn').addEventListener('click', () => api.win.showList());
-$('show-list').addEventListener('click', () => {
-  api.win.showList();
-  closeMenu();
-});
 $('delete-btn').addEventListener('click', async () => {
   closeMenu();
   // 비밀 메모는 휴지통에 두지 않고 바로 지운다 — 되돌릴 수 없으니 먼저 묻는다
@@ -773,14 +779,12 @@ api.on('memo:meta', applyMeta);
 function toggleMenu(e) {
   el.menu.hidden = !el.menu.hidden;
   el.menuBtn.setAttribute('aria-expanded', String(!el.menu.hidden));
-  if (!el.menu.hidden) focusFirstIfKeyboard(e, el.menu, '.menu-item:not(.menu-ic)'); // 키보드로 열면 글 메뉴 첫 항목에 (위 아이콘 줄은 ↑ · Home 으로)
+  if (!el.menu.hidden) focusFirstIfKeyboard(e, el.menu, '.menu-item'); // 키보드로 열면 첫 아이콘에
 }
 function closeMenu() {
   if (el.menu.hidden) return;
   el.menu.hidden = true;
   el.menuBtn.setAttribute('aria-expanded', 'false');
-  $('menu-more').hidden = true;
-  $('menu-more-btn').setAttribute('aria-expanded', 'false');
   if (el.menu.contains(document.activeElement)) el.menuBtn.focus(); // 키보드로 쓰던 사람이 제자리로
 }
 el.menuBtn.addEventListener('click', (e) => {
@@ -788,72 +792,8 @@ el.menuBtn.addEventListener('click', (e) => {
   toggleMenu(e);
 });
 menuKeys(el.menu, '.menu-item');
-// 더 보기: 가끔 쓰는 항목을 그 자리에서 펼친다 (메뉴는 닫지 않는다 — 닫을 때 다시 접는다)
-$('menu-more-btn').addEventListener('click', (e) => {
-  const more = $('menu-more');
-  more.hidden = !more.hidden;
-  e.currentTarget.setAttribute('aria-expanded', String(!more.hidden));
-  if (!more.hidden) more.lastElementChild.scrollIntoView({ block: 'nearest' });
-});
 document.addEventListener('mousedown', (e) => {
   if (!el.menu.hidden && !el.menu.contains(e.target) && !el.menuBtn.contains(e.target)) closeMenu();
-});
-
-// ---------- 연결 패널 ----------
-
-const linkItem = (target, opts = {}) => sharedLinkItem(target, { ...opts, onOpen: () => api.memo.open(target.id) });
-
-async function setLink(targetId, on) {
-  await flush();
-  if (!(await api.memo.link(id, targetId, on))) setStatus(UI.linkSaveFail, true);
-  el.linkSearch.value = '';
-  el.linkResults.replaceChildren();
-  await refreshLinks();
-}
-
-async function refreshLinks() {
-  if (el.linksBtn?.hidden) return;
-  const { links, backlinks, suggestions } = await api.memo.links(id);
-  const total = new Set([...links, ...backlinks].map((m) => m.id)).size;
-  el.linksCount.textContent = total ? String(total) : '';
-  el.linksBtn.classList.toggle('has-links', total > 0);
-  if (el.linksPanel.hidden) return;
-  el.linksOut.replaceChildren(...links.map((m) => linkItem(m, { onRemove: () => setLink(m.id, false) })));
-  el.linksIn.replaceChildren(...backlinks.map((m) => linkItem(m)));
-  el.linksSuggest.replaceChildren(...suggestions.map((m) => linkItem(m, { onAdd: () => setLink(m.id, true), score: m.score })));
-}
-
-let linkSearchTimer = null;
-el.linkSearch.addEventListener('input', () => {
-  clearTimeout(linkSearchTimer);
-  linkSearchTimer = setTimeout(async () => {
-    const q = el.linkSearch.value.trim();
-    if (!q) return el.linkResults.replaceChildren();
-    const { links } = await api.memo.links(id);
-    const linked = new Set(links.map((m) => m.id));
-    const results = (await api.memos.search(q, id)).filter((m) => !linked.has(m.id)).slice(0, 8);
-    el.linkResults.replaceChildren(...results.map((m) => linkItem(m, { onAdd: () => setLink(m.id, true) })));
-  }, 150);
-});
-
-async function toggleLinks(force) {
-  if (el.linksBtn?.hidden) {
-    el.linksPanel.hidden = true;
-    return;
-  }
-  el.linksPanel.hidden = force === undefined ? !el.linksPanel.hidden : !force;
-  if (!el.linksPanel.hidden) {
-    if (reminderPanel?.open) reminderPanel.toggle(false); // 패널은 하나씩
-    if (!versionsPanel.hidden) toggleVersions(false);
-    if (aiPanel?.open) aiPanel.toggle(false);
-    await flush();
-    await refreshLinks();
-    el.linkSearch.focus();
-  } else editor.focus();
-}
-el.linksBtn.addEventListener('click', () => {
-  closeMenu(); // ⋯ 메뉴 안의 항목
-  toggleLinks();
 });
 
 // ---------- 이전 버전 ----------
@@ -881,7 +821,6 @@ async function restoreVersion(name) {
 async function toggleVersions(force) {
   versionsPanel.hidden = force === undefined ? !versionsPanel.hidden : !force;
   if (!versionsPanel.hidden) {
-    if (!el.linksPanel.hidden) toggleLinks(false);
     if (reminderPanel?.open) reminderPanel.toggle(false);
     if (aiPanel?.open) aiPanel.toggle(false);
     await flush();
@@ -928,11 +867,6 @@ if (api.ai) {
   window.addEventListener('focus', showAiBtn);
 }
 // 끌어서 합치기(스택)의 메뉴 버전 — 끌기가 어려운 사람도
-$('join-btn').addEventListener('click', async () => {
-  closeMenu();
-  await flush();
-  api.stack.joinMenu(id);
-});
 // 단축키 모음: 전역 단축키(매직 카피·매직키)는 설정에서 바꾼 키로
 async function openShortcutSheet() {
   let keys;
@@ -959,8 +893,6 @@ setTimeout(() => {
   const k = resolveKeymap(keymapOverrides).shortcuts[0];
   hintOnce('shortcuts', k ? `${comboLabel(k)}를 누르면 단축키를 한눈에 볼 수 있어요` : '메뉴의 단축키 보기에서 단축키를 한눈에 볼 수 있어요', { anchor: el.menuBtn });
 }, 2500);
-$('links-close').addEventListener('click', () => toggleLinks(false));
-api.on('memo:links-changed', refreshLinks);
 
 // ---------- 예약 알림 ----------
 
@@ -1507,34 +1439,19 @@ function useKeymap(overrides) {
   // 메뉴 단추마다 그 단추가 하는 일의 키 (찾기 · 바꾸기는 한 줄에 둘 다) — 단축키 창에 있는 키는 메뉴에도 모두
   const byBtn = new Map();
   for (const a of KEYMAP_ACTIONS) {
-    const btnId = a.run[0] === 'menu' ? a.run[1] : { shortcuts: 'shortcuts-btn', find: 'find-btn', replace: 'find-btn', links: 'links-btn' }[a.id];
+    const btnId = a.run[0] === 'menu' ? a.run[1] : { shortcuts: 'shortcuts-btn', find: 'find-btn', replace: 'find-btn' }[a.id];
     if (btnId) byBtn.set(btnId, [...(byBtn.get(btnId) ?? []), ...keys[a.id]]);
   }
   for (const [btnId, combos] of byBtn) {
     const btn = document.getElementById(btnId);
     if (!btn) continue;
-    // 맨 위 아이콘 줄 · 아래 작은 줄은 글자 자리가 없어 풍선말에 키를 함께
-    if (btn.matches('.menu-ic, .menu-mini')) {
-      const k = combos.map(comboLabel).join(', ');
-      const name = btn.getAttribute('aria-label') ?? (btn.dataset.name ??= btn.title.replace(/ \(.*\)$/, ''));
-      btn.title = k ? `${name} (${k})` : name;
-      continue;
-    }
-    // 키 글자는 메뉴 글(잠그기 ↔ 잠금 풀기처럼 바뀜)과 따로, 단추 오른쪽 끝에
-    btn.querySelector(':scope > span > small:not([id])')?.remove(); // 예전에 글 안에 적어 둔 키 글자
-    let hint = btn.querySelector(':scope > .key-hint');
-    if (!hint) {
-      hint = document.createElement('kbd');
-      hint.className = 'key-hint';
-      btn.append(hint);
-    }
-    hint.textContent = combos.map(comboLabel).join(', ');
-    hint.hidden = !hint.textContent;
+    btn.dataset.keys = combos.map(comboLabel).join(', '); // 아이콘 단추는 글자 자리가 없어 풍선말에 키를 함께
+    nameIc(btn, btn.getAttribute('aria-label'), btn.dataset.label);
   }
   // 단추 풍선말(title) · 글자 모양 메뉴의 키 글자도 지금 키로 (처음 적힌 기본 키 글자를 바꿔 끼운다)
   const swap = new Map(KEYMAP_ACTIONS.filter((a) => a.keys.length).map((a) => [comboLabel(a.keys[0]), keys[a.id].length ? comboLabel(keys[a.id][0]) : '키 없음']));
   const re = new RegExp(`(?<![\\w+])(${[...swap.keys()].sort((x, y) => y.length - x.length).map((k) => k.replace(/[+]/g, '\\+')).join('|')})(?![\\w+])`, 'g');
-  for (const node of document.querySelectorAll('[title], #style-menu kbd')) {
+  for (const node of document.querySelectorAll('[title]:not([data-keys]), #style-menu kbd')) {
     const attr = node.matches('kbd') ? 'text' : 'title';
     node.dataset.keyText0 ??= attr === 'text' ? node.textContent : node.getAttribute('title');
     const next = node.dataset.keyText0.replace(re, (m) => swap.get(m) ?? m);
@@ -1554,7 +1471,6 @@ window.addEventListener('keydown', (e) => {
     else if (!el.palette.hidden) closePalette();
     else if (!el.morePanel.hidden) closeMore();
     else if (!el.menu.hidden) closeMenu();
-    else if (!el.linksPanel.hidden) toggleLinks(false);
     else if (!versionsPanel.hidden) toggleVersions(false);
     else if (aiPanel?.open) aiPanel.toggle(false);
     else if (reminderPanel?.open) reminderPanel.toggle(false);
@@ -1590,10 +1506,11 @@ window.addEventListener('keydown', (e) => {
     if (name === 'color') editor.toggleTextColor(lastColor.color);
     else editor.toggleHighlight(lastColor.highlight);
   } else if (kind === 'action') actions[name]();
-  else if (name === 'links') { if (!el.linksBtn?.hidden) toggleLinks(); }
   else if (name === 'top') toggleLayer('top'); // 붙어 있으면 떼고, 테이프가 붙어 있으면 왕관으로 바꿔 붙임
   else if (name === 'tape') toggleLayer('bottom');
   else if (name === 'reminders') reminderPanel?.toggle();
+  else if (name === 'list') api.win.showList();
+  else if (name === 'imageCopy' || name === 'imageSave') memoImage(name === 'imageCopy' ? 'copy' : 'save');
   else if (name === 'new') api.memo.create({ color: memo.color });
   else if (name === 'close') closeTabOrWindow();
   else if (name === 'shortcuts') openShortcutSheet();
@@ -1833,7 +1750,7 @@ let closeGen = 0;
 api.on('close:cancel', () => {
   closeGen++;
   closingWin = false;
-  document.documentElement.style.opacity = '';
+  document.documentElement.getAnimations().forEach((a) => a.cancel());
 });
 const DOC_WAIT_MS = 3 * 60 * 1000; // 문서 바꾸기를 숨은 채 기다리는 최대 시간 (그 뒤에는 칩만 남기고 닫는다 — 칩 오른쪽 클릭 › PDF 짝 만들기)
 async function finishClose(hide, vanish = false) {
@@ -1843,7 +1760,9 @@ async function finishClose(hide, vanish = false) {
   const t0 = performance.now();
   // PC Rust 판의 메모 창은 투명 창 — 화면을 바로 투명하게 해 누르는 순간 사라져 보이게 (창을 숨기는 데는 100~300ms 가 걸린다).
   //   스택 탭 하나만 닫을 때는 옆 탭이 이 자리에 뜨니 그대로 둔다 (vanish 없음)
-  if (vanish && globalThis.__TAURI_INTERNALS__) document.documentElement.style.opacity = '0';
+  if (vanish && globalThis.__TAURI_INTERNALS__) {
+    document.documentElement.animate([{ opacity: 0, transform: 'scale(0.98)' }], { duration: reduceMotion() ? 0 : WIN_FADE_MS * 0.75, easing: 'ease-in', fill: 'forwards' }); // 나타날 때의 거꾸로
+  }
   await hide?.catch(() => {});
   const hidden = Math.round(performance.now() - t0);
   // 문서를 PDF 로 바꾸는 중이면: 창은 숨긴 채 끝까지 바꿔 썸네일을 붙이고 저장한 뒤 닫는다 (그사이 같은 메모를 열면 이 창이 다시 뜬다)
@@ -1865,6 +1784,7 @@ const closeWindow = () => finishClose(api.win.hideForClose?.(), true);
 
 // Ctrl+W: 스택이면 보이는 탭만 닫는다 (탭의 × 와 같음 — 옆 탭이 바로 보인다). 스택이 아니면 창을 닫는다.
 const closeTabOrWindow = () => (tabsEl.hidden ? closeWindow() : finishClose(api.stack.removeHidden(id)));
+api.on('memo:hotkey-close', () => closeTabOrWindow()); // 메모 단축키(Ctrl+Alt+숫자)를 다시 눌렀다 — 앞에 떠 있던 이 메모를 닫는다
 
 // 새 탭 (스택의 탭 줄 +): 새 메모를 이 창의 새 탭으로. 윗막대 + · Ctrl+N 은 언제나 새 창
 // 빠르게 두 번 눌러도 새 메모는 하나만 (예전: 빈 메모 탭이 두 개 생겼다)
@@ -1914,6 +1834,7 @@ function renderStack(state) {
   const stacked = members.length >= 2;
   tabsEl.hidden = !stacked;
   document.body.classList.toggle('stacked', stacked);
+  if (stacked) appearing?.finish(); // 스택의 탭은 바꿀 때 그 자리에 바로 (미리 만든 숨은 탭이 처음 보일 때 흐려졌다 나타나지 않게)
   if (stacked) setTimeout(() => hintOnce('stack-reorder', '탭을 위아래로 끌어 순서를 바꾸고, 옆으로 끌어내면 따로 떼어져요', { anchor: tabsEl }), 800);
   if (!stacked) return tabsEl.replaceChildren();
   const tabs = members.map((m) => {
@@ -2187,14 +2108,13 @@ if (!memo) {
     saved = '';
     onChange(current);
   }
-  refreshLinks();
   refreshHotkey();
   reminderPanel = setupReminderPanel({
     api,
     memoId: id,
     memoTitle: () => memo?.title ?? '',
     setStatus,
-    onToggle: (open) => open && (!el.linksPanel.hidden && toggleLinks(false), aiPanel?.open && aiPanel.toggle(false)),
+    onToggle: (open) => open && aiPanel?.open && aiPanel.toggle(false),
     onChange: () => editor?.refreshDates(),
   });
   reminderPanel.set(memo.reminders);

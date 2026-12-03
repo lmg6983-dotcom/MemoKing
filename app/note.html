@@ -18,7 +18,7 @@
   <div id="stack-drop" class="stack-drop" hidden><span>놓으면 탭으로 합쳐요</span></div>
   <header class="bar">
     <!-- 메모 목록으로: 목록 창을 앞으로 (메뉴의 "목록 보기" 와 같음 — 늘 보이게) -->
-    <button id="list-btn" class="icon-btn list-btn" title="메모 목록 보기" aria-label="메모 목록 보기"><svg><use href="#i-grid"/></svg></button>
+    <button id="list-btn" class="icon-btn list-btn" title="메모 목록 보기 (Ctrl+Shift+M)" aria-label="메모 목록 보기"><svg><use href="#i-grid"/></svg></button>
     <button id="new-btn" class="icon-btn" title="새 메모 창 (Ctrl+N)" aria-label="새 메모 창"><svg><use href="#i-plus"/></svg></button>
     <span id="status" class="status" role="status"></span>
     <span id="mode-tag" class="mode-tag" hidden></span>
@@ -40,7 +40,7 @@
 
   <div id="menu" class="menu" role="menu" hidden>
     <!-- 목록 카드 메뉴와 같은 모양: 맨 위 아이콘 줄(같은 아이콘 · 같은 순서 — 글 복사 · 공유 · PDF · 휴지통, content-icons.js 를 note.js 가 넣는다.
-         메모 창은 열려 있으니 잘라내기는 없음) → 색 → 글 메뉴(아이콘 없이, 휴대폰처럼) → 아래 작은 줄(그림으로 · 목록 · 단축키) -->
+         메모 창은 열려 있으니 잘라내기는 없음) → 색 → 나머지 아이콘 칸 (모두 16칸 선 그림 + 아래 이름) -->
     <!-- 맨 위 한 줄: 카드 메뉴와 같은 아이콘 넷 | 윗막대에서 옮겨 온 알림 · 일정 · 바탕화면 (높이를 늘리지 않게 아이콘으로, 넷과 같은 16칸 선 그림) -->
     <div class="menu-top">
       <div class="menu-icons" role="group" aria-label="복사, 공유, PDF, 삭제">
@@ -57,27 +57,18 @@
       </div>
     </div>
     <div class="menu-colors"><span class="menu-label">색</span><div class="swatches" id="swatches"></div></div>
-    <button class="menu-item" id="pin-toggle" role="menuitem"><span>상단 고정</span></button>
-    <button class="menu-item" id="day-btn" role="menuitem"><span>회상 날짜 정하기 <small id="day-label"></small></span></button>
-    <button class="menu-item" id="mode-btn" role="menuitem"><span>Work로 옮기기</span></button>
-    <button class="menu-item" id="folder-btn" role="menuitem"><span>폴더로 옮기기 <small id="folder-label"></small></span></button>
-    <button class="menu-item" id="secret-move-btn" role="menuitem" hidden><span>비밀 폴더로 옮기기</span></button>
-    <button class="menu-item" id="links-btn" role="menuitem" hidden><span>메모 연결 <small id="links-count"></small></span></button>
-    <hr class="menu-sep" role="separator">
-    <button class="menu-item" id="lock-btn" role="menuitem"><span>잠그기</span></button>
-    <button class="menu-item" id="versions-btn" role="menuitem"><span>이전 버전</span></button>
-    <button class="menu-item" id="find-btn" role="menuitem"><span>찾기, 바꾸기</span></button>
-    <!-- 가끔 쓰는 것은 접어 둔다 (한꺼번에 스무 개가 보이던 것) — 누르면 그 자리에서 펼친다 -->
-    <button class="menu-item menu-more-toggle" id="menu-more-btn" role="menuitem" aria-expanded="false" aria-controls="menu-more"><span>더 보기</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
-    <div id="menu-more" role="group" aria-label="더 보기" hidden>
-      <button class="menu-item" id="hotkey-menu-btn" role="menuitem"><span>불러오기 키 정하기 <small id="hotkey-menu-label"></small></span></button>
-      <button class="menu-item" id="join-btn" role="menuitem"><span>다른 메모 창과 합치기</span></button>
-    </div>
-    <div class="menu-foot" role="group" aria-label="그 밖에">
-      <button class="menu-item menu-mini" id="image-copy-btn" role="menuitem" title="메모를 보이는 그대로 이미지로 복사">이미지로 복사</button>
-      <button class="menu-item menu-mini" id="image-save-btn" role="menuitem" title="메모를 보이는 그대로 이미지 파일(PNG)로 저장">이미지로 저장</button>
-      <button class="menu-item menu-mini" id="show-list" role="menuitem" title="메모 목록 열기 (Ctrl+Shift+M)">목록</button>
-      <button class="menu-item menu-mini" id="shortcuts-btn" role="menuitem" title="단축키 보기 (Ctrl+/)">단축키</button>
+    <!-- 나머지도 맨 위 줄처럼 아이콘 + 이름 (네 칸씩). 목록 · 폴더로 옮기기는 윗막대에 늘 있어 뺐다 -->
+    <div class="menu-grid" role="group" aria-label="그 밖에">
+      <button class="menu-item menu-ic" id="pin-toggle" role="menuitem" data-label="고정" title="상단 고정" aria-label="상단 고정" aria-checked="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5h4M6.8 2.5v4L4.5 9h7L9.2 6.5v-4M8 9v4.5"/></svg></button>
+      <button class="menu-item menu-ic" id="day-btn" role="menuitem" data-label="회상 날짜" title="회상 날짜 정하기" aria-label="회상 날짜 정하기"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.6"/><path d="M2.5 6.8h11M5.5 2v3M10.5 2v3M6.3 10.2l1.2 1.2 2.3-2.4"/></svg></button>
+      <button class="menu-item menu-ic" id="mode-btn" role="menuitem" data-label="Work로" title="Work로 옮기기" aria-label="Work로 옮기기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13"/></svg></button>
+      <button class="menu-item menu-ic" id="secret-move-btn" role="menuitem" data-label="비밀로" title="비밀 폴더로 옮기기" aria-label="비밀 폴더로 옮기기" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l5 2v3.6c0 3-2.2 5.2-5 6.4-2.8-1.2-5-3.4-5-6.4V4z"/></svg></button>
+      <button class="menu-item menu-ic" id="lock-btn" role="menuitem" data-label="잠그기" title="잠그기" aria-label="잠그기"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></button>
+      <button class="menu-item menu-ic" id="versions-btn" role="menuitem" data-label="이전 버전" title="이전 버전" aria-label="이전 버전"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 8a5.2 5.2 0 1 0 1.5-3.7M2.5 2.5V5H5M8 5v3.2l2 1.3"/></svg></button>
+      <button class="menu-item menu-ic" id="find-btn" role="menuitem" data-label="찾기" title="찾기, 바꾸기" aria-label="찾기, 바꾸기"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2l3.3 3.3"/></svg></button>
+      <button class="menu-item menu-ic" id="image-btn" role="menuitem" aria-haspopup="menu" data-label="그림으로" title="메모를 보이는 그대로 이미지로 복사하거나 저장" aria-label="그림으로 복사, 저장"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="1.6"/><circle cx="6" cy="6.5" r="1.1"/><path d="M13.5 10.5 10.5 7.5 3.5 13"/></svg></button>
+      <button class="menu-item menu-ic" id="hotkey-menu-btn" role="menuitem" data-label="단축키로 불러오기" title="단축키로 불러오기" aria-label="단축키로 불러오기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.8 3.8 9h4l-1 5.2L12.2 7h-4z"/></svg></button>
+      <button class="menu-item menu-ic" id="shortcuts-btn" role="menuitem" data-label="단축키 보기" title="단축키 보기" aria-label="단축키 보기"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.6"/><path d="M4 6.6h.01M6.7 6.6h.01M9.3 6.6h.01M12 6.6h.01M5 9.4h6"/></svg></button>
     </div>
   </div>
 
@@ -121,21 +112,6 @@
     </header>
     <ul id="reminder-list" class="reminder-list"></ul>
     <div id="reminder-body" class="reminder-body"></div>
-  </aside>
-
-  <aside id="links-panel" class="links-panel" hidden>
-    <header class="links-head">
-      <b>메모 연결</b>
-      <button id="links-close" class="icon-btn" aria-label="메모 연결 닫기"><svg><use href="#i-close"/></svg></button>
-    </header>
-    <input id="link-search" class="link-search" type="search" aria-label="연결할 메모 검색" placeholder="연결할 메모 검색" autocomplete="off">
-    <ul id="link-results" class="link-list"></ul>
-    <h3>연결한 메모</h3>
-    <ul id="links-out" class="link-list"></ul>
-    <h3>이 메모를 연결한 메모</h3>
-    <ul id="links-in" class="link-list"></ul>
-    <h3>비슷한 메모</h3>
-    <ul id="links-suggest" class="link-list"></ul>
   </aside>
 
   <!-- 버전 기록: 자동 저장 전 내용을 10분마다 남겨 두고, 고른 때로 되돌린다 -->
