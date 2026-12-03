@@ -13,9 +13,9 @@ body {
   gap: 8px;
   height: 44px;
   flex: none;
-  /* 오른쪽은 창 버튼(최소화 · 최대화 · 닫기) 자리만큼만 비운다 — 창 버튼이 실제로 차지하는 폭(titlebar-area)을 쓰고, 모르면 142px.
-     오른쪽 위 단추 묶음(왕관 · 동기화 · 설정)이 창 버튼 바로 옆, 오른쪽 끝에 붙게 */
-  padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 142px)) + 4px) 0 12px; /* 로고도 탭 · 카드와 같은 12px 선 */
+  /* 오른쪽은 창 버튼(최소화 · 최대화 · 닫기, 46px × 3) 자리만큼 비운다 — 창 버튼이 실제로 차지하는 폭(titlebar-area)을 쓰고, 모르면 138px.
+     오른쪽 위 단추 묶음(왕관 · 동기화 · 설정)이 틈 없이 창 버튼에 이어 붙어 한 줄의 창 단추처럼 보이게 */
+  padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px))) 0 12px; /* 로고도 탭 · 카드와 같은 12px 선 */
   -webkit-app-region: drag;
   user-select: none;
 }
@@ -53,11 +53,14 @@ body {
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: center; /* 검색창은 위 탭 묶음과 같은 폭(560px)으로 가운데, 폴더 · 필터 단추는 그 양옆 */
   gap: 8px;
-  padding: 2px 4px 10px; /* 아이콘 그림(36px 안 20px)이 탭 · 카드와 같은 12px 선에 */
+  /* 위 탭 묶음(.tabs)과 같은 상자: 폴더 단추 왼쪽 끝 · 필터 단추 오른쪽 끝이 탭 줄 양 끝과 한 줄 (넓은 창에서 단추만 바깥으로 떠 보이지 않게) */
+  width: calc(100% - 24px);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2px 0 10px;
 }
-.search { position: relative; flex: 1; max-width: 560px; } /* 위 탭 묶음(.tabs)과 같은 길이 */
+.search { position: relative; flex: 1; }
 .search-icon {
   position: absolute;
   left: 13px;
@@ -277,7 +280,7 @@ body.drag-outside .drag-hint { background: var(--accent); color: var(--accent-te
   margin: 0 auto 8px; /* 넓은 창에서는 가운데 (왼쪽에 붙어 있으면 창을 키웠을 때 한쪽으로 쏠려 보였다) */
   padding: 3px;
   border-radius: 999px;
-  max-width: 560px; /* 넓은 창에서 탭 줄이 창 끝까지 늘어나지 않게 */
+  max-width: 640px; /* 넓은 창에서 탭 줄이 창 끝까지 늘어나지 않게 (아래 검색 줄 .toolbar 와 같은 폭) */
   box-sizing: border-box;
   background: var(--fill-tab);
 }
@@ -658,10 +661,11 @@ body.is-dragging .card-actions { visibility: hidden; }
 .cards .item:hover .card-meta, .item:has(.card-actions:focus-within) .card-meta, .cards .item:has(.card:focus-visible) .card-meta { visibility: hidden; }
 
 /* 목록 창 늘 위에 두기: 창 제목 줄 오른쪽 끝 (Windows 최소화 버튼 바로 옆), 켜짐은 메모 창과 같은 은은한 바탕 */
-/* 세 단추는 창 버튼처럼 한 덩어리로 붙여(사이 2px) 좁은 창에서도 Life/Work 스위치와 창 버튼 사이에 들어가게 */
-.titlebar-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-.titlebar-btn { width: 32px; height: 30px; -webkit-app-region: no-drag; }
-.titlebar-btn svg { width: 18px; height: 18px; }
+/* 세 단추는 창 버튼(shim.js .mk-caption)과 같은 46 × 44 칸 · 네모 · 같은 마우스 바탕으로, 틈 없이 이어 붙인다 — 창 크기와 상관없이 오른쪽 위가 한 줄의 단추 띠 */
+.titlebar-actions { display: flex; align-self: stretch; margin-left: auto; }
+.titlebar-btn { width: 46px; height: 100%; border-radius: 0; -webkit-app-region: no-drag; }
+.titlebar-btn svg { width: 17px; height: 17px; }
+.titlebar-btn:active { transform: none; } /* 창 버튼처럼 눌러도 줄지 않게 (칸이 제목 줄 높이 전체라 줄면 띠가 깨져 보인다) */
 .titlebar-btn[aria-pressed="true"], .titlebar-btn[aria-pressed="true"]:hover {
   background: color-mix(in srgb, var(--text-strong) 11%, transparent);
   color: var(--text-strong);
@@ -1056,14 +1060,14 @@ button.noti-text { display: block; padding: 0; border: 0; background: none; colo
 .sync-btn { position: relative; }
 .sync-btn[data-tone="off"] { color: var(--muted); }
 .sync-btn[data-tone="ok"] { color: var(--text); }
-.sync-mark { position: absolute; right: 3px; bottom: 3px; min-width: 9px; height: 9px; border: 2px solid var(--bg); border-radius: 99px; pointer-events: none; }
+.sync-mark { position: absolute; right: 10px; bottom: 10px; /* 46 × 44 칸 가운데 구름 그림의 오른쪽 아래 */ min-width: 9px; height: 9px; border: 2px solid var(--bg); border-radius: 99px; pointer-events: none; }
 .sync-btn[data-tone="ok"] .sync-mark { background: var(--ok-green-500); }
 .sync-btn[data-tone="busy"] .sync-mark { background: var(--brand-yellow); animation: sync-pulse 1s ease-in-out infinite alternate; }
 .sync-btn[data-tone="error"] .sync-mark { background: var(--danger); }
 .sync-btn[data-tone="off"]:not(.invite) .sync-mark { display: none; }
 .sync-btn.invite .sync-mark { background: var(--bg); box-shadow: inset 0 0 0 2px var(--brand-yellow); } /* 아직 연결 안 함: 안내 띠 대신 속이 빈 노란 고리 (구름을 열어 보면 사라짐) — 동기화 중(꽉 찬 노란 점 · 깜빡임)과 다르게 */
 body.coaching .sync-btn.invite .sync-mark { display: none; } /* 튜토리얼 동안은 매직 카피부터 */
-.sync-btn.has-conflicts .sync-mark { right: -1px; bottom: auto; top: -1px; height: 16px; min-width: 16px; padding: 0 4px; background: var(--brand-yellow); color: var(--on-brand); font-size: 11px; font-weight: 800; line-height: 12px; text-align: center; }
+.sync-btn.has-conflicts .sync-mark { right: 5px; bottom: auto; top: 5px; height: 16px; min-width: 16px; padding: 0 4px; background: var(--brand-yellow); color: var(--on-brand); font-size: 11px; font-weight: 800; line-height: 12px; text-align: center; }
 @keyframes sync-pulse { from { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .sync-btn[data-tone="busy"] .sync-mark { animation: none; } }
 .sync-pop { position: absolute; z-index: 40; top: 0; right: 12px; width: min(320px, calc(100% - 24px)); padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, var(--bg)); box-shadow: var(--shadow-pop); }
@@ -1081,7 +1085,7 @@ body.coaching .sync-btn.invite .sync-mark { display: none; } /* 튜토리얼 동
 @keyframes sync-scan { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 @media (prefers-reduced-motion: reduce) { .sync-bar.scan i, .sync-btn .sync-line.scan i { animation: none; width: 100%; transform: none; opacity: .5; } }
 /* 위쪽 구름 단추: 맞추는 동안 아래에 가는 진행 줄 */
-.sync-btn .sync-line { position: absolute; left: 7px; right: 7px; bottom: 3px; height: 2px; border-radius: 99px; background: var(--line); overflow: hidden; pointer-events: none; }
+.sync-btn .sync-line { position: absolute; left: 12px; right: 12px; bottom: 7px; height: 2px; border-radius: 99px; background: var(--line); overflow: hidden; pointer-events: none; }
 .sync-btn .sync-line i { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--brand-yellow); transform: scaleX(var(--p, 0)); transform-origin: left center; transition: transform .3s var(--ease-out); }
 .sync-btn .sync-line.scan i { width: 40%; animation: sync-scan 1.2s ease-in-out infinite; }
 .folder-msg { margin: 6px 0 0; color: var(--text); }
