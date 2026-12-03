@@ -1040,6 +1040,7 @@ function createTagSuggest(getTags) {
       return true;
     }
     if (event.key === 'Escape') {
+      event.stopPropagation(); // 목록만 닫는다 (메모 창까지 닫지 않게)
       dismissedAt = active.from;
       hide();
       return true;

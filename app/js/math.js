@@ -164,6 +164,7 @@ function openEditor(view, getPos, node, anchor) {
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation(); // 수식 칸만 닫는다 (메모 창까지 닫지 않게)
       closeEditor(false);
       view.focus();
     } else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
