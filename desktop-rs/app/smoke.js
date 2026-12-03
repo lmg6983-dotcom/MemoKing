@@ -175,6 +175,9 @@ window.addEventListener('load', () => setTimeout(async () => {
     });
     await check('AI 엔진: 받을 수 있음 (설치 파일에 없어도)', async () => (await mk.ai.status()).engine === true);
     await check('속도 기록', async () => (await mk.perf.log('점검')) === null);
+    // AI 비서에 연결 (skill.rs): 정해진 폴더에 쓰고 그곳을 알려 준다 · 다른 폴더로 새는 이름은 거절 (점검 PC 의 사용자 폴더에 쓴다)
+    await check('AI 비서에 연결 (스킬 파일 쓰기)', async () => /[\\/]\.claude[\\/]skills[\\/]memoking$/.test(await mk.skill.install('claude-code', [{ path: 'SKILL.md', text: '---\nname: memoking\n---\n점검' }]))
+      && (await mk.skill.install('claude-code', [{ path: '../x.md', text: '' }]).then(() => false, () => true)));
     // 앱 화면 밖으로 넘어가지 않는다 (넘어가면 이 점검이 끝나지 않아 실패로 보인다)
     await check('다른 주소로 넘어가지 않음', async () => {
       const here = location.href;

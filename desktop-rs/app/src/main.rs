@@ -29,6 +29,7 @@ mod services;
 mod settings;
 mod shell_menu;
 mod shortcuts;
+mod skill;
 mod state;
 mod stt;
 mod video;

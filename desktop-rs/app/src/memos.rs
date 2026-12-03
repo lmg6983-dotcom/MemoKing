@@ -507,7 +507,7 @@ fn open_locked(app: &AppHandle, id: &str, password: &str) -> Result<Value, Strin
 }
 
 /// { $bytes: base64 } → 바이트 (shim.js 가 감싼 Uint8Array)
-fn arg_bytes(args: &[Value], i: usize) -> Option<Vec<u8>> {
+pub(crate) fn arg_bytes(args: &[Value], i: usize) -> Option<Vec<u8>> {
     use base64::Engine;
     base64::engine::general_purpose::STANDARD.decode(args.get(i)?["$bytes"].as_str()?).ok()
 }
