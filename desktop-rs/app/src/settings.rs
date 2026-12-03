@@ -149,7 +149,6 @@ const ACTIONS: &[(&str, &str, &[&str])] = &[
     ("top", "늘 위에 두기 (왕관)", &["ctrl+shift+KeyT"]),
     ("tape", "바탕화면에 붙이기 (테이프)", &["ctrl+shift+KeyG"]),
     ("reminders", "알림", &["ctrl+shift+KeyA"]),
-    ("links", "메모 연결", &["ctrl+KeyK"]),
     ("pdf", "PDF로 저장", &["ctrl+shift+KeyP"]),
     ("versions", "이전 버전", &["ctrl+shift+KeyY"]),
     ("list", "메모 목록 열기", &["ctrl+shift+KeyM"]),

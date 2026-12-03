@@ -1,6 +1,5 @@
 // PC 메모 창(note.js)과 휴대폰 메모 화면(android/web/js/note-view.js)이 같이 쓰는 화면 조각.
 // 두 쪽의 HTML 이 같은 id · data- 속성을 쓰는 부분만 여기에 두고, 여는 방법 · 위치 · 알림처럼 기기마다 다른 것은 받아서 쓴다.
-import { icon } from './icons.js';
 import { tableBarState, tableCommandFor } from './core/table-bar.js';
 
 const sameColor = (a, b) => Boolean(a && b) && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
@@ -139,43 +138,6 @@ export function createPalette({ palette, palettes, place, afterApply = () => {} 
     last,
     applied,
   };
-}
-
-// ---------- 연결한 메모 목록 한 줄 ----------
-
-/** onOpen(): 메모 열기 · onAdd / onRemove: 연결하기 / 연결 끊기 (있을 때만 버튼) · score: 비슷한 정도 0~1 */
-export function linkItem(target, { onOpen, onRemove, onAdd, score } = {}) {
-  const li = document.createElement('li');
-  li.className = 'link-item';
-  const open = document.createElement('button');
-  open.className = 'link-open';
-  open.dataset.color = target.color;
-  open.title = '메모 열기';
-  const dot = document.createElement('span');
-  dot.className = 'link-dot';
-  const title = document.createElement('span');
-  title.textContent = target.title;
-  open.append(dot, title);
-  open.addEventListener('click', onOpen);
-  li.append(open);
-  if (score != null) {
-    const s = document.createElement('span');
-    s.className = 'link-score';
-    s.textContent = `${Math.round(score * 100)}%`;
-    li.append(s);
-  }
-  const addBtn = (name, label, handler) => {
-    const b = document.createElement('button');
-    b.className = 'icon-btn';
-    b.title = label;
-    b.setAttribute('aria-label', `${target.title} ${label}`);
-    b.append(icon(name));
-    b.addEventListener('click', handler);
-    li.append(b);
-  };
-  if (onAdd) addBtn('plus', '연결하기', onAdd);
-  if (onRemove) addBtn('close', '연결 끊기', onRemove);
-  return li;
 }
 
 // ---------- 다른 기기에서 고친 내용 안내 막대 ----------

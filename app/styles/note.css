@@ -90,6 +90,7 @@ body, .note-screen, .share-paper {
 .menu-top > .menu-icons, .menu-top > .menu-quick { display: contents; }
 /* 색 아래: 나머지도 같은 아이콘 + 이름 단추로 네 칸씩 (숨은 단추는 자리를 비우지 않고 당겨진다) */
 .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+#hotkey-menu-btn { grid-column: span 2; } /* "단축키로 불러오기" 는 한 칸에 들어가지 않는다 */
 .menu-vsep { flex: none; width: 1px; margin: 6px 2px; background: var(--border); }
 .menu-item.menu-ic { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; height: 44px; padding: 0; color: var(--text); }
 /* 아이콘 아래 이름 — 눌러 보기 전에는 뜻을 알기 어려웠다 (가위 · 테이프). 화면 낭독기는 aria-label 을 읽는다 */
@@ -511,26 +512,6 @@ body.win-inactive .mk-doc .ProseMirror-selectednode, body.win-inactive .mk-doc .
 .links-panel h3 small { font-weight: 400; }
 .link-list { margin: 4px 0 0; padding: 0; list-style: none; }
 .link-list:empty::after { content: "아직 없어요"; display: block; padding: 4px 2px; font-size: 12px; color: var(--muted); }
-#link-results:empty::after { content: none; }
-.link-item { display: flex; align-items: center; gap: 4px; border-radius: 6px; }
-@media (hover: hover) and (pointer: fine) { .link-item:hover { background: var(--hover); } }
-.link-open {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-  padding: 6px 4px;
-  border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-.link-open span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.link-dot { width: 10px; height: 10px; flex: none; border-radius: 3px; background: var(--note-chip); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ok-gray-0) 24%, transparent); }
-.link-item .icon-btn { width: 26px; height: 26px; }
-.link-item .icon-btn svg { width: 15px; height: 15px; }
-.link-score { font-size: 12px; color: var(--muted); }
 
 /* ---------- 이전 버전 (links-panel 모양을 같이 씀) ---------- */
 .versions-hint { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--muted); }

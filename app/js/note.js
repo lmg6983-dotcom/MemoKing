@@ -41,7 +41,7 @@ import { UI } from './core/ui-text.js';
 import { pickFolder } from './folder-ui.js';
 import { pickSecretFolder } from './secret-ui.js';
 import { folderOf, UNFILED_LABEL } from './core/folders.js';
-import { paintTableBar, bindTableBar, createPalette, linkItem as sharedLinkItem, showNoteBanner } from './note-shared.js';
+import { paintTableBar, bindTableBar, createPalette, showNoteBanner } from './note-shared.js';
 
 const SAVE_DELAY = 600;
 
@@ -139,7 +139,6 @@ const $ = (x) => document.getElementById(x);
 const el = {
   status: $('status'),
   editorRoot: $('editor'),
-  linksBtn: $('links-btn'),
   menu: $('menu'),
   menuBtn: $('menu-btn'),
   swatches: $('swatches'),
@@ -148,12 +147,6 @@ const el = {
   topBtn: $('top-btn'),
   tapeBtn: $('tape-btn'),
   banner: $('banner'),
-  linksPanel: $('links-panel'),
-  linkSearch: $('link-search'),
-  linkResults: $('link-results'),
-  linksOut: $('links-out'),
-  linksIn: $('links-in'),
-  linksSuggest: $('links-suggest'),
   formatBar: $('format-bar'),
   formatItems: $('format-items'),
   moreBtn: $('more-btn'),
@@ -442,7 +435,7 @@ function applyMeta(next) {
   for (const s of el.swatches.children) s.setAttribute('aria-checked', String(s.dataset.color === memo.color));
   el.pinToggle.setAttribute('aria-checked', String(memo.pinned));
   nameIc(el.pinToggle, memo.pinned ? UI.unpin : UI.pin, memo.pinned ? '고정 풀기' : '고정');
-  nameIc(el.dayBtn, `회상 날짜 정하기 · ${memo.day ? dayText(memo.day) : UI.madeDay}`, '회상');
+  nameIc(el.dayBtn, `회상 날짜 정하기 · ${memo.day ? dayText(memo.day) : UI.madeDay}`, '회상 날짜');
   nameIc($('mode-btn'), moveLabel(memo), moveLabel(memo).replace(/ 옮기기$/, ''));
   showModeTheme();
   // 메모킹 폴더: 폴더에 있으면 윗막대에 이름 (누르면 옮기기), 메뉴에는 지금 폴더
@@ -717,7 +710,7 @@ $('lock-btn').addEventListener('click', async () => {
 //   ⋯ 메뉴에서 정하고, 정한 키도 거기 보인다 (다른 메모가 그 숫자를 가져갈 수 있어 창에 돌아올 때마다 다시 본다)
 function showHotkey(state) {
   const slot = state?.slot ?? null;
-  nameIc($('hotkey-menu-btn'), `불러오기 키 정하기 · ${slot ? hotkeyLabel(slot) : 'Ctrl+Alt+숫자'}`, '불러오기'); // 정하기 전에도 무슨 키인지
+  nameIc($('hotkey-menu-btn'), `단축키로 불러오기 · ${slot ? hotkeyLabel(slot) : 'Ctrl+Alt+숫자'}`, '단축키로 불러오기'); // 정하기 전에도 무슨 키인지
 }
 const refreshHotkey = () => api.hotkeys?.state(id).then(showHotkey, () => {});
 window.addEventListener('focus', () => memo && refreshHotkey());
@@ -797,63 +790,6 @@ document.addEventListener('mousedown', (e) => {
   if (!el.menu.hidden && !el.menu.contains(e.target) && !el.menuBtn.contains(e.target)) closeMenu();
 });
 
-// ---------- 연결 패널 ----------
-
-const linkItem = (target, opts = {}) => sharedLinkItem(target, { ...opts, onOpen: () => api.memo.open(target.id) });
-
-async function setLink(targetId, on) {
-  await flush();
-  if (!(await api.memo.link(id, targetId, on))) setStatus(UI.linkSaveFail, true);
-  el.linkSearch.value = '';
-  el.linkResults.replaceChildren();
-  await refreshLinks();
-}
-
-async function refreshLinks() {
-  if (el.linksBtn?.hidden) return;
-  const { links, backlinks, suggestions } = await api.memo.links(id);
-  const total = new Set([...links, ...backlinks].map((m) => m.id)).size;
-  el.linksBtn.dataset.label = total ? `연결 ${total}` : '연결';
-  el.linksBtn.classList.toggle('has-links', total > 0);
-  if (el.linksPanel.hidden) return;
-  el.linksOut.replaceChildren(...links.map((m) => linkItem(m, { onRemove: () => setLink(m.id, false) })));
-  el.linksIn.replaceChildren(...backlinks.map((m) => linkItem(m)));
-  el.linksSuggest.replaceChildren(...suggestions.map((m) => linkItem(m, { onAdd: () => setLink(m.id, true), score: m.score })));
-}
-
-let linkSearchTimer = null;
-el.linkSearch.addEventListener('input', () => {
-  clearTimeout(linkSearchTimer);
-  linkSearchTimer = setTimeout(async () => {
-    const q = el.linkSearch.value.trim();
-    if (!q) return el.linkResults.replaceChildren();
-    const { links } = await api.memo.links(id);
-    const linked = new Set(links.map((m) => m.id));
-    const results = (await api.memos.search(q, id)).filter((m) => !linked.has(m.id)).slice(0, 8);
-    el.linkResults.replaceChildren(...results.map((m) => linkItem(m, { onAdd: () => setLink(m.id, true) })));
-  }, 150);
-});
-
-async function toggleLinks(force) {
-  if (el.linksBtn?.hidden) {
-    el.linksPanel.hidden = true;
-    return;
-  }
-  el.linksPanel.hidden = force === undefined ? !el.linksPanel.hidden : !force;
-  if (!el.linksPanel.hidden) {
-    if (reminderPanel?.open) reminderPanel.toggle(false); // 패널은 하나씩
-    if (!versionsPanel.hidden) toggleVersions(false);
-    if (aiPanel?.open) aiPanel.toggle(false);
-    await flush();
-    await refreshLinks();
-    el.linkSearch.focus();
-  } else editor.focus();
-}
-el.linksBtn.addEventListener('click', () => {
-  closeMenu(); // ⋯ 메뉴 안의 항목
-  toggleLinks();
-});
-
 // ---------- 이전 버전 ----------
 
 const versionsPanel = $('versions-panel');
@@ -879,7 +815,6 @@ async function restoreVersion(name) {
 async function toggleVersions(force) {
   versionsPanel.hidden = force === undefined ? !versionsPanel.hidden : !force;
   if (!versionsPanel.hidden) {
-    if (!el.linksPanel.hidden) toggleLinks(false);
     if (reminderPanel?.open) reminderPanel.toggle(false);
     if (aiPanel?.open) aiPanel.toggle(false);
     await flush();
@@ -957,8 +892,6 @@ setTimeout(() => {
   const k = resolveKeymap(keymapOverrides).shortcuts[0];
   hintOnce('shortcuts', k ? `${comboLabel(k)}를 누르면 단축키를 한눈에 볼 수 있어요` : '메뉴의 단축키 보기에서 단축키를 한눈에 볼 수 있어요', { anchor: el.menuBtn });
 }, 2500);
-$('links-close').addEventListener('click', () => toggleLinks(false));
-api.on('memo:links-changed', refreshLinks);
 
 // ---------- 예약 알림 ----------
 
@@ -1505,7 +1438,7 @@ function useKeymap(overrides) {
   // 메뉴 단추마다 그 단추가 하는 일의 키 (찾기 · 바꾸기는 한 줄에 둘 다) — 단축키 창에 있는 키는 메뉴에도 모두
   const byBtn = new Map();
   for (const a of KEYMAP_ACTIONS) {
-    const btnId = a.run[0] === 'menu' ? a.run[1] : { shortcuts: 'shortcuts-btn', find: 'find-btn', replace: 'find-btn', links: 'links-btn' }[a.id];
+    const btnId = a.run[0] === 'menu' ? a.run[1] : { shortcuts: 'shortcuts-btn', find: 'find-btn', replace: 'find-btn' }[a.id];
     if (btnId) byBtn.set(btnId, [...(byBtn.get(btnId) ?? []), ...keys[a.id]]);
   }
   for (const [btnId, combos] of byBtn) {
@@ -1537,7 +1470,6 @@ window.addEventListener('keydown', (e) => {
     else if (!el.palette.hidden) closePalette();
     else if (!el.morePanel.hidden) closeMore();
     else if (!el.menu.hidden) closeMenu();
-    else if (!el.linksPanel.hidden) toggleLinks(false);
     else if (!versionsPanel.hidden) toggleVersions(false);
     else if (aiPanel?.open) aiPanel.toggle(false);
     else if (reminderPanel?.open) reminderPanel.toggle(false);
@@ -1573,7 +1505,6 @@ window.addEventListener('keydown', (e) => {
     if (name === 'color') editor.toggleTextColor(lastColor.color);
     else editor.toggleHighlight(lastColor.highlight);
   } else if (kind === 'action') actions[name]();
-  else if (name === 'links') { if (!el.linksBtn?.hidden) toggleLinks(); }
   else if (name === 'top') toggleLayer('top'); // 붙어 있으면 떼고, 테이프가 붙어 있으면 왕관으로 바꿔 붙임
   else if (name === 'tape') toggleLayer('bottom');
   else if (name === 'reminders') reminderPanel?.toggle();
@@ -2175,14 +2106,13 @@ if (!memo) {
     saved = '';
     onChange(current);
   }
-  refreshLinks();
   refreshHotkey();
   reminderPanel = setupReminderPanel({
     api,
     memoId: id,
     memoTitle: () => memo?.title ?? '',
     setStatus,
-    onToggle: (open) => open && (!el.linksPanel.hidden && toggleLinks(false), aiPanel?.open && aiPanel.toggle(false)),
+    onToggle: (open) => open && aiPanel?.open && aiPanel.toggle(false),
     onChange: () => editor?.refreshDates(),
   });
   reminderPanel.set(memo.reminders);
