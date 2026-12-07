@@ -291,7 +291,9 @@ fn make_spare(app: &AppHandle) {
     let forget = move |label: &str| {
         SPARE.lock().unwrap().retain(|s| s.label != label); // 기다리던 win:spare 는 null 을 받고 창을 닫는다
     };
-    match crate::window(app, &label, "note.html?spare=1").inner_size(340.0, 380.0).min_inner_size(240.0, 200.0).visible(false).transparent(true).build() {
+    // focused(false): 만들 때 wry 가 새 웹뷰로 키보드 포커스를 옮겨(MoveFocus) 목록 검색칸 · 메모에 치던 커서가 뒤에서 만든 이 창으로 빠졌다.
+    //   건네받아 보일 때 set_focus 로 받는다 (open_memo)
+    match crate::window(app, &label, "note.html?spare=1").inner_size(340.0, 380.0).min_inner_size(240.0, 200.0).visible(false).focused(false).transparent(true).build() {
         Ok(w) => {
             crate::windows::memory_low(&w, true); // 기다리는 동안은 덜 (메모를 건네받아 포커스를 받으면 보통)
             let l = label.clone();
@@ -387,6 +389,7 @@ pub fn create_note_window(app: &AppHandle, id: &str, bounds: Option<[f64; 4]>, s
                 .min_inner_size(240.0, 200.0)
                 .transparent(true)
                 .visible(false) // 투명 창은 다 그린 뒤에 보인다 (아래 ready) — 그 전에는 뒤가 비친다
+                .focused(show) // 숨은 채 만드는 창(스택의 다른 탭)이 치던 자리의 커서를 가져가지 않게 (위 예비 창과 같은 까닭)
                 .always_on_top(on_top);
             let b = match bounds {
                 Some([x, y, w, h]) => b.position(x, y).inner_size(w, h),

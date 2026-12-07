@@ -183,6 +183,7 @@ pub fn show_list(app: &AppHandle) {
         let _ = w.unminimize();
         crate::windows::show_note_win(&w); // 숨는 동안 낮춘 메모리 · 멈춘 그리기를 되돌리고 보인다 (메모 창과 같게)
         let _ = w.set_focus();
+        let _ = w.emit("list:shown", ()); // 화면이 검색칸에 커서를 둔다 (list.js) — 열자마자 칠 수 있게
     }
     crate::windows::sync_list_crown(app);
 }
