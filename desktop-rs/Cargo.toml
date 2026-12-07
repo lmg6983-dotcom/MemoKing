@@ -1,5 +1,6 @@
 [workspace]
 members = ["core", "app"]
+exclude = ["patches"] # 고친 wry (아래 [patch.crates-io]) — 작업공간 clippy · 테스트에 넣지 않는다
 resolver = "2"
 
 [workspace.package]
@@ -26,3 +27,9 @@ opt-level = 3
 #   Tauri 의 정적 vcruntime(libcmt)에 섞이지 않게 빌드 스크립트만 디버그 검사를 끈다
 [profile.dev.build-override]
 debug-assertions = false
+
+# wry 0.57.1 에 한 곳만 고친 판 (patches/wry/src/webview2/mod.rs 의 WM_SETFOCUS): 창이 활성화되는 도중 웹뷰로 포커스를 옮겨
+#   한글 조합 창이 입력칸과 떨어져 화면 왼쪽 위에 뜨던 것 — 활성화가 끝난 뒤로 미룬다 (tauri-apps/wry#1908 · #1924).
+#   wry 새 판에 같은 고침이 들어오면 이 두 줄과 patches/wry 를 지운다
+[patch.crates-io]
+wry = { path = "patches/wry" }

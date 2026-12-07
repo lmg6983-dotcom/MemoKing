@@ -101,6 +101,31 @@
     });
   }
 
+  // 한글 입력기 되살리기 (모든 창): 창이 활성화되는 도중 웹뷰로 포커스가 옮겨지면 WebView2 의 입력기 연결이 깨져,
+  //   한글을 쳐도 조합이 시작되지 않고 조합 창이 입력칸과 떨어져 화면 왼쪽 위에 뜬다 (tauri-apps/wry#1908 — patches/wry 가 먼저 막는다).
+  //   입력기 키(keyCode 229)를 쳤는데 조합 · 입력이 오지 않으면 Rust 가 포커스를 창에 돌렸다 다시 넣는다 (windows.rs ime_refocus, 3초에 한 번까지)
+  if (window.top === window) {
+    let probe = 0;
+    let alive = false;
+    let healed = 0;
+    const seen = () => {
+      alive = true;
+      clearTimeout(probe);
+    };
+    for (const t of ['compositionstart', 'beforeinput', 'input']) document.addEventListener(t, seen, true);
+    document.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (e.keyCode !== 229 || e.isComposing || !(t instanceof HTMLElement) || !(t.isContentEditable || t.matches('input, textarea'))) return;
+      alive = false;
+      clearTimeout(probe);
+      probe = setTimeout(() => {
+        if (alive || Date.now() - healed < 3000) return;
+        healed = Date.now();
+        call('win:ime-refocus', []).catch(() => {});
+      }, 150);
+    }, true);
+  }
+
   // 메모 편집기의 오른쪽 클릭: Electron 은 메인이 그린 메뉴에 "서식 지우기" 가 있었다 (desktop/context-menu.js) — WebView2 기본 메뉴에는 없어
   //   같은 항목을 Rust 가 띄우는 메뉴(menu:choose)로. 표 · 그림 위처럼 화면이 따로 메뉴를 띄우는 곳(block-move.js)은 먼저 막혀 여기 오지 않는다
   //   shortcut: 맞춤법 후보 · 사전에 추가는 빠진다 — 아쉽다는 말이 나오면 WebView2 ContextMenuRequested 로 기본 메뉴에 더하기
