@@ -81,9 +81,13 @@ fn spawn_helper(app: &AppHandle) -> Result<Helper, String> {
         }
     });
     let mut h = Helper { child, stdin, lines };
-    // 첫 줄 {"ready":true} — PowerShell 이 뜨는 데 1~2초
-    read_json(&mut h, Duration::from_secs(15)).filter(|v| v["ready"] == true).ok_or("도우미를 시작하지 못했어요")?;
-    Ok(h)
+    // 첫 줄 {"ready":true} — PowerShell 이 뜨는 데 보통 1~2초. 켤 때(다른 일이 몰리고 백신이 스크립트를 처음 검사할 때)는 15초를 넘기기도 했다
+    if read_json(&mut h, Duration::from_secs(30)).is_some_and(|v| v["ready"] == true) {
+        return Ok(h);
+    }
+    let _ = h.child.kill(); // 뜨다 만 PowerShell 을 남기지 않는다
+    let _ = h.child.wait();
+    Err("도우미를 시작하지 못했어요".into())
 }
 
 /// 도우미가 찍는 다른 출력은 건너뛰고 JSON 한 줄
@@ -120,9 +124,17 @@ pub fn stop() {
 
 fn request(app: &AppHandle, line: &str) -> Result<Value, String> {
     let mut slot = HELPER.lock().unwrap();
+    let mut last = "도우미 응답 시간 초과".to_string();
     for _ in 0..2 {
         if slot.is_none() {
-            *slot = Some(spawn_helper(app)?);
+            // 띄우다 실패해도 한 번은 다시 (응답이 없을 때와 같게)
+            match spawn_helper(app) {
+                Ok(h) => *slot = Some(h),
+                Err(e) => {
+                    last = e;
+                    continue;
+                }
+            }
         }
         let h = slot.as_mut().unwrap();
         while h.lines.try_recv().is_ok() {} // 지난번 늦게 온 답
@@ -137,7 +149,7 @@ fn request(app: &AppHandle, line: &str) -> Result<Value, String> {
             let _ = h.child.wait();
         }
     }
-    Err("도우미 응답 시간 초과".into())
+    Err(last)
 }
 
 /// 점검: 도우미가 지금 클립보드를 풀어 오는 내용 (메모는 만들지 않는다, ipc.rs smoke:clipboard-dump)
