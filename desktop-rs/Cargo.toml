@@ -4,7 +4,7 @@ exclude = ["patches"] # 고친 wry (아래 [patch.crates-io]) — 작업공간 c
 resolver = "2"
 
 [workspace.package]
-version = "1.12.13"
+version = "1.12.14"
 edition = "2021"
 license = "MIT"
 
