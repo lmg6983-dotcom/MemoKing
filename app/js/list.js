@@ -1662,6 +1662,13 @@ let tabSeq = 0;
 for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 tabKeys(document.querySelector('.tabs'));
 api.on('list:tab', showTab);
+// 목록을 열면 검색칸에 커서 — 바로 쳐서 찾게. 대화 상자 · 튜토리얼 중이거나 다른 칸에서 쓰던 중이면 그대로
+api.on('list:shown', () => {
+  if (el.main.hidden || document.querySelector('dialog[open]') || document.body.classList.contains('coaching')) return;
+  const at = document.activeElement;
+  if (at && at !== document.body && at.matches('input:not([type=search]), textarea, [contenteditable="true"]')) return;
+  el.search.focus({ preventScroll: true });
+});
 api.on('reminders:changed', () => remindersTab.refresh({ quiet: activeTab !== 'reminders' })); // 안 보이는 달력은 탭으로 갈 때 그린다
 // 매직키 "일정 추가" (--new-schedule-file): 기다리는 글을 꺼내 일정 탭 빠른 추가와 같게 만들고 Windows 알림으로 알린다
 //   목록 창이 켜지는 중에 온 글도 — 켤 때 한 번 꺼내 간다 (아래 준비 끝)

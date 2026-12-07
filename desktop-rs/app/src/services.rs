@@ -206,7 +206,7 @@ fn save_pdf(app: &AppHandle, id: &str, o: &Value) -> Value {
     );
     let label = format!("print-{}", chrono::Utc::now().timestamp_millis());
     let mm = |v: f64| (v * 96.0 / 25.4).round();
-    let Ok(win) = crate::window(app, &label, &page).visible(false).skip_taskbar(true).inner_size(mm(w), mm(h)).build() else { return Value::Null };
+    let Ok(win) = crate::window(app, &label, &page).visible(false).focused(false).skip_taskbar(true).inner_size(mm(w), mm(h)).build() else { return Value::Null };
     let made = print_to_pdf(&win, &file, w, h);
     let _ = win.destroy();
     let Some(pdf) = made.then(|| std::fs::read(&file).ok()).flatten() else {

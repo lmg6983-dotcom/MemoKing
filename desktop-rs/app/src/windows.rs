@@ -443,6 +443,18 @@ pub fn memory_low(w: &WebviewWindow, low: bool) {
 #[cfg(not(windows))]
 pub fn memory_low(_w: &WebviewWindow, _low: bool) {}
 
+/// 한글 입력기 되살리기 (shim.js): 키를 쳤는데 조합이 시작되지 않았다 — 웹뷰의 입력기 연결이 깨진 것 (tauri-apps/wry#1908).
+///   창(웹뷰의 부모)에 포커스를 돌려 주면 WM_SETFOCUS 로 웹뷰가 포커스를 다시 받으며(patches/wry, 활성화 뒤로 미룸) 연결을 새로 맺는다
+#[cfg(windows)]
+fn ime_refocus(w: &WebviewWindow) {
+    let host = hwnd(w);
+    let _ = w.with_webview(move |_| unsafe {
+        windows_sys::Win32::UI::Input::KeyboardAndMouse::SetFocus(host as isize as windows_sys::Win32::Foundation::HWND);
+    });
+}
+#[cfg(not(windows))]
+fn ime_refocus(_w: &WebviewWindow) {}
+
 /// WebView2 에 이 창이 보이는지 알린다 — Tauri 는 창을 숨겨도 웹뷰에는 알리지 않아, 숨은 창도 그리기 자원(화면 조각 · GPU 메모리)을 쥐고 있었다
 #[cfg(windows)]
 fn webview_visible(w: &WebviewWindow, on: bool) {
@@ -2357,6 +2369,12 @@ pub fn handle(app: &AppHandle, label: &str, channel: &str, args: &[Value]) -> Op
         "drag:end" => drag_end(app, at(0)),
         // 목록 창 제목 줄 어둡게(대화 상자 · 안내 뒤): Electron 은 Windows 가 그린 창 단추 색을 바꿨다. Tauri 는 화면이 단추를 그려(shim.js) 막이 함께 덮는다
         "win:grow-width" => grow_width(app, label, args.first().unwrap_or(&Value::Null)),
+        "win:ime-refocus" => {
+            if let Some(w) = app.get_webview_window(label) {
+                ime_refocus(&w);
+            }
+            Value::Null
+        }
         "app:restoring" => crate::os::RESTORING.load(std::sync::atomic::Ordering::SeqCst).into(),
         "win:hide-closing" => {
             hide_for_close(app, label);
