@@ -59,26 +59,40 @@ window.addEventListener('load', () => setTimeout(async () => {
       img.src = `${mk.vaultBase}attachments/dot.png`;
     }));
     // 동영상: 메모 속 재생기처럼(출처 허락 없이) 한 장면이 나오는지, 목록 첫 장면처럼(crossOrigin) 캔버스에 그려 꺼낼 수 있는지
-    const clip = (cors, name = 'clip.mp4') => new Promise((resolve, reject) => {
+    //   영상 정보(loadedmetadata)만 오면 바로 1초로 옮겨 그 장면을 받게 한다 — 미리 받기(preload)에 기대면 WebView2 가 정보만 읽고
+    //   더 받지 않아(readyState=1 · network 쉼) 10초를 넘긴 적이 있다. 느린 CI 에서 한 번 늦은 것은 한 번 더 본다
+    const clipOnce = (cors, name, ms) => new Promise((resolve, reject) => {
       const v = document.createElement('video');
       v.muted = true;
       v.preload = 'auto';
       if (cors) v.crossOrigin = 'anonymous';
-      v.onerror = () => reject(new Error(`재생 못 함 code=${v.error?.code} ${v.error?.message ?? ''}`));
-      v.onloadeddata = () => {
-        v.currentTime = 1;
-        v.onseeked = () => {
-          if (!cors) return resolve(v.videoWidth === 96);
-          const c = document.createElement('canvas');
-          c.width = v.videoWidth;
-          c.height = v.videoHeight;
-          c.getContext('2d').drawImage(v, 0, 0);
-          resolve(c.toDataURL('image/jpeg').length > 100);
-        };
+      const timer = setTimeout(() => {
+        v.removeAttribute('src');
+        v.load();
+        reject(new Error(`${ms / 1000}초 안에 못 읽음 readyState=${v.readyState} network=${v.networkState}`));
+      }, ms);
+      const finish = (ok, err) => {
+        clearTimeout(timer);
+        if (err) reject(err);
+        else resolve(ok);
       };
-      setTimeout(() => reject(new Error(`10초 안에 못 읽음 readyState=${v.readyState} network=${v.networkState}`)), 10000);
+      v.onerror = () => finish(false, new Error(`재생 못 함 code=${v.error?.code} ${v.error?.message ?? ''}`));
+      v.onloadedmetadata = () => {
+        v.currentTime = 1;
+      };
+      v.onseeked = () => {
+        if (v.readyState < 2) return; // 아직 장면이 없다 — 받는 대로 다시 (canplay)
+        if (!cors) return finish(v.videoWidth === 96);
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth;
+        c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        finish(c.toDataURL('image/jpeg').length > 100);
+      };
+      v.oncanplay = () => v.seeking || v.onseeked();
       v.src = `${mk.vaultBase}attachments/${name}`;
     });
+    const clip = (cors, name = 'clip.mp4') => clipOnce(cors, name, 15000).catch((err) => (/못 읽음/.test(err.message) ? clipOnce(cors, name, 15000) : Promise.reject(err)));
     await check('동영상 재생 (메모 속 재생기)', () => clip(false));
     await check('동영상 첫 장면 그리기 (목록 카드)', () => clip(true));
     // HEVC 10비트: 이 PC 가 풀면 원본 그대로, 못 풀면 처음엔 503 으로 실패하고 H.264 사본이 다 되면(media:ready) 다시
