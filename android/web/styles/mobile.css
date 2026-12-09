@@ -1392,6 +1392,12 @@ body.picking #fab { display: none; }
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); background: var(--bg);
 }
 #view-memos > .folder-side[hidden] { display: none; }
+/* 폴더 목록을 편 메모 탭: PC 처럼 머리(로고 · 검색 줄)와 폴더 목록은 제자리, 카드만 밀린다 — 머리가 위로 접히는 동안 폴더 목록이 카드와 함께 60px 쯤
+   따라 올라가 한 덩어리로 움직여 보였다. 폴더가 많으면 목록 안에서 따로 밀리되 스크롤 막대는 보이지 않게 */
+.list-screen.has-side #view-memos > .searchbar { top: 0; box-shadow: 0 -8px 0 var(--bg); } /* 칸 위쪽 여백(2px) 틈으로 카드가 비치지 않게 */
+.list-screen.has-side #view-memos > .folder-side { top: var(--bar-full, 128px); height: calc(var(--view-h, 70vh) - var(--bar-full, 128px) - 4px); }
+#view-memos > .folder-side { scrollbar-width: none; }
+#view-memos > .folder-side::-webkit-scrollbar { display: none; }
 /* 좁은 화면: 카드 자리를 빼앗지 않고 카드 위에 떠서 (list-view.js narrowMq) */
 .list-screen.side-overlay #view-memos > .folder-side { position: fixed; left: 0; top: var(--side-top, 128px); z-index: 30; width: min(220px, 70vw); height: auto; max-height: calc(100dvh - 200px); padding: 8px; border: 0; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; background: var(--surface-1, var(--bg)); box-shadow: var(--shadow-pop); animation: mk-slide-in-left 0.16s var(--ease-out); }
 @keyframes mk-slide-in-left { from { opacity: 0; transform: translateX(-12px); } }
