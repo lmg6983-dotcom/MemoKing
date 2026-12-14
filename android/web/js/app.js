@@ -2,6 +2,7 @@
 import { daysAgoText } from '../../app/js/core/time.js';
 import { clampPrintScale, clampMarginMm, MARGINS, PAPERS, RATIOS, pageSize, keepRatio, clampMm } from '../../app/js/core/pdf-page.js';
 import { trashedText } from '../../app/js/core/format.js';
+import { textMatcher } from '../../app/js/core/text-match.js';
 import { injectIcons, icon } from '../../app/js/icons.js';
 import { normalizeReminder } from '../../app/js/core/reminders.js';
 import { FeedStore, feedResponseText, MAX_FEED_BYTES, normalizeCals } from '../../app/js/core/calendar-feed-list.js';
@@ -1451,11 +1452,12 @@ function renderTrash() {
   $('trash-note').textContent = days
     ? `삭제한 메모는 ${days}일 동안 보관한 뒤 영구 삭제돼요.`
     : '삭제한 메모는 직접 삭제할 때까지 보관돼요.';
-  $('trash-empty').hidden = items.length > 0;
   $('trash-clear').disabled = items.length === 0;
+  trashBodies = new Map();
   $('trash-list').replaceChildren(...items.map((t) => {
     const li = document.createElement('li');
     li.className = 'trash-item';
+    li.dataset.name = t.name;
     li.dataset.color = t.color;
     const dot = document.createElement('span');
     dot.className = 'row-dot';
@@ -1498,13 +1500,33 @@ function renderTrash() {
     li.append(dot, text, restore, del);
     return li;
   }));
+  filterTrash();
 }
+// 휴지통 검색: 제목 · 본문(앞 1500자) — PC list.js filterTrash 와 같이. 본문은 찾을 때 한 번만 읽어 둔다
+let trashBodies = new Map();
+function filterTrash() {
+  const q = $('trash-search').value;
+  const match = textMatcher(q);
+  const rows = [...$('trash-list').children];
+  let shown = 0;
+  for (const li of rows) {
+    const name = li.dataset.name;
+    if (q.trim() && !trashBodies.has(name)) trashBodies.set(name, app.vault.trashPreview(name) ?? '');
+    li.hidden = !match(li.querySelector('.trash-text').textContent, trashBodies.get(name));
+    if (!li.hidden) shown++;
+  }
+  $('trash-search').hidden = rows.length === 0;
+  $('trash-empty').hidden = shown > 0;
+  $('trash-empty').textContent = rows.length ? '찾는 메모가 없어요.' : '휴지통이 비어 있어요.';
+}
+$('trash-search').addEventListener('input', filterTrash);
 $('tutorial-btn').addEventListener('click', () => {
   closeAllSheets();
   if (note.isOpen()) app.showList();
   setTimeout(startTutorial, 250);
 });
 $('trash-btn').addEventListener('click', () => {
+  $('trash-search').value = '';
   renderTrash();
   openSheet($('trash-sheet'));
 });

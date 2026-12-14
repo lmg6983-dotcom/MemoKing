@@ -2482,14 +2482,40 @@ Promise.all([api.win.listOnTop(), api.win.listCrownDocked?.() ?? false]).then(([
 });
 // ---------- 휴지통 ----------
 const trashEl = {
-  dialog: $('trash-dialog'), list: $('trash-list'), empty: $('trash-empty'), note: $('trash-note'), clear: $('trash-clear'),
+  dialog: $('trash-dialog'), list: $('trash-list'), empty: $('trash-empty'), note: $('trash-note'), clear: $('trash-clear'), search: $('trash-search'),
 };
+// 휴지통 검색: 제목 · 미리보기 · 본문(앞 1500자, trash:preview) — 본문은 처음 찾을 때 한 번만 읽어 둔다
+let trashBodies = null;
+async function filterTrash() {
+  const match = textMatcher(trashEl.search.value);
+  const rows = [...trashEl.list.children];
+  if (trashEl.search.value.trim()) {
+    trashBodies ??= Promise.all(rows.map((li) => api.trash.preview(li.dataset.name).catch(() => '')))
+      .then((bodies) => new Map(rows.map((li, i) => [li.dataset.name, bodies[i] ?? ''])));
+  }
+  const bodies = trashBodies && (await trashBodies);
+  let shown = 0;
+  for (const li of rows) {
+    li.hidden = !match(li.querySelector('.trash-text').textContent, bodies?.get(li.dataset.name));
+    if (!li.hidden) shown++;
+  }
+  trashEl.search.hidden = rows.length === 0;
+  trashEl.empty.hidden = shown > 0;
+  trashEl.empty.textContent = rows.length ? '찾는 메모가 없어요.' : '휴지통이 비어 있어요.';
+}
+trashEl.search.addEventListener('input', filterTrash);
 const DAYS_LABEL = { 7: '7일', 30: '30일', 90: '90일', 365: '1년' };
 const agoText = (iso) => daysAgoText(iso);
 
 // 설정·휴지통처럼 둘러보는 창: 열 때 창 자체에 포커스 (첫 단추에 굵은 포커스 테두리가 먼저 생기지 않게, Tab 을 누르면 첫 단추부터)
 // 설정·휴지통·알림 모을 앱 창: 위 오른쪽 × 로 닫기 (긴 설정을 끝까지 내려가지 않아도 되게, Esc 도 그대로)
 document.addEventListener('click', (e) => e.target.closest('[data-dialog-close]')?.closest('dialog')?.close());
+// 설정의 › 줄(휴지통 · 단축키 · 받기): 줄 어디를 눌러도 그 단추 — CSS 덮개(::after)가 안 먹는 WebView 에서도 (휴대폰 app.js 와 같이)
+document.addEventListener('click', (e) => {
+  const act = e.target.closest('.setting-row.nav-row')?.querySelector(':scope > .nav-act');
+  if (!act || act.disabled || e.target.closest('button, a, input, select')) return;
+  act.click();
+});
 function openPanelDialog(dialog) {
   dialog.tabIndex = -1;
   dialog.showModal();
@@ -2501,8 +2527,8 @@ async function renderTrash() {
   trashEl.note.textContent = s.trashDays > 0
     ? `삭제한 메모는 여기에 있다가 ${DAYS_LABEL[s.trashDays] ?? `${s.trashDays}일`}이 지나면 저절로 삭제돼요.`
     : '삭제한 메모는 직접 삭제할 때까지 여기에 있어요.';
-  trashEl.empty.hidden = items.length > 0;
   trashEl.clear.disabled = items.length === 0;
+  trashBodies = null;
   trashEl.list.replaceChildren(...items.map((t) => {
     const li = document.createElement('li');
     li.className = 'trash-row';
@@ -2535,12 +2561,14 @@ async function renderTrash() {
     li.append(dot, text, restore, remove);
     return li;
   }));
+  await filterTrash();
 }
 async function refreshTrashCount() {
   const items = await api.trash.list();
   $('trash-count').textContent = items.length ? `· ${items.length}개` : '';
 }
 $('trash-btn').addEventListener('click', async () => {
+  trashEl.search.value = '';
   await busyWhile($('trash-btn'), renderTrash());
   el.settings.close();
   openPanelDialog(trashEl.dialog);
