@@ -2594,18 +2594,24 @@ body.mk-block-dragging .mk-doc p.mk-block-lift > .mk-image.mk-sized { box-shadow
 /* 닫기: 오른쪽 끝, 올리면 Windows 창 닫기처럼 빨강 (목록 창 창 단추와 같은 색) */
 @media (hover: hover) { .mk-pdf-close:hover { background: var(--ok-red-600); color: var(--ok-gray-0); } }
 .mk-pdf-ibtn:focus-visible, .mk-pdf-pill:focus-visible, .mk-pdf-zoomval:focus-visible { outline: 2px solid var(--brand-yellow, var(--ok-yellow-300)); outline-offset: 2px; }
-/* 왼쪽 도구 줄: 고르기 · 펜 · 형광펜 · 지우개 — 늘 같은 자리, 고른 도구는 메모킹 노랑 */
+/* 오른쪽 도구 줄: [손잡이] 고르기 · 펜 · 형광펜 · 지우개 — 고른 도구는 메모킹 노랑. 손잡이로 옮기면(.moved) 그 자리에 */
 .mk-pdf-rail {
-  position: absolute; left: 10px; top: 50%; z-index: 3; transform: translateY(-50%);
+  position: absolute; right: 10px; top: 50%; z-index: 3; transform: translateY(-50%);
   display: flex; flex-direction: column; gap: 2px; padding: 5px; border-radius: 999px;
   background: var(--pdf-bar); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 6px 24px color-mix(in oklab, var(--ok-gray-1000) 32%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--ok-gray-0) 8%, transparent);
   animation: mk-pdf-rail-in 0.22s ease-out;
 }
-@keyframes mk-pdf-rail-in { from { opacity: 0; transform: translate(-6px, -50%); } }
+@keyframes mk-pdf-rail-in { from { opacity: 0; transform: translate(6px, -50%); } }
+.mk-pdf-rail.moved { transform: none; animation: none; }
+.mk-pdf-rail.dragging { box-shadow: 0 10px 32px color-mix(in oklab, var(--ok-gray-1000) 45%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--ok-gray-0) 14%, transparent); }
+.mk-pdf-grip { display: grid; place-items: center; width: 38px; height: 18px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: grab; touch-action: none; }
+.mk-pdf-rail.dragging .mk-pdf-grip { cursor: grabbing; }
+.mk-pdf-grip-dots { width: 16px; height: 6px; opacity: 0.55; background: radial-gradient(circle, currentColor 1.2px, transparent 1.6px) 0 0 / 5.33px 3px; }
+@media (hover: hover) { .mk-pdf-grip:hover .mk-pdf-grip-dots { opacity: 0.9; } }
 .mk-pdf-rail .mk-pdf-tool { width: 38px; height: 38px; }
-.mk-pdf-rail .mk-pdf-tool:first-child { margin-bottom: 7px; position: relative; } /* 고르기 | 그리기 도구 사이 가는 줄 */
-.mk-pdf-rail .mk-pdf-tool:first-child::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: -5px; height: 1px; background: color-mix(in oklab, var(--ok-gray-0) 12%, transparent); }
+.mk-pdf-rail .mk-pdf-grip + .mk-pdf-tool { margin-bottom: 7px; position: relative; } /* 고르기 | 그리기 도구 사이 가는 줄 */
+.mk-pdf-rail .mk-pdf-grip + .mk-pdf-tool::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: -5px; height: 1px; background: color-mix(in oklab, var(--ok-gray-0) 12%, transparent); }
 .mk-pdf-tool[aria-pressed="true"] { background: var(--brand-yellow, var(--ok-yellow-300)); color: var(--ok-gray-900); }
 @media (hover: hover) { .mk-pdf-tool[aria-pressed="true"]:hover { background: var(--brand-yellow, var(--ok-yellow-300)); } }
 /* 그리는 동안 색 · 굵기 · 되돌리기 · 완료는 아래 공용 막대 — 도구 고르기는 왼쪽 줄이 맡는다 */
@@ -2614,9 +2620,9 @@ body.mk-block-dragging .mk-doc p.mk-block-lift > .mk-image.mk-sized { box-shadow
 /* 쪽들 — 양옆 여백은 쪽 폭 계산(pdf-viewer.js sidePad)이 그대로 읽는다. 도구 줄이 있으면 그 자리만큼 */
 .mk-pdf-scroll { flex: 1; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ok-gray-0) 24%, transparent) transparent; }
 .mk-pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: calc(68px + env(safe-area-inset-top)) 8px calc(96px + env(safe-area-inset-bottom)); min-width: min-content; }
-.mk-pdf-view.has-rail .mk-pdf-pages { padding-left: 60px; }
+.mk-pdf-view.has-rail .mk-pdf-pages { padding-right: 60px; }
 /* 좁은 화면(휴대폰): 쪽은 가운데 꽉 차게, 도구 줄은 그 위에 떠 있게 (도구 자리만큼 쪽이 오른쪽으로 밀려 비뚤어 보이던 것) */
-@media (max-width: 600px) { .mk-pdf-view.has-rail .mk-pdf-pages { padding-left: 8px; } }
+@media (max-width: 600px) { .mk-pdf-view.has-rail .mk-pdf-pages { padding-right: 8px; } }
 @media (min-width: 600px) {
   .mk-pdf-pages { padding-left: 24px; padding-right: 24px; gap: 20px; }
   .mk-pdf-view.has-rail .mk-pdf-pages { padding-left: 72px; padding-right: 72px; }
@@ -2756,10 +2762,11 @@ body.mk-block-dragging .mk-doc p.mk-block-lift > .mk-image.mk-sized { box-shadow
   .mk-pdf-title { font-size: 13px; }
   .mk-pdf-sub { font-size: 11px; }
   .mk-pdf-pages { padding-top: 54px; }
-  .mk-pdf-rail { left: 8px; padding: 4px; border-radius: 12px; }
+  .mk-pdf-rail { right: 8px; padding: 4px; border-radius: 12px; }
+  .mk-pdf-grip { width: 32px; height: 14px; }
   .mk-pdf-rail .mk-pdf-tool { width: 32px; height: 32px; }
-  .mk-pdf-rail .mk-pdf-tool:first-child::after { left: 7px; right: 7px; }
-  .mk-pdf-view.has-rail .mk-pdf-pages { padding-left: 52px; }
+  .mk-pdf-rail .mk-pdf-grip + .mk-pdf-tool::after { left: 7px; right: 7px; }
+  .mk-pdf-view.has-rail .mk-pdf-pages { padding-right: 52px; }
   /* 사진 보기 머리줄도 같은 크기 (사진은 그 아래 44px 부터 — .mk-album-stage) */
   .mk-album-head { min-height: 44px; height: 44px; padding: 0 5px 0 12px; }
   .mk-album-btn { height: 32px; padding: 0 10px; border-radius: var(--radius-sm, 8px); font-size: 13px; }
