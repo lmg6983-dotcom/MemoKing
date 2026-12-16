@@ -137,6 +137,9 @@ export function tutEvent(name) {
   if (state.active && STEPS[state.index]?.advance === name) event(name);
 }
 
+/** 휴대폰 뒤로 가기: 첫 인사 말풍선이면 "나중에 볼게요" (처리했으면 true) */
+export const tutorialBack = () => coach?.back() ?? false;
+
 /** 지금 단계 id (튜토리얼 중이 아니면 null) — "Work로 바꿔 보고 다시 Life로" 처럼 두 번에 걸쳐 해 내는 일을 단계 안에서만 세려고 */
 export const tutorialStepId = () => (state.active ? STEPS[state.index]?.id ?? null : null);
 

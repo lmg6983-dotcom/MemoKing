@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+const icons = [...fs.readFileSync(path.join(import.meta.dirname, '..', 'app', 'js', 'icons.js'), 'utf8').matchAll(/^  '?([a-z-]+)'?:/gm)].map((m) => m[1]);
 import { TUTORIAL_STEPS, MOBILE_TUTORIAL_STEPS, TUTORIAL_EVENTS, TUTORIAL_SAMPLE, hasTutorialSample, advanceTutorial, tutorialCounts, tutorialDone, tutorialStepFor, tutorialChapter, tutorialJumps } from '../app/js/core/tutorial.js';
 
 for (const [name, steps] of [['PC', TUTORIAL_STEPS], ['휴대폰', MOBILE_TUTORIAL_STEPS]]) {
-  test(`${name} 튜토리얼: 단계마다 이모지 · 갈 길이 있음 · 사진 파일이 있음`, () => {
+  test(`${name} 튜토리얼: 단계마다 아이콘 · 갈 길이 있음 · 사진 파일이 있음`, () => {
     const ids = steps.map((s) => s.id);
     assert.equal(new Set(ids).size, ids.length, '같은 id 없음');
     for (const s of steps) {
-      assert.ok(s.emoji, `${s.id} 이모지`);
+      assert.ok(icons.includes(s.icon), `${s.id} 아이콘 (icons.js 에 있는 이름)`);
       assert.ok(['list', 'note'].includes(s.win), s.id);
       if (s.advance) assert.ok(TUTORIAL_EVENTS.includes(s.advance), `${s.id} advance`);
       if (s.advance) assert.ok(s.try, `${s.id} 직접 해 보기 안내`);
@@ -98,9 +99,9 @@ test('묶음(chapter): 모든 단계에 있고 같은 묶음은 붙어 있음 ·
   }
   const i = TUTORIAL_STEPS.findIndex((s) => s.id === 'quick');
   const c = tutorialChapter(TUTORIAL_STEPS, i);
-  assert.equal(c.name, '메모킹만의 기능');
+  assert.equal(c.name, '자주 쓰는 기능');
   assert.equal(c.at, 1);
-  assert.equal(c.of, TUTORIAL_STEPS.filter((s) => s.chapter === '메모킹만의 기능').length);
+  assert.equal(c.of, TUTORIAL_STEPS.filter((s) => s.chapter === '자주 쓰는 기능').length);
 });
 
 test('다시 볼 때 바로 가기: 목록 화면에서 시작하는 묶음만, "시작할게요"와 같은 첫 묶음은 빼고', () => {

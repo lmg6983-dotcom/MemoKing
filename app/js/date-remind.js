@@ -162,8 +162,8 @@ class DateChip {
     if (!this.hinted && view.editable && decos && decos.find().length) {
       this.hinted = true;
       // 화면 아래 가운데에 (날짜 바로 아래는 알림 단추가 뜨는 자리) · 단추가 이미 떠 있으면 그것이 설명이므로 띄우지 않는다
-      setTimeout(() => {
-        if (!this.chip && view.dom.querySelector('.mk-date')) hintOnce('date-remind', '밑줄 친 날짜를 누르면 그 시각에 알림을 맞출 수 있어요');
+      setTimeout(() => { // 그사이 메모를 닫았으면 띄우지 않는다 (휴대폰에서 목록 위에 떴다)
+        if (!this.chip && view.dom.getClientRects().length && view.dom.querySelector('.mk-date')) hintOnce('date-remind', '밑줄 친 날짜를 누르면 그 시각에 알림을 맞출 수 있어요');
       }, 900);
     }
     if (this.suspended) return this.hide();

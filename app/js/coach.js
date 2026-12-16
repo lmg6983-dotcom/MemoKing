@@ -1,14 +1,14 @@
 import { flipFrom, haptic, reduceMotion, replayClass } from './dom.js';
+import { icon } from './icons.js';
 // 튜토리얼 말풍선 — 비출 요소 둘레만 밝게 두고 나머지를 어둡게, 옆에 안내 말풍선. (PC·휴대폰 함께)
 // 화면은 그대로 눌러지므로(따라 하기) 비춘 버튼을 실제로 눌러 볼 수 있다.
-//   - 머리: 단계 이모지 · 진행 막대 · 몇 번째인지
-//   - 직접 해 보기 단계: 눌러야 할 곳 하나만 노란 테두리로 비춘다 + "이렇게 해 보세요" — 해 내면 다음 말풍선에 "🎉 잘했어요!" 와 꽃가루
+//   - 머리: 단계 아이콘 · 진행 막대 · 몇 번째인지
+//   - 직접 해 보기 단계: 눌러야 할 곳 하나만 노란 테두리로 비춘다 + "이렇게 해 보세요" — 해 내면 다음 말풍선에 "잘했어요" 와 꽃가루
 //   - 안내만 하는 단계는 아무것도 비추지 않는다 (눌러야 할 곳으로 헷갈리지 않게) — 말풍선만 그 근처에
 //   - 실제 화면 사진(app/assets/tutorial/): 누르면 크게
 //   - 말풍선은 비춘 곳 · 직접 해 볼 곳(step.keep)을 가장 덜 가리는 자리에, 해 보기 시작하면 작은 알약으로 접힘
 // 단계 진행은 PC 는 메인 프로세스, 휴대폰은 tutorial.js 가 맡고(core/tutorial.js), 여기서는 보여 주고 버튼만 전한다.
 
-const PRAISE = ['🎉 잘했어요!', '🌟 완벽해요!', '✨ 멋져요!', '🥳 좋아요!', '💯 바로 그거예요!'];
 const shotUrl = (name) => new URL(`../assets/tutorial/${name}`, import.meta.url).href;
 
 /** @param {{ onStep?: (step: object|null) => void }} [o] onStep: 단계가 바뀔 때 (직접 해 보기 판정의 시작점) */
@@ -206,9 +206,10 @@ export function setupCoach(api, o = {}) {
       if (text != null) e.textContent = text;
       return e;
     };
-    // 머리: 이모지 · 진행 막대 · 몇 번째
+    // 머리: 아이콘 · 진행 막대 · 몇 번째
     const head = el('div', 'coach-head');
-    const emoji = el('span', 'coach-emoji', step.emoji ?? '💡');
+    const mark = el('span', 'coach-icon');
+    mark.append(icon(step.icon ?? 'sparkle'));
     const bar = el('div', 'coach-progress');
     const fill = el('i');
     fill.style.transform = `scaleX(${(step.index + 1) / step.total})`;
@@ -218,7 +219,7 @@ export function setupCoach(api, o = {}) {
     const c = step.chapter;
     const count = el('span', 'coach-count', !c ? `${step.index + 1} / ${step.total}` : c.of > 1 ? `${c.name} ${c.at}/${c.of}` : step.index === 0 ? `모두 ${step.total}단계` : c.name);
     count.title = `전체 ${step.total}단계 중 ${step.index + 1}번째`;
-    head.append(emoji, bar, count);
+    head.append(mark, bar, count);
     if (step.sandbox) {
       // 연습 공간: 여기서 만든 메모는 끝나면 사라진다 (내 메모는 그대로)
       const box = el('span', 'coach-sandbox', '연습 공간');
@@ -233,7 +234,7 @@ export function setupCoach(api, o = {}) {
       head.append(fold);
     }
     const parts = [head];
-    if (step.praise) parts.push(el('div', 'coach-praise', PRAISE[step.index % PRAISE.length]));
+    if (step.praise) parts.push(el('div', 'coach-praise', '잘했어요'));
     parts.push(el('h3', '', step.title), el('p', '', step.text));
     if (step.image) {
       const img = el('img', 'coach-shot');
@@ -285,14 +286,14 @@ export function setupCoach(api, o = {}) {
     if (step.id !== prevId) o.onStep?.(step);
   }
 
-  // 해 냈을 때: 말풍선에서 이모지 꽃가루 (움직임 줄이기에서는 생략)
+  // 해 냈을 때: 말풍선에서 색종이 조각 (움직임 줄이기에서는 생략)
   function confetti() {
     if (reduceMotion()) return;
-    const pieces = ['🎉', '✨', '⭐', '🎊', '💛', '👑'];
+    const colors = ['var(--brand-yellow)', 'var(--ok-blue-300, #74c0fc)', 'var(--ok-green-300, #8ce99a)', 'var(--ok-red-300, #ffa8a8)'];
     for (let i = 0; i < 12; i++) {
       const p = document.createElement('span');
       p.className = 'coach-confetti';
-      p.textContent = pieces[i % pieces.length];
+      p.style.background = colors[i % colors.length];
       p.style.left = `${8 + Math.random() * 84}%`;
       p.style.setProperty('--dx', `${(Math.random() - 0.5) * 120}px`);
       p.style.setProperty('--dy', `${-60 - Math.random() * 90}px`);
@@ -315,9 +316,25 @@ export function setupCoach(api, o = {}) {
   // 창이 늦게 열렸을 때: 지금 이 창의 단계가 있으면 이어서
   api.tutorial.current().then((s) => s && show(s));
 
+  // 첫 인사 말풍선은 화면을 막는 창 — 휴대폰 뒤로 가기 · PC Esc 는 "나중에 볼게요" 와 같다
+  //   (예전: 뒤로 가기가 말풍선을 지나쳐 앱을 나가고, Esc 는 목록 창만 숨겨 말풍선이 남았다)
+  const welcomeShown = () => step?.id === 'welcome' && !bubble.hidden;
+  function back() {
+    if (!welcomeShown()) return false;
+    api.tutorial.action('skip');
+    return true;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.isComposing || !welcomeShown()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    back();
+  }, true);
+
   return {
     get step() {
       return step;
     },
+    back,
   };
 }

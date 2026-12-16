@@ -1442,3 +1442,6 @@ body.m-dragging .folder-side .mf-new { visibility: hidden; }
 .compare-actions { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
 /* 알림 보관함: 하루에 같은 앱 알림이 많으면 "N개 더" 한 줄 (app/js/list-history.js — PC list.css 와 같게) */
 .noti-more { display: block; width: 100%; min-height: 40px; padding: 6px 16px 10px 64px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; text-align: left; }
+
+/* 검색 결과에서 찾은 글자 (search-hits.js — PC · 휴대폰 같음) */
+::highlight(search-hit) { background-color: rgba(255, 140, 0, 0.32); text-decoration: underline 2px rgba(230, 110, 0, 0.9); text-underline-offset: 3px; }

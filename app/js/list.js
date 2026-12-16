@@ -43,6 +43,7 @@ import { renderFolderList, askFolderName, pickFolder, createPickBar, pinItem } f
 import { askSecretPassword, askNewSecretPassword, pickSecretFolder } from './secret-ui.js';
 import { folderList, movedText, UNFILED, UNFILED_LABEL, memosInFolder, withUnfiled } from './core/folders.js';
 import { skillBundle } from './core/ai-skill.js';
+import { markSearchHits } from './search-hits.js';
 
 let listZoom = 1; // 메모 카드 확대 배율 (아래 "메모 카드 확대·축소")
 
@@ -206,6 +207,7 @@ function render() {
     if (before) animateCards(before);
     lastRenderKey = nextRenderKey;
   }
+  markSearchHits(memos.map((m) => cardCache.get(m.id)?.li), searchText); // 찾은 글자를 카드에서 노랗게 (휴대폰과 같음)
   el.empty.hidden = memos.length > 0;
   el.cards.classList.toggle('is-empty', !memos.length); // 빈 카드 칸이 자리를 반 나눠 가져 안내가 아래로 치우치지 않게
   if (!memos.length) renderEmpty(narrowed, elsewhere, outside);
@@ -809,6 +811,19 @@ function renderEmpty(narrowed, elsewhere = 0, outside = 0) {
     actions.append(help);
   }
   el.empty.replaceChildren(art, text, actions);
+  // 찾는 메모가 없으면 휴지통도 본다 — 제목 · 미리 보기에 걸리면 "휴지통에서 N개 찾기" (지운 줄 모르고 찾는 일이 많아서, 휴대폰과 같음)
+  const q = narrowed && !elsewhere && !folderEmpty ? parseQuery(state.query).text.trim() : '';
+  if (q) api.trash.list().then((items) => {
+    const match = textMatcher(q);
+    const n = items.filter((t) => match(t.title, t.preview)).length;
+    if (!n || !actions.isConnected || parseQuery(state.query).text.trim() !== q) return;
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'btn';
+    t.textContent = `휴지통에서 ${n}개 찾기`;
+    t.addEventListener('click', () => openTrash(q));
+    actions.append(t);
+  }, () => {});
 }
 
 // 바뀌지 않은 메모의 카드는 다시 만들지 않고 그대로 옮겨 쌓는다 (휴대폰과 같음)
@@ -1766,6 +1781,51 @@ el.cards.addEventListener('contextmenu', (e) => {
 });
 
 // 카드에 포커스가 있을 때 Delete: 그 메모를 휴지통으로 (아래 되돌리기 띠로 되살림)
+// 키보드로 찾고 열기: 검색칸 Enter = 맨 앞 카드 열기 · ↓ = 맨 앞 카드로, 카드에서 화살표 = 보이는 자리대로 옆 카드 (맨 위에서 ↑ = 검색칸)
+const shownCards = () => [...el.cards.querySelectorAll('.card')].filter((c) => c.getClientRects().length);
+el.search.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key !== 'Enter' && e.key !== 'ArrowDown') return;
+  const first = shownCards()[0];
+  if (!first) return;
+  e.preventDefault();
+  if (e.key === 'Enter') first.click();
+  else first.focus();
+});
+/** 지금 카드에서 dir 쪽으로 가장 가까운 카드 (격자가 엇갈려 쌓여 있어 순서가 아니라 화면 자리로) */
+function cardToward(from, dir) {
+  const a = from.getBoundingClientRect();
+  const ax = a.left + a.width / 2;
+  const ay = a.top + a.height / 2;
+  let best = null;
+  let bestScore = Infinity;
+  for (const c of shownCards()) {
+    if (c === from) continue;
+    const r = c.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - ax;
+    const dy = r.top + r.height / 2 - ay;
+    const main = { ArrowDown: dy, ArrowUp: -dy, ArrowRight: dx, ArrowLeft: -dx }[dir];
+    if (main <= 4) continue;
+    const side = dir === 'ArrowDown' || dir === 'ArrowUp' ? Math.abs(dx) : Math.abs(dy);
+    const score = main + side * 2; // 곧은 쪽을 먼저
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  return best;
+}
+el.cards.addEventListener('keydown', (e) => {
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  const card = e.target.closest?.('.card');
+  if (!card || e.target !== card) return;
+  e.preventDefault();
+  const next = cardToward(card, e.key);
+  if (next) {
+    next.focus();
+    next.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'ArrowUp') el.search.focus();
+});
 el.cards.addEventListener('keydown', (e) => {
   if (e.key !== 'Delete' || e.ctrlKey || e.altKey || e.metaKey) return;
   const card = e.target.closest?.('.card');
@@ -2566,6 +2626,12 @@ async function renderTrash() {
 async function refreshTrashCount() {
   const items = await api.trash.list();
   $('trash-count').textContent = items.length ? `· ${items.length}개` : '';
+}
+// 목록의 "검색 결과 없음" → 휴지통을 같은 검색어로 (설정을 거치지 않으니 닫으면 목록으로)
+async function openTrash(query) {
+  trashEl.search.value = query;
+  await renderTrash();
+  openPanelDialog(trashEl.dialog);
 }
 $('trash-btn').addEventListener('click', async () => {
   trashEl.search.value = '';
