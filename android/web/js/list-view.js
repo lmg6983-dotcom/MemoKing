@@ -459,7 +459,7 @@ function renderEmpty(narrowed, elsewhere = 0, outside = 0) {
     if (inTrash) button(`휴지통에서 ${inTrash}개 찾기`, () => app.openTrash(searchTextOf(state.query)));
   } else {
     button('글 메모', () => app.newMemo(), true);
-    button('🎙 음성 메모', () => app.newMemo({ voice: true }));
+    button('음성 메모', () => app.newMemo({ voice: true }));
     if (workLifeOn() && state.mode === 'work') button(UI.findWithHelper, () => openHelper());
   }
   el.empty.replaceChildren(art, text, actions);

@@ -3,7 +3,7 @@
 //   win: 말풍선을 띄울 화면 ('list' 목록 · 'note' 튜토리얼 중 만든 메모)
 //   target: 비출 요소(앞에서부터 보이는 것 하나, 없으면 가운데 카드)
 //   keep: 말풍선이 가리면 안 되는 곳 (직접 해 볼 본문 글 · 열리는 메뉴) — 말풍선은 이것들을 가장 덜 가리는 자리로
-//   emoji: 말풍선 머리의 그림 글자 · image: 실제 화면 사진 (app/assets/tutorial/)
+//   icon: 말풍선 머리의 선 아이콘 (icons.js 이름) · image: 실제 화면 사진 (app/assets/tutorial/)
 //   advance: 사용자가 이걸 하면 다음 단계로 (직접 해 보기) — 해 내면 "잘했어요" 칭찬과 함께 넘어간다
 //   try: 직접 해 보기 안내 (말풍선 안의 '직접 해 보기' 칸)
 //   sample: 이 단계가 뜨면 메모 끝에 예시 목록(TUTORIAL_SAMPLE)을 저절로 넣는다 (옮겨 볼 줄이 있게)
@@ -133,13 +133,13 @@ export function hasTutorialSample(md) {
 export const TUTORIAL_STEPS = [
   // 다른 메모 앱에 없는 것만 (일반 메모 기능은 써 보면 아는 것이라 뺐다 — 0.68.0)
   {
-    id: 'welcome', chapter: '시작', win: 'list', target: [], emoji: '👑',
-    title: '반가워요! 메모킹이에요',
-    text: '다른 메모 앱에 없는 메모킹만의 기능을 직접 눌러 봐요. 첫 번째는 어디서든 글을 담는 매직 카피예요. 내 메모는 그대로, 예시 메모가 든 연습 공간에서 해요.',
+    id: 'welcome', chapter: '시작', win: 'list', target: [], icon: 'crown',
+    title: '메모킹 둘러보기',
+    text: '메모킹에서 자주 쓰는 기능을 직접 눌러 봐요. 첫 번째는 어디서든 글을 담는 매직 카피예요. 내 메모는 그대로, 예시 메모가 든 연습 공간에서 해요.',
     next: '매직 카피부터 해 볼게요', skip: '나중에 볼게요',
   },
   {
-    id: 'quick', chapter: '메모킹만의 기능', win: 'list', target: [], needs: 'quickMemo', advance: 'quick-memo', emoji: '⚡',
+    id: 'quick', chapter: '자주 쓰는 기능', win: 'list', target: [], needs: 'quickMemo', advance: 'quick-memo', icon: 'zap',
     title: '매직 카피 (Ctrl+Alt+C)',
     text: '웹 페이지나 문서에서 글을 고르고 Ctrl+Alt+C, 곧바로 메모가 돼요. 파일이나 이미지를 고르고 눌러도 돼요.',
     try: '웹 브라우저나 메모장에서 글을 조금 끌어 고르고 Ctrl+Alt+C를 눌러 보세요',
@@ -147,22 +147,22 @@ export const TUTORIAL_STEPS = [
     next: LATER,
   },
   {
-    id: 'capture', chapter: '메모킹만의 기능', win: 'list', target: [], needs: 'quickMemo', advance: 'capture-done', emoji: '✂️',
+    id: 'capture', chapter: '자주 쓰는 기능', win: 'list', target: [], needs: 'quickMemo', advance: 'capture-done', icon: 'image',
     title: '매직 카피 두 번: 화면 잘라 메모',
-    text: 'Ctrl+Alt+C를 빠르게 두 번! 화면이 멈추면 담고 싶은 곳을 끌어서 잘라요. 자른 이미지가 바로 메모가 돼요.',
+    text: 'Ctrl+Alt+C를 빠르게 두 번 누르면 화면이 멈춰요. 담고 싶은 곳을 끌어 자르면 그 이미지가 메모가 돼요.',
     try: 'Ctrl+Alt+C를 빠르게 두 번 누르고, 아무 곳이나 네모로 끌어 보세요',
     offText: '설정에서 매직 카피 키를 켜면 Ctrl+Alt+C를 빠르게 두 번 눌러 화면의 원하는 곳을 잘라 메모로 담아요.',
     next: LATER,
   },
   {
-    id: 'list-crown', chapter: '메모킹만의 기능', win: 'list', target: ['#list-top-btn'], advance: 'list-crown-on', emoji: '👑',
+    id: 'list-crown', chapter: '자주 쓰는 기능', win: 'list', target: ['#list-top-btn'], advance: 'list-crown-on', icon: 'crown',
     title: '창을 스티커처럼 늘 위에',
     text: '왕관을 누르면 다른 창에 가려지지 않아요. 메모 창도 똑같고, 테이프로 바탕화면에 붙여 둘 수도 있어요. 창 위에 왕관 스티커가 붙고, 창이 좁거나 화면 끝이면 작아져서 이 자리에 들어가요. 스티커나 작은 왕관을 누르면 떼어져요.',
     try: '오른쪽 위 왕관을 눌러 보세요',
     next: LATER,
   },
   {
-    id: 'history', chapter: '메모킹만의 기능', win: 'list', target: ['[data-tab="history"]'], needs: 'history', emoji: '📥',
+    id: 'history', chapter: '자주 쓰는 기능', win: 'list', target: ['[data-tab="history"]'], needs: 'history', icon: 'inbox',
     title: '놓친 알림도 다시 보기 (알림 보관함)',
     text: '카카오톡처럼 금방 사라지는 Windows 알림을 모아 두고 다시 찾아봐요. 이 PC에만 저장하고, 앱마다 모으지 않게 고를 수 있어요.',
     offText: '카카오톡처럼 금방 사라지는 Windows 알림을 모아 두고 다시 찾아봐요. 다른 앱 알림을 읽는 기능이라 처음엔 꺼져 있어요. 켜도 이 PC에만 저장해요.',
@@ -170,7 +170,7 @@ export const TUTORIAL_STEPS = [
     next: '다음',
   },
   {
-    id: 'mode', chapter: '메모킹만의 기능', win: 'list', target: ['#mode-switch:not([hidden])'], keep: ['#mode-switch'], needs: 'workLife', advance: 'mode-switched', emoji: '🌗',
+    id: 'mode', chapter: '자주 쓰는 기능', win: 'list', target: ['#mode-switch:not([hidden])'], keep: ['#mode-switch'], needs: 'workLife', advance: 'mode-switched', icon: 'swap',
     title: '일할 때는 Work, 쉴 때는 Life',
     text: '왼쪽 위 해와 달 스위치로 일할 때 쓰는 메모(Work)와 일상 메모(Life)를 나눠 봐요. 메모마다 Work · Life 태그가 붙고, 지금 모드는 작업 표시줄 아이콘의 작은 표시로 보여요. 새 메모도 지금 모드로 들어가요.',
     try: '스위치를 눌러 Work로 바꿔 보고, 다시 눌러 Life로 돌아와 보세요',
@@ -179,55 +179,55 @@ export const TUTORIAL_STEPS = [
     next: LATER,
   },
   {
-    id: 'done', chapter: '마무리', win: 'list', target: [], emoji: '🎉',
-    title: '준비 끝!',
+    id: 'done', chapter: '마무리', win: 'list', target: [], icon: 'check',
+    title: '둘러보기 끝',
     text: '연습 공간은 치우고 내 메모로 돌아갈게요. 창을 닫아도 메모킹은 작업 표시줄 오른쪽 아래(^)에서 기다려요. 이 안내는 설정의 사용법 둘러보기에서 다시 볼 수 있어요.',
-    next: '메모 쓰러 가기 ✏️',
+    next: '메모 쓰러 가기',
   },
 ];
 
 // 휴대폰: 같은 말풍선, 휴대폰 화면에 맞춘 단계 (목록 화면 ↔ 메모 화면)
 export const MOBILE_TUTORIAL_STEPS = [
   {
-    id: 'welcome', chapter: '시작', win: 'list', target: [], emoji: '👑',
-    title: '반가워요! 메모킹이에요',
+    id: 'welcome', chapter: '시작', win: 'list', target: [], icon: 'crown',
+    title: '메모킹 둘러보기',
     text: '직접 눌러 보며 배워요. 내 메모는 그대로 두고 예시 메모가 든 연습 공간에서 해요. 언제든 그만둘 수 있어요.',
     next: '시작할게요', skip: '나중에 볼게요',
   },
   {
-    id: 'new-memo', chapter: '메모킹만의 메모', win: 'list', target: ['#fab-menu:not([hidden]) [data-new="text"]', '#fab'], keep: ['#fab-menu:not([hidden]) [data-new]', '#fab'], advance: 'memo-created', emoji: '✨',
-    title: '첫 메모를 만들어 볼까요?',
-    text: '노란 + 를 누르면 🎙️ 음성, 🎨 손, ✏️ 글 메모가 펼쳐져요.',
+    id: 'new-memo', chapter: '메모 쓰기', win: 'list', target: ['#fab-menu:not([hidden]) [data-new="text"]', '#fab'], keep: ['#fab-menu:not([hidden]) [data-new]', '#fab'], advance: 'memo-created', icon: 'plus',
+    title: '첫 메모 만들기',
+    text: '노란 + 를 누르면 음성, 손, 글 메모가 펼쳐져요.',
     try: '+ 를 누르고 "글 메모"를 골라 보세요',
   },
   {
-    id: 'move', chapter: '메모킹만의 메모', win: 'note', target: ['.mode-knob .mk-dial', '.mode-knob'], keep: ['.ProseMirror > *', '.mode-knob'], sample: true, advance: 'mode-moved', emoji: '↕️', image: 'm-move.jpg',
+    id: 'move', chapter: '메모 쓰기', win: 'note', target: ['.mode-knob .mk-dial', '.mode-knob'], keep: ['.ProseMirror > *', '.mode-knob'], sample: true, advance: 'mode-moved', icon: 'tune', image: 'm-move.jpg',
     title: '다이얼로 옮기기',
     text: '오른쪽 아래 다이얼로 글 고치기, 옮기기, 글 위에 그리기를 골라요. 옮기기에서는 줄, 이미지, 표를 짧게 눌러 끌면 돼요 (연습용 장보기 목록을 넣어 뒀어요). 글을 복사하거나 고칠 땐 글 고치기로.',
     try: '오른쪽 아래 다이얼을 한 번 눌러 옮기기로 돌려 보세요',
     next: LATER,
   },
   {
-    id: 'annotate', chapter: '메모킹만의 메모', win: 'note', target: ['.mode-knob .mk-dial', '.mode-knob'], keep: ['.mode-knob', '.mode-knob.open .mk-stop', '.mk-annot-bar'], advance: 'annotate-done', emoji: '🖍️', // 펼친 다이얼 칸(그리기)도 가리지 않게
+    id: 'annotate', chapter: '메모 쓰기', win: 'note', target: ['.mode-knob .mk-dial', '.mode-knob'], keep: ['.mode-knob', '.mode-knob.open .mk-stop', '.mk-annot-bar'], advance: 'annotate-done', icon: 'highlighter', // 펼친 다이얼 칸(그리기)도 가리지 않게
     title: '글 위에 바로 그리기',
     text: '다이얼을 글 위에 그리기로 돌리면 글자 위에 밑줄이나 동그라미를 쳐요. 글의 자리는 그대로예요. 다 그렸으면 다이얼을 한 번 더 눌러 글 고치기로 돌리면 저장돼요.',
     try: '다이얼을 누르면 둘레에 칸이 펼쳐져요. 맨 위 그리기를 눌러 글 위에 쓱 긋고, 다이얼을 다시 눌러 끝내요',
     next: LATER,
   },
   {
-    id: 'voice', chapter: '메모킹만의 메모', win: 'note', target: ['#add-btn', '#format-bar'], emoji: '🎙️', image: 'm-voice.jpg',
+    id: 'voice', chapter: '메모 쓰기', win: 'note', target: ['#add-btn', '#format-bar'], icon: 'mic', image: 'm-voice.jpg',
     title: '말로 메모하기',
     text: '+ 버튼에서 "음성 녹음"을 누르고 말하면, 말한 내용이 글로 받아 적혀 녹음과 함께 들어가요. 화면을 꺼도 계속 녹음돼요.',
     next: '다음',
   },
   {
-    id: 'back', chapter: '메모킹만의 메모', win: 'note', target: ['#back-btn'], advance: 'note-closed', emoji: '↩️',
+    id: 'back', chapter: '메모 쓰기', win: 'note', target: ['#back-btn'], advance: 'note-closed', icon: 'undo',
     title: '목록으로 돌아가요',
     text: '적은 내용은 이미 저장되어 있어요. 휴대폰의 뒤로 가기를 눌러도 돼요.',
     try: '왼쪽 위 버튼을 눌러 보세요',
   },
   {
-    id: 'mode', chapter: '목록', win: 'list', target: ['#mode-switch:not([hidden])'], keep: ['#mode-switch'], needs: 'workLife', advance: 'mode-switched', emoji: '🌗',
+    id: 'mode', chapter: '목록', win: 'list', target: ['#mode-switch:not([hidden])'], keep: ['#mode-switch'], needs: 'workLife', advance: 'mode-switched', icon: 'swap',
     title: '일할 때는 Work, 쉴 때는 Life',
     text: '검색 줄 옆 해와 달 스위치로 일할 때 쓰는 메모(Work)와 일상 메모(Life)를 나눠 봐요. 메모마다 Work · Life 태그가 붙어요.',
     try: '스위치를 눌러 Work로 바꿔 보고, 다시 눌러 Life로 돌아와 보세요',
@@ -236,28 +236,28 @@ export const MOBILE_TUTORIAL_STEPS = [
     next: LATER,
   },
   {
-    id: 'tabs', chapter: '목록', win: 'list', target: ['.tabs'], emoji: '🔔',
+    id: 'tabs', chapter: '목록', win: 'list', target: ['.tabs'], icon: 'tabs',
     title: '아래 탭으로 오가기',
     text: '메모, 일정, 알림 보관함 탭이 아래에 있어요. 일정에서는 캘린더와 회상(그날의 이미지와 메모)을, 알림 보관함에서는 지나간 알림을 봐요.',
     next: '다음',
   },
   {
-    id: 'share', chapter: '함께 쓰기', win: 'list', target: [], emoji: '📤',
+    id: 'share', chapter: '함께 쓰기', win: 'list', target: [], icon: 'share',
     title: '다른 앱에서 바로 담기',
     text: '인터넷, 사진, 녹음 앱에서 "공유"에서 "메모킹"을 누르면 바로 메모가 돼요.',
     next: '다음',
   },
   {
-    id: 'settings', chapter: '함께 쓰기', win: 'list', target: ['#settings-btn'], emoji: '☁️',
+    id: 'settings', chapter: '함께 쓰기', win: 'list', target: ['#settings-btn'], icon: 'cloud',
     title: 'PC와 함께 쓰기',
     text: '설정에서 Google Drive를 연결하면 PC 메모킹과 메모가 맞춰져요. 이 안내도 설정에서 다시 볼 수 있어요.',
     next: '다음',
   },
   {
-    id: 'done', chapter: '마무리', win: 'list', target: [], emoji: '🎉',
-    title: '준비 끝!',
-    text: '연습 공간의 메모는 치우고 내 메모로 돌아갈게요. 바꿔 본 보기도 처음대로예요. 떠오를 때 바로, 메모킹과 함께 👑',
-    next: '메모 쓰러 가기 ✏️',
+    id: 'done', chapter: '마무리', win: 'list', target: [], icon: 'check',
+    title: '둘러보기 끝',
+    text: '연습 공간의 메모는 치우고 내 메모로 돌아갈게요. 바꿔 본 보기도 처음대로예요. 이 안내는 설정에서 다시 볼 수 있어요.',
+    next: '메모 쓰러 가기',
   },
 ];
 

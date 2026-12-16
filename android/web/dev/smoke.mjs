@@ -2733,12 +2733,12 @@ try {
     await page.waitForTimeout(300);
     await page.tap('#tutorial-btn');
     const welcome = await stepIs('welcome');
-    const head = await page.evaluate(() => ({ emoji: document.querySelector('.coach-emoji')?.textContent, bar: !!document.querySelector('.coach-progress i') }));
+    const head = await page.evaluate(() => ({ icon: document.querySelector('.coach-icon use')?.getAttribute('href')?.replace('#i-', ''), bar: !!document.querySelector('.coach-progress i') }));
     await shot('24-tutorial-welcome');
     await page.tap('.coach-bubble .coach-next');
     const newMemo = await stepIs('new-memo');
     const trying = await page.evaluate(() => !!document.querySelector('.coach-try') && document.querySelector('.coach-spot').classList.contains('pulse'));
-    check('튜토리얼: 설정 › 사용법 둘러보기 → 이모지·진행 막대 · 직접 해 보기 단계는 누를 곳만 노란 테두리 + 해 보기 안내 (손가락 이모지 없음)', welcome && head.emoji === '👑' && head.bar && newMemo && trying, JSON.stringify({ welcome, head, newMemo, trying }));
+    check('튜토리얼: 설정 › 사용법 둘러보기 → 아이콘·진행 막대 · 직접 해 보기 단계는 누를 곳만 노란 테두리 + 해 보기 안내 (손가락 이모지 없음)', welcome && head.icon === 'crown' && head.bar && newMemo && trying, JSON.stringify({ welcome, head, newMemo, trying }));
     await page.tap('#fab');
     await page.waitForTimeout(300);
     await page.tap('#fab-menu [data-new="text"]');
