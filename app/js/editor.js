@@ -29,7 +29,7 @@ import { touchMode } from './keyboard-guard.js';
 import { promptChoice } from './rename-content.js';
 import { isDocumentFile, documentPages, documentPdf, decodeTxtBytes, preloadDocument } from './doc-pages.js';
 import { openPdfViewer } from './pdf-viewer.js';
-import { warmPdf, pdfThumbnail } from './pdf-engine.js';
+import { warmPdf, pdfThumbnail, makeImagePdf, pageJpeg } from './pdf-engine.js';
 import { CARD_TITLE, remarkLinkCards, loneUrl, pastedLinkTitle, hostOf } from './core/link-preview.js';
 import { extOf, fileKind } from './core/file-kinds.js';
 import { wrapOrphanRows, cellsToGrid, gridToHtml, parseTsv, CELL_BREAK_HTML } from './core/tables.js';
@@ -37,7 +37,7 @@ import { autoFitTable, tableReviewReasons } from './core/table-autofit.js';
 import { keepIndent, keepLeadingSpaces, hasLeadingSpaces, NBSP } from './core/indent-spaces.js';
 import { INVISIBLE } from './tidy-text.js';
 import { plainTextOf, spacedHtml } from './clipboard-text.js';
-import { isOwnDragOut, handleImageCopy, saveBlock, shareBlock, canShare } from './copy-content.js';
+import { isOwnDragOut, handleImageCopy, saveBlock, shareBlock, canShare, saveFile as saveOut, bytesBase64 } from './copy-content.js';
 import { findTags, unescapeTags, suggestTags, sameTag, TAG_CHAR } from './core/tags.js';
 import { createTableExtras, applyTables, toggleAccent, resetTableSize, isAccent, tableExtrasKey, mergeSelectedCells, tableAt, splitTableAt, joinNextTable, tableToBlocks, tableLines } from './table-extras.js';
 import { createListDrag, moveItemBy, currentItem } from './list-drag.js';
@@ -136,6 +136,22 @@ export async function previewPdf(src, name = 'PDF', { onSave = null } = {}) {
     return res.arrayBuffer();
   });
   return openPdfViewer({ bytes, name, onExternal: fileOpener ? () => fileOpener(src) : null, onSave });
+}
+
+/** 그림 주소 → 흰 바탕 캔버스 (PDF 쪽으로 — 투명한 곳이 검게 되지 않게) */
+async function imageCanvas(url) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = url;
+  await img.decode().catch(() => { throw new Error('장 그림을 읽지 못했어요'); });
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0);
+  return c;
 }
 
 let inkReader = null; // 손 메모 SVG 글 읽기 (createNoteEditor 의 readAttachment)
@@ -1495,6 +1511,15 @@ export async function createNoteEditor(root, { markdown, onChange, onState, onEm
         if (!cur) return null;
         const r = await saveBlock(v, images[i].pos, cur, null);
         return r && r !== 'cancelled' ? '이 장을 저장했어요' : null;
+      },
+      // 문서를 장마다 그림으로 넣은 묶음: 모든 장(그린 장은 그린 그대로)을 PDF 한 파일로 저장
+      onSavePdf: !album || !isAlbumPageTitle(v.state.doc.nodeAt(pos)?.attrs.title) ? null : async () => {
+        const pages = collect();
+        const jpegs = [];
+        for (const it of pages) jpegs.push(await pageJpeg(await imageCanvas(vaultUrl(it.src))));
+        const name = `${(plainAlt(pages[0]?.alt) || '문서').replace(/\s*\d+쪽$/, '') || '문서'}.pdf`;
+        const r = await saveOut({ base64: bytesBase64(makeImagePdf(jpegs)), name, mime: 'application/pdf' });
+        return r && r !== 'cancelled' ? `${pages.length}쪽을 PDF로 저장했어요` : null;
       },
       onShare: canShare() ? async (i) => {
         const cur = nodeOf(images[i]);
