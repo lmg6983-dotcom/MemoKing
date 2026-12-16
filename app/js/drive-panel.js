@@ -187,7 +187,7 @@ export function setupDrivePanel({ api, onVault, confirm, showFiles = () => {}, m
     $('sync-mark').textContent = conflicts.length && sum.tone !== 'error' ? String(conflicts.length) : '';
     syncBtn.classList.toggle('has-conflicts', Boolean(conflicts.length) && sum.tone !== 'error');
     paintBar($('sync-line'), sum);
-    const label = `Google Drive 동기화: ${sum.title}${sum.tone === 'off' && !info.connected ? ' — 휴대폰 · 다른 PC와 같은 메모를 쓰려면 눌러서 연결' : ''}${sum.tone === 'busy' && sum.sub ? ` — ${sum.sub}` : ''}${conflicts.length ? `, 충돌 사본 ${conflicts.length}개` : ''}`;
+    const label = `Google Drive 동기화: ${sum.title}${sum.tone === 'off' && !info.connected ? '. 휴대폰 · 다른 PC와 같은 메모를 쓰려면 눌러서 연결' : ''}${sum.tone === 'busy' && sum.sub ? `, ${sum.sub}` : ''}${conflicts.length ? `, 충돌 사본 ${conflicts.length}개` : ''}`;
     syncBtn.title = label;
     syncBtn.setAttribute('aria-label', label);
     if (!pop.hidden) fillPop(sum);
