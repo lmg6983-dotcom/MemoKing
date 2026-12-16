@@ -25,8 +25,26 @@ export const useImageThumbs = (w) => void (imageThumb = Math.round(w));
 export const shownUrl = (src) => (imageThumb && !String(src).startsWith('secret-file/') && /\.(jpe?g|png|webp|bmp)$/i.test(src) ? `${vaultUrl(src)}?thumb=${imageThumb}` : vaultUrl(src));
 /** 작은 자리(사진 줄의 썸네일 등)에 보일 주소 — 줄인 그림을 쓰는 창이면 폭 w 로 */
 export const smallUrl = (url, src, w) => (imageThumb && !String(src).startsWith('secret-file/') && /\.(jpe?g|png|webp|bmp)$/i.test(src) ? `${url}?thumb=${w}` : url);
-/** 줄인 그림 주소 → 원본 주소 */
-export const fullUrl = (url) => String(url).replace(/\?thumb=\d+$/, '');
+/** 줄인 그림 주소 → 원본 주소 (다시 부른 표시 retry= 도 뺀다) */
+export const fullUrl = (url) => String(url).replace(/[?&](?:thumb|retry)=\d+/g, '');
+
+// 아직 없는 첨부: 다른 기기에서 메모 글이 그림 파일보다 먼저 동기화되면 그림이 깨진 채로 남았다 (휴대폰에서 주석 넣은 PDF 썸네일 등).
+//   깨지면 잠시 뒤 몇 번 다시 부른다 (3초 … 3분) — 파일이 오면 저절로 보인다. 같은 주소는 실패가 남아 있을 수 있어 retry= 를 붙인다
+const RETRY_SEC = [3, 8, 20, 45, 90, 180];
+/** @param {HTMLImageElement} img @param {(broken: boolean) => void} mark 깨짐 표시 (다시 보이면 false) */
+export function retryBrokenImage(img, mark) {
+  let n = 0;
+  img.addEventListener('load', () => mark(false));
+  img.addEventListener('error', () => {
+    mark(true);
+    const url = img.src.replace(/[?&]retry=\d+/, '');
+    if (/^(data|blob):/.test(url) || n >= RETRY_SEC.length) return;
+    const wait = RETRY_SEC[n++] * 1000;
+    setTimeout(() => {
+      if (img.isConnected && img.src.replace(/[?&]retry=\d+/, '') === url) img.src = `${url}${url.includes('?') ? '&' : '?'}retry=${n}`;
+    }, wait);
+  });
+}
 
 const MIME_EXT = {
   'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/bmp': 'bmp',

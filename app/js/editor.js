@@ -22,7 +22,7 @@ import { icon } from './icons.js';
 import { remarkEmptyTasks } from './core/empty-tasks.js';
 import { remarkInlineHtmlMarks, stringifyHandlers, safeColor, DEFAULT_HIGHLIGHT } from './core/html-marks.js';
 import { needsLocalCopy, pickImageSource } from './core/remote-images.js';
-import { vaultUrl, shownUrl, mediaKind, baseName } from './media.js';
+import { vaultUrl, shownUrl, mediaKind, baseName, retryBrokenImage } from './media.js';
 import { onMedia, videoPoster } from './video-poster.js';
 import { openAlbumViewer } from './album-viewer.js';
 import { touchMode } from './keyboard-guard.js';
@@ -151,7 +151,7 @@ function inkView(node, view, getPos) {
   img.src = vaultUrl(node.attrs.src);
   img.alt = node.attrs.alt ?? '';
   img.draggable = false;
-  img.onerror = () => dom.classList.add('broken');
+  retryBrokenImage(img, (b) => dom.classList.toggle('broken', b));
   img.className = 'ink-light-src';
   // 투명 바탕: 어두운 화면용 그림도 함께 (검은 펜 ↔ 흰 펜만 바꿈) — 어느 것을 보일지는 CSS 가 메모 색·다크 모드로 고른다
   const bg = bgOfAlt(node.attrs.alt);
@@ -278,7 +278,7 @@ function mediaView(node, view, getPos) {
     dom.classList.add('mk-sized');
     dom.style.width = `${w}%`;
   }
-  dom.onerror = () => dom.classList.add('broken');
+  retryBrokenImage(dom, (b) => dom.classList.toggle('broken', b));
   // 누르면 크게 보기 — 묶음 사진은 누른 장부터 넘겨 보고, 한 장짜리 그림도 같은 보기로
   dom.addEventListener('click', (e) => {
     if (e.defaultPrevented || typeof getPos !== 'function') return;
