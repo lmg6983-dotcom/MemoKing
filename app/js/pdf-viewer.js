@@ -11,7 +11,8 @@
 //     고르면 위에 [복사 · 형광펜 색들 · 네모 테두리]. 형광펜 · 테두리는 획으로 넣는다 (주석과 같이 PDF 에 저장 · 주석 모드의 지우개 · 되돌리기로 고친다)
 //   Esc · 휴대폰 뒤로 가기: 주석 중이면 주석 끝내기(저장), 아니면 닫기
 import { openPdf } from './pdf-engine.js';
-import { saveFile, bytesBase64 } from './copy-content.js';
+import { saveFile } from './copy-content.js';
+import { bytesBase64 } from './core/base64.js';
 import { icon } from './icons.js';
 import { createInkSurface, createInkToolbar, inkHistory, inkTools, inkKeys, strokeEl } from './ink-editor.js';
 import { point, HIGHLIGHT_COLORS, PT_PER_MM } from './core/ink.js';

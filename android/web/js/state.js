@@ -15,6 +15,7 @@ export const app = {
   filterByTag: (_name) => {},
   deliverRecording: async (_result) => {},
   closeFabMenu: () => false,
+  openTrash: (_query) => {},
   sttTerms: () => [],
 };
 

@@ -329,13 +329,6 @@ export async function saveBlock(view, pos, node, target) {
 /** 만든 파일 { base64, name, mime } 을 저장 (PC: 저장 창 · 휴대폰: 안드로이드 저장 창 · 브라우저: 내려받기) → 저장한 이름 | 'cancelled' */
 export const saveFile = (f) => (host.save ?? download)(f);
 
-/** 바이트 → base64 (큰 PDF 도 한 번에 문자열을 만들지 않게 조각으로) */
-export function bytesBase64(bytes) {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-}
-
 /** 공유할 수 있는 앱인가 (휴대폰: 안드로이드 공유 창 — PC 에는 없음) */
 export const canShare = () => Boolean(host.share);
 

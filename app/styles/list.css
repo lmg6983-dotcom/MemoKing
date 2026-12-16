@@ -1177,3 +1177,6 @@ body > :is(.mem-album, .mem-preview)::before { content: ''; position: absolute; 
 .set-sec > .btn { margin: 0 0 8px; }
 .set-sec :is(.drive-box, .path-row) .drive-actions .btn:not(.primary) { background: var(--fill-tab); } /* 상자를 걷었으니 단추는 카드 위 옅은 회색 */
 .set-sec .phone-box .phone-qr { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); } /* QR 흰 바탕이 흰 카드에 묻히지 않게 */
+
+/* 검색 결과에서 찾은 글자 (search-hits.js — PC · 휴대폰 같음) */
+::highlight(search-hit) { background-color: rgba(255, 140, 0, 0.32); text-decoration: underline 2px rgba(230, 110, 0, 0.9); text-underline-offset: 3px; }

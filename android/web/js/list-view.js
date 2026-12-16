@@ -30,6 +30,7 @@ import { isSecretId } from '../../app/js/core/secret-folders.js';
 import { openContextMenu } from '../../app/js/ctx-menu.js';
 import { folderList, movedText, isFolderName, UNFILED, UNFILED_LABEL, memosInFolder, withUnfiled } from '../../app/js/core/folders.js';
 import { searchPlaceholder, otherFolderLink, otherFolderEmpty, cardPreviewLines } from '../../app/js/core/list-context.js';
+import { markSearchHits } from '../../app/js/search-hits.js';
 
 const $ = (x) => document.getElementById(x);
 const el = {
@@ -454,12 +455,22 @@ function renderEmpty(narrowed, elsewhere = 0, outside = 0) {
       el.search.dispatchEvent(new Event('input', { bubbles: true }));
       render();
     }, true);
+    const inTrash = trashHits(searchTextOf(state.query));
+    if (inTrash) button(`휴지통에서 ${inTrash}개 찾기`, () => app.openTrash(searchTextOf(state.query)));
   } else {
     button('글 메모', () => app.newMemo(), true);
     button('🎙 음성 메모', () => app.newMemo({ voice: true }));
     if (workLifeOn() && state.mode === 'work') button(UI.findWithHelper, () => openHelper());
   }
   el.empty.replaceChildren(art, text, actions);
+}
+
+// 찾는 메모가 없을 때: 휴지통의 제목 · 미리 보기에 걸리는 수 (지운 줄 모르고 찾는 일이 많아서 — PC list.js 와 같음)
+const searchTextOf = (query) => parseQuery(query).text.trim();
+function trashHits(text) {
+  if (!text) return 0;
+  const match = textMatcher(text);
+  return (app.vault?.trashList() ?? []).filter((t) => match(t.title, t.preview)).length;
 }
 
 function filterCount() {
@@ -492,6 +503,7 @@ export function render() {
   link.textContent = outside > 0 ? otherFolderLink(outside) : elsewhere ? `${MODE_LABEL[otherMode(state.mode)]}에서 ${elsewhere}개 더 찾았어요` : '';
   // 다시 그려도 남은 카드는 옛 자리에서 새 자리로 미끄러진다 (지우기·되돌리기·필터 — 툭 끊겨 바뀌지 않게)
   glideCards(() => layoutCards(memos));
+  markSearchHits(memos.map((m) => cardCache.get(m.id)?.li), searchText); // 찾은 글자를 카드에서 노랗게 (PC 와 같음)
   el.empty.hidden = memos.length > 0;
   el.empty.parentElement.classList.toggle('is-empty', !memos.length); // 안내 · 단추를 목록 칸 가운데에 (PC 와 같이)
   if (!memos.length) renderEmpty(narrowed, elsewhere, outside);
@@ -926,7 +938,7 @@ function hintCards() {
   if (state.tab !== 'memos') return; // 그사이 일정 · 보관함 탭으로 갔으면 다음에 (달력 위에 메모 카드 안내가 뜨지 않게)
   const card = document.querySelector('.item .card');
   if (!card?.getClientRects().length) return; // 목록이 안 보이면 다음에
-  hintOnce('card-gestures', '카드를 오른쪽으로 밀면 휴지통으로 가요(되돌릴 수 있어요). 꾹 누르면 메뉴가 뜨고, 꾹 누르거나 왼쪽으로 당긴 채 멈추면 들려서 폴더로 옮길 수 있어요', { anchor: card });
+  hintOnce('card-gestures', '카드를 오른쪽으로 밀면 휴지통(되돌릴 수 있어요), 꾹 누르면 메뉴, 누른 채 끌면 폴더로 옮겨요', { anchor: card });
 }
 
 // ---------- 필터 ----------
@@ -1724,6 +1736,7 @@ let staleTimer = null;
 const covered = () => !isTwoPane() && !$('note-screen').hidden;
 
 export function show() {
+  closeHint(); // 메모 화면에서 뜬 안내(날짜 알림 등)가 목록 위에 남지 않게
   const wasHidden = el.screen.hidden;
   el.screen.hidden = false;
   if (wasHidden) render(); // 숨어 있던 동안에는 카드 높이를 잴 수 없어 다시 쌓는다
@@ -1738,6 +1751,12 @@ export function show() {
 /** 뒤로 가기: 필터 패널 → 검색어 → 알림 탭 순으로 풀고, 더 없으면 false */
 export function back() {
   if (stopPicking()) return true;
+  // 좁은 화면에서 카드 위에 뜬 폴더 목록 (밖을 누를 때처럼 닫는다 — 예전: 뒤로 가기가 지나쳐 앱을 나갔다)
+  if (sideOverlay) {
+    sideOverlay = false;
+    applyFolderSide();
+    return true;
+  }
   // 일정 탭의 펼친 입력창을 먼저 (메모 탭의 검색 · 필터보다 — 보이지 않는 것이 먼저 풀리지 않게)
   if (state.tab === 'reminders' && remindersTab?.closeQuick?.()) return true;
   if (!el.filterPanel.hidden) {

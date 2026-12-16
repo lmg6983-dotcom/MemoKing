@@ -315,9 +315,25 @@ export function setupCoach(api, o = {}) {
   // 창이 늦게 열렸을 때: 지금 이 창의 단계가 있으면 이어서
   api.tutorial.current().then((s) => s && show(s));
 
+  // 첫 인사 말풍선("반가워요!")은 화면을 막는 창 — 휴대폰 뒤로 가기 · PC Esc 는 "나중에 볼게요" 와 같다
+  //   (예전: 뒤로 가기가 말풍선을 지나쳐 앱을 나가고, Esc 는 목록 창만 숨겨 말풍선이 남았다)
+  const welcomeShown = () => step?.id === 'welcome' && !bubble.hidden;
+  function back() {
+    if (!welcomeShown()) return false;
+    api.tutorial.action('skip');
+    return true;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.isComposing || !welcomeShown()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    back();
+  }, true);
+
   return {
     get step() {
       return step;
     },
+    back,
   };
 }

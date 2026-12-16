@@ -37,7 +37,7 @@ import { pickSecretFolder } from '../../app/js/secret-ui.js';
 import { isSecretId, parseSecretId } from '../../app/js/core/secret-folders.js';
 import { setupUpdates, checkForUpdate, refreshUpdateRow } from './updates.js';
 import * as note from './note-view.js';
-import { setupTutorial, maybeStartTutorial, startTutorial, tutEvent, tutorialWaitsFor } from './tutorial.js';
+import { setupTutorial, maybeStartTutorial, startTutorial, tutEvent, tutorialWaitsFor, tutorialBack } from './tutorial.js';
 import * as panes from './panes.js';
 import { attachSliders } from '../../app/js/seg-slider.js';
 import { printHtml, pagePx, pageFullPx } from './print-html.js';
@@ -1525,11 +1525,13 @@ $('tutorial-btn').addEventListener('click', () => {
   if (note.isOpen()) app.showList();
   setTimeout(startTutorial, 250);
 });
-$('trash-btn').addEventListener('click', () => {
-  $('trash-search').value = '';
+function openTrash(query = '') {
+  $('trash-search').value = query;
   renderTrash();
   openSheet($('trash-sheet'));
-});
+}
+$('trash-btn').addEventListener('click', () => openTrash());
+app.openTrash = openTrash; // 목록의 "검색 결과 없음" → 휴지통에서 같은 말로 (PC list.js 와 같이)
 $('trash-clear').addEventListener('click', async () => {
   if (!(await confirmDialog('휴지통의 메모를 모두 영구 삭제할까요?\n되돌릴 수 없어요.', '휴지통 비우기'))) return;
   const { memos } = app.vault.emptyTrash();
@@ -1968,6 +1970,7 @@ document.addEventListener('visibilitychange', () => {
 // 뒤로 가기: 확인 창 → 열린 창(다른 캘린더 · 일정 만들기 등) → 색판 → 시트 → 메모 → 목록의 검색·필터 → (앱이 뒤로)
 setBackHandler(() => {
   if (closeConfirm()) return true;
+  if (tutorialBack()) return true; // 첫 인사 말풍선: 나중에 볼게요
   if (note.closeFind()) return true; // 메모 안 찾기 막대
   if (cancelTopDialog()) return true;
   if (note.closePalette()) return true;
