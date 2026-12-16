@@ -13,7 +13,7 @@
 import { openPdf } from './pdf-engine.js';
 import { icon } from './icons.js';
 import { createInkSurface, createInkToolbar, inkHistory, inkTools, inkKeys, strokeEl } from './ink-editor.js';
-import { point, HIGHLIGHT_COLORS } from './core/ink.js';
+import { point, HIGHLIGHT_COLORS, PT_PER_MM } from './core/ink.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const el = (tag, cls, props = {}) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, props);
@@ -132,6 +132,7 @@ export async function openPdfViewer({ bytes, name = 'PDF', onExternal = null, on
       tools,
       scroller,
       scale: () => p.svg.getBoundingClientRect().width / p.w,
+      unitPerMm: PT_PER_MM, // 쪽 좌표는 pt — 굵기 mm 를 종이 크기 그대로 (A4 에 0.5mm 볼펜 = 1.42pt)
       getStrokes: () => inkOf(i),
       setStrokes: (next, { undoable, before }) => {
         const all = hist.get();

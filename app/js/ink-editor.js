@@ -6,7 +6,7 @@
 //   - 콘텐츠로서 손 메모(openInkEditor): 메모 위에 덮는 그리기 화면 → 완료(또는 Esc·뒤로)하면 그린 만큼의 SVG 한 칸. 취소는 없다
 //   주석으로서 손 메모(메모 위에 겹쳐 그리기)는 ink-annotate.js 가 같은 그리기판·도구 막대를 쓴다
 import { getStroke } from '../vendor/perfect-freehand.js';
-import { point, strokePath, strokesHit, PEN_COLORS, HIGHLIGHT_COLORS, SIZES, normalizeInk, inkBounds, INK_BG, inkTone } from './core/ink.js';
+import { point, strokePath, strokesHit, PEN_COLORS, HIGHLIGHT_COLORS, SIZES, INK_MM, PX_PER_MM, clampInkMm, inkMmLabel, normalizeInk, inkBounds, INK_BG, inkTone } from './core/ink.js';
 import { icon } from './icons.js';
 import { haptic, replayClass } from './dom.js';
 
@@ -22,7 +22,7 @@ const load = () => {
   }
 };
 
-/** 고른 도구 (기기마다 기억): { tool, color: { pen, highlighter }, size: { pen, highlighter, eraser }, bg } */
+/** 고른 도구 (기기마다 기억): { tool, color: { pen, highlighter }, mm: { pen, highlighter }(굵기 mm), size: { eraser }(지우개 단계), bg } */
 export function inkTools() {
   const s = load();
   const pick = (v, list, d) => (list.includes(v) ? v : d);
@@ -30,12 +30,13 @@ export function inkTools() {
   const state = {
     tool: pick(s.tool, ['pen', 'highlighter', 'eraser'], 'pen'),
     color: { pen: pick(s.color?.pen, PEN_COLORS, PEN_COLORS[0]), highlighter: pick(s.color?.highlighter, HIGHLIGHT_COLORS, HIGHLIGHT_COLORS[0]) },
-    size: { pen: idx(s.size?.pen), highlighter: idx(s.size?.highlighter), eraser: idx(s.size?.eraser) },
+    mm: { pen: clampInkMm('pen', s.mm?.pen), highlighter: clampInkMm('highlighter', s.mm?.highlighter) },
+    size: { eraser: idx(s.size?.eraser) },
     bg: pick(s.bg, Object.keys(INK_BG), 'none'),
   };
   state.save = () => {
     try {
-      localStorage.setItem(STATE_KEY, JSON.stringify({ tool: state.tool, color: state.color, size: state.size, bg: state.bg }));
+      localStorage.setItem(STATE_KEY, JSON.stringify({ tool: state.tool, color: state.color, mm: state.mm, size: state.size, bg: state.bg }));
     } catch {
       // 이번에만
     }
@@ -103,7 +104,8 @@ export function createInkSurface(svg, o) {
   };
   // 지우개: 고른 도구 · 펜 뒤쪽(지우개 끝) · 펜 옆 버튼(S펜 버튼 — 누른 채 그리면 지우개, 떼면 다시 펜)
   const isEraser = (e) => o.tools.tool === 'eraser' || (e.pointerType === 'pen' && (penButtonDown || e.button === 5 || e.button === 2 || (e.buttons & 32) === 32 || (e.buttons & 2) === 2));
-  const size = (tool) => SIZES[tool][o.tools.size[tool]];
+  // 펜 · 형광펜: 고른 mm → 이 판의 단위 (PDF 는 pt 를 넘겨 준다 — unitPerMm, 그 밖은 화면 px)
+  const size = (tool) => (tool === 'eraser' ? SIZES.eraser[o.tools.size.eraser] : o.tools.mm[tool] * (o.unitPerMm ?? PX_PER_MM));
 
   function render() {
     paint(committed, o.getStrokes());
@@ -414,25 +416,21 @@ export function createInkToolbar(o) {
       return;
     }
     pop.setAttribute('aria-label', `${TOOL_NAMES[t]} 설정`);
-    const sizes = SIZES[t].map((sz, i) => {
-      const b = el('button', 'ink-size', { type: 'button', title: `굵기 ${i + 1}`, 'aria-label': `굵기 ${i + 1}`, 'aria-pressed': String(o.tools.size[t] === i) });
+    // 지우개: 세 단계 · 펜 · 형광펜: mm 슬라이더 (굵기를 세밀하게)
+    const sizes = t === 'eraser' ? SIZES.eraser.map((sz, i) => {
+      const b = el('button', 'ink-size', { type: 'button', title: `굵기 ${i + 1}`, 'aria-label': `굵기 ${i + 1}`, 'aria-pressed': String(o.tools.size.eraser === i) });
       const dot = el('span');
-      const px = t === 'eraser' ? 8 + i * 6 : t === 'highlighter' ? 8 + i * 4 : Math.max(3, sz * 1.6);
-      dot.style.width = dot.style.height = `${Math.min(24, px)}px`;
-      if (t !== 'eraser') {
-        dot.style.setProperty('--c', o.tools.color[t]);
-        setTone(dot, t, o.tools.color[t]);
-      }
+      dot.style.width = dot.style.height = `${8 + i * 6}px`;
       b.append(dot);
       b.addEventListener('click', () => {
-        o.tools.size[t] = i;
+        o.tools.size.eraser = i;
         o.tools.save();
         haptic(6);
         fillPop();
         update();
       });
       return b;
-    });
+    }) : [sizeSlider(t)];
     if (t === 'eraser') {
       const clear = el('button', 'ink-clear', { type: 'button' });
       clear.append(icon('trash'), document.createTextNode('모두 삭제'));
@@ -461,6 +459,38 @@ export function createInkToolbar(o) {
     });
     pop.replaceChildren(row(`${TOOL_NAMES[t]} 색`, ...colors), row('굵기', ...sizes));
   }
+  // 굵기 슬라이더: [보기 점] ──●── 0.5mm (끄는 동안 바로 바뀌고, 놓으면 기억)
+  function sizeSlider(t) {
+    const r = INK_MM[t];
+    const wrap = el('div', 'ink-size-slider');
+    const dot = el('span', 'ink-size-dot');
+    dot.style.setProperty('--c', o.tools.color[t]);
+    setTone(dot, t, o.tools.color[t]);
+    const input = el('input', '', { type: 'range', min: String(r.min), max: String(r.max), step: String(r.step), 'aria-label': `${TOOL_NAMES[t]} 굵기` });
+    input.value = String(o.tools.mm[t]);
+    const label = el('output', 'ink-size-val');
+    const show = () => {
+      const mm = o.tools.mm[t];
+      label.textContent = inkMmLabel(mm);
+      input.setAttribute('aria-valuetext', inkMmLabel(mm));
+      const d = Math.min(24, Math.max(2, mm * PX_PER_MM * (t === 'highlighter' ? 1 : 1.6)));
+      dot.style.width = dot.style.height = `${d}px`;
+    };
+    input.addEventListener('input', () => {
+      o.tools.mm[t] = clampInkMm(t, input.value);
+      show();
+      update();
+    });
+    input.addEventListener('change', () => {
+      o.tools.save();
+      haptic(6);
+    });
+    show();
+    const box = el('span', 'ink-size-dot-box');
+    box.append(dot);
+    wrap.append(box, input, label);
+    return wrap;
+  }
   function hintRow(text) {
     const h = el('div', 'ink-pop-hint');
     h.textContent = text;
@@ -488,11 +518,11 @@ export function createInkToolbar(o) {
       }
     }
     const dot = styleBtn.firstElementChild;
-    const sz = SIZES[t][o.tools.size[t]];
+    const sz = t === 'eraser' ? 0 : o.tools.mm[t] * PX_PER_MM;
     styleBtn.dataset.tool = t;
     dot.style.setProperty('--c', t === 'eraser' ? 'transparent' : o.tools.color[t]);
     setTone(dot, t === 'eraser' ? 'highlighter' : t, o.tools.color[t]);
-    dot.style.setProperty('--d', `${t === 'eraser' ? 8 + o.tools.size[t] * 5 : Math.min(20, Math.max(6, sz * (t === 'highlighter' ? 0.7 : 2.2)))}px`);
+    dot.style.setProperty('--d', `${t === 'eraser' ? 8 + o.tools.size.eraser * 5 : Math.min(20, Math.max(6, sz * (t === 'highlighter' ? 0.9 : 2.2)))}px`);
     styleBtn.setAttribute('aria-expanded', String(popKind === 'style'));
     styleBtn.title = t === 'eraser' ? '지우개 굵기, 모두 삭제' : `${TOOL_NAMES[t]} 색과 굵기`;
     if (bgBtn) {

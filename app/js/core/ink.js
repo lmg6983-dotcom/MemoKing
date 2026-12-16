@@ -14,7 +14,25 @@ const BG_ALT = { none: INK_ALT, white: `${INK_ALT} · 흰 바탕`, black: `${INK
 
 export const PEN_COLORS = ['#1f1f1c', '#2f6fdf', '#e5484d', '#2f9e44', '#f08c00', '#7a4dff', '#ffffff'];
 export const HIGHLIGHT_COLORS = ['#ffd43b', '#8ce99a', '#ffa8a8', '#a5d8ff'];
-export const SIZES = { pen: [2.5, 4, 7], highlighter: [14, 20, 28], eraser: [10, 18, 30] };
+export const SIZES = { eraser: [10, 18, 30] };
+// 펜 · 형광펜 굵기는 mm 로 고르고(슬라이더), 그리는 곳의 단위로 바꾼다:
+//   PDF 쪽은 pt (1mm = 72/25.4 ≈ 2.835pt), 메모 위 주석 · 손 메모 · 사진 위는 화면 px (CSS 1mm = 96/25.4 ≈ 3.78px)
+//   펜 기본 0.5mm = A4(210mm = 595.28pt) 종이에 0.5mm 볼펜 → PDF 에서 0.5 × 595.28 / 210 ≈ 1.42pt
+export const PT_PER_MM = 72 / 25.4;
+export const PX_PER_MM = 96 / 25.4;
+export const INK_MM = {
+  pen: { min: 0.2, max: 3, step: 0.1, def: 0.5 },
+  highlighter: { min: 2, max: 10, step: 0.5, def: 5 },
+};
+/** 고른 굵기(mm)를 범위 안 · 눈금에 맞춘다 (잘못된 값이면 기본) */
+export function clampInkMm(tool, v) {
+  const r = INK_MM[tool];
+  const n = v == null || v === '' ? NaN : Number(v);
+  if (!Number.isFinite(n)) return r.def;
+  return Number((Math.round(Math.min(r.max, Math.max(r.min, n)) / r.step) * r.step).toFixed(2));
+}
+/** 굵기 글 — 0.5mm · 1.2mm · 5mm */
+export const inkMmLabel = (mm) => `${Number(mm.toFixed(1))}mm`;
 
 /** 어두운 화면(다크 모드 · 검은 메모)에서 검은 펜이 그려 보이는 색 */
 export const INK_LIGHT = '#f5f4ef';

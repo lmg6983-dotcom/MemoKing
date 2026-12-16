@@ -100,7 +100,7 @@
 <a id="ink"></a>
 ## ✏️ 손 메모 · 주석
 
-- **손 메모** — `Ctrl+Shift+D`. 펜 · 형광펜 · 지우개, 색 · 굵기 3단계, 바탕 투명 · 흰색 · 검정. 펜 압력과 속도로 굵기가 바뀌고 손떨림을 보정해요 ([perfect-freehand](https://github.com/steveruizok/perfect-freehand)).
+- **손 메모** — `Ctrl+Shift+D`. 펜 · 형광펜 · 지우개, 색 · 굵기 슬라이더(기본 0.5mm 볼펜 굵기), 바탕 투명 · 흰색 · 검정. 펜 압력과 속도로 굵기가 바뀌고 손떨림을 보정해요 ([perfect-freehand](https://github.com/steveruizok/perfect-freehand)).
 - **펜을 쓰면 손바닥은 무시** — 손가락은 화면 넘기기만 해요.
 - **그린 만큼만 한 칸** — SVG 파일로 저장돼 다른 앱에서도 그림으로 보이고, 다시 열어 **이어 그릴 수** 있어요.
 - **주석** — `Ctrl+Shift+E`. 칸을 차지하지 않고 **글 위에 겹쳐** 그려요. 그린 획은 아래 낱말에 붙어서 글이 늘거나 창 폭이 바뀌어도 그 낱말을 따라가요.

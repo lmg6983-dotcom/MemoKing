@@ -119,3 +119,19 @@ test('주석 묶기: 가까운 획끼리 한 묶음 (같은 글자에 함께 붙
   assert.deepEqual(groupStrokes([ring, far], 24), [[0], [1]]);
   assert.deepEqual(groupStrokes([]), []);
 });
+
+test('굵기 mm: A4 에 0.5mm 볼펜 = PDF 1.42pt, 범위 · 눈금 · 잘못된 값', async () => {
+  const { INK_MM, PT_PER_MM, PX_PER_MM, clampInkMm, inkMmLabel } = await import('../app/js/core/ink.js');
+  assert.equal(INK_MM.pen.def, 0.5);
+  assert.equal(Number((INK_MM.pen.def * PT_PER_MM).toFixed(2)), Number(((0.5 * 595.28) / 210).toFixed(2))); // 1.42pt
+  assert.equal(Number((PX_PER_MM).toFixed(2)), 3.78);
+  assert.equal(clampInkMm('pen', 0.3000001), 0.3);
+  assert.equal(clampInkMm('pen', 9), 3);
+  assert.equal(clampInkMm('pen', 0), 0.2);
+  assert.equal(clampInkMm('pen', undefined), 0.5);
+  assert.equal(clampInkMm('pen', null), 0.5);
+  assert.equal(clampInkMm('highlighter', 'x'), 5);
+  assert.equal(clampInkMm('highlighter', 4.3), 4.5);
+  assert.equal(inkMmLabel(0.5), '0.5mm');
+  assert.equal(inkMmLabel(5), '5mm');
+});
