@@ -8,7 +8,7 @@ import { trashedText } from './core/format.js';
 import { injectIcons, icon } from './icons.js';
 import { handoffText } from './core/handoff.js';
 import { friendlyTime, shortUrls } from './core/format.js';
-import { vaultUrl, mediaKind, fileExtension } from './media.js';
+import { vaultUrl, mediaKind, fileExtension, retryBrokenImage } from './media.js';
 import { videoThumb } from './video-poster.js';
 import { memoBodyFromFile } from './core/file-memo.js';
 import { isDocumentFile } from './core/file-kinds.js';
@@ -871,7 +871,7 @@ function renderCard(memo) {
     img.loading = 'lazy';
     img.decoding = 'async'; // 큰 사진을 푸는 동안 스크롤이 멈추지 않게
     img.draggable = false;
-    img.onerror = () => img.remove();
+    retryBrokenImage(img, (b) => (img.hidden = b)); // 다른 기기에서 그림이 늦게 오면 잠시 숨겼다가 오면 보인다 (메모 창과 같이 — media.js)
     card.append(img);
   } else if (memo.video) card.append(videoThumb(memo.video)); // 사진이 없고 동영상이 있으면 첫 장면 + ▶
 
