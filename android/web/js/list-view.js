@@ -1,7 +1,7 @@
 // 메모 목록 화면 — 카드(실제 메모 색) · 검색 · 태그 줄 · 필터 · 알림 예약 탭
 import { icon } from '../../app/js/icons.js';
 import { formatStamp, friendlyTime, shortUrls } from '../../app/js/core/format.js';
-import { vaultUrl } from '../../app/js/media.js';
+import { vaultUrl, retryBrokenImage } from '../../app/js/media.js';
 import { videoThumb } from '../../app/js/video-poster.js';
 import { setupRemindersTab } from '../../app/js/list-reminders.js';
 import { setupHistoryTab } from '../../app/js/list-history.js';
@@ -263,7 +263,7 @@ function renderCard(memo) {
     img.loading = 'lazy';
     img.decoding = 'async'; // 큰 사진을 푸는 동안 스크롤이 멈추지 않게
     img.draggable = false;
-    img.onerror = () => img.remove();
+    retryBrokenImage(img, (b) => (img.hidden = b)); // 다른 기기에서 그림이 늦게 오면 잠시 숨겼다가 오면 보인다 (메모 창과 같이 — media.js)
     card.append(img);
   } else if (memo.video) card.append(videoThumb(memo.video)); // 사진이 없고 동영상이 있으면 첫 장면 + ▶
 

@@ -11,9 +11,10 @@
 //     고르면 위에 [복사 · 형광펜 색들 · 네모 테두리]. 형광펜 · 테두리는 획으로 넣는다 (주석과 같이 PDF 에 저장 · 주석 모드의 지우개 · 되돌리기로 고친다)
 //   Esc · 휴대폰 뒤로 가기: 주석 중이면 주석 끝내기(저장), 아니면 닫기
 import { openPdf } from './pdf-engine.js';
+import { saveFile, bytesBase64 } from './copy-content.js';
 import { icon } from './icons.js';
 import { createInkSurface, createInkToolbar, inkHistory, inkTools, inkKeys, strokeEl } from './ink-editor.js';
-import { point, HIGHLIGHT_COLORS } from './core/ink.js';
+import { point, HIGHLIGHT_COLORS, PT_PER_MM } from './core/ink.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const el = (tag, cls, props = {}) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, props);
@@ -28,6 +29,86 @@ export const closePdfViewer = () => {
   current();
   return true;
 };
+
+// ---------- 도구 줄 손잡이 ----------
+const RAIL_POS_KEY = 'memoking.pdfRailPos'; // { x, y }: 보기 안의 자리 (0~1 비율 — 창 크기가 바뀌어도 그 근처)
+function loadRailPos() {
+  try {
+    const p = JSON.parse(localStorage.getItem(RAIL_POS_KEY) ?? 'null');
+    return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : null;
+  } catch {
+    return null;
+  }
+}
+function saveRailPos(p) {
+  try {
+    if (p) localStorage.setItem(RAIL_POS_KEY, JSON.stringify(p));
+    else localStorage.removeItem(RAIL_POS_KEY);
+  } catch {
+    // 이번에만
+  }
+}
+/** 도구 줄 맨 위 손잡이: 끌면 보기 안 어디로든 옮긴다 (마우스 · 손가락 · 펜). 두 번 누르면 오른쪽 기본 자리로 */
+function railGrip(rail, getView) {
+  const grip = el('button', 'mk-pdf-grip', { type: 'button', title: '끌어서 옮기기 (두 번 누르면 오른쪽으로)', ariaLabel: '도구 줄 옮기기' });
+  grip.append(el('span', 'mk-pdf-grip-dots', { ariaHidden: 'true' }));
+  // 비율 자리 → 화면 자리 (보기 밖으로 나가지 않게)
+  const place = (p) => {
+    const view = getView();
+    if (!p) {
+      rail.classList.remove('moved');
+      Object.assign(rail.style, { left: '', top: '', right: '' });
+      return;
+    }
+    const vw = view.clientWidth;
+    const vh = view.clientHeight;
+    const w = rail.offsetWidth;
+    const h = rail.offsetHeight;
+    const left = Math.min(Math.max(4, p.x * vw), Math.max(4, vw - w - 4));
+    const top = Math.min(Math.max(48, p.y * vh), Math.max(48, vh - h - 4)); // 위 막대 아래
+    rail.classList.add('moved');
+    Object.assign(rail.style, { left: `${left}px`, top: `${top}px`, right: 'auto' });
+  };
+  let drag = null;
+  grip.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const r = rail.getBoundingClientRect();
+    const v = getView().getBoundingClientRect();
+    drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, v };
+    grip.setPointerCapture(e.pointerId);
+    rail.classList.add('dragging');
+  });
+  grip.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { v } = drag;
+    place({ x: (e.clientX - drag.dx - v.left) / v.width, y: (e.clientY - drag.dy - v.top) / v.height });
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    rail.classList.remove('dragging');
+    if (!rail.classList.contains('moved')) return;
+    const v = getView().getBoundingClientRect();
+    const r = rail.getBoundingClientRect();
+    saveRailPos({ x: (r.left - v.left) / v.width, y: (r.top - v.top) / v.height });
+  };
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', end);
+  grip.addEventListener('dblclick', () => {
+    saveRailPos(null);
+    place(null);
+  });
+  // 처음 · 창 크기가 바뀔 때 기억한 자리로 (다 붙은 뒤에 재야 크기를 안다)
+  requestAnimationFrame(() => place(loadRailPos()));
+  const ro = new ResizeObserver(() => {
+    if (!rail.isConnected) return ro.disconnect(); // 보기를 닫았다
+    if (rail.classList.contains('moved')) place(loadRailPos());
+  });
+  requestAnimationFrame(() => ro.observe(getView()));
+  return grip;
+}
 
 /**
  * @param {{ bytes: Uint8Array | ArrayBuffer | Promise<ArrayBuffer>, name?: string, onExternal?: () => void,
@@ -54,11 +135,15 @@ export async function openPdfViewer({ bytes, name = 'PDF', onExternal = null, on
   const sub = el('div', 'mk-pdf-sub', { textContent: '여는 중' });
   heading.append(title, sub);
   const ext = onExternal ? iconBtn('다른 앱으로 열기', 'share', () => onExternal()) : null;
-  bar.append(badge, heading, ...(ext ? [ext, el('span', 'mk-pdf-sep', { ariaHidden: 'true' })] : []), close);
-  // 왼쪽 도구 줄 (주석을 넣을 수 있을 때 늘 같은 자리): 고르기 · 펜 · 형광펜 · 지우개 — 펜을 고르면 바로 그리고, 고르기로 돌아오면 저장
+  const down = iconBtn('PDF 저장', 'download', () => download());
+  down.disabled = true; // 다 열리면
+  bar.append(badge, heading, down, ...(ext ? [ext] : []), el('span', 'mk-pdf-sep', { ariaHidden: 'true' }), close);
+  // 오른쪽 도구 줄 (주석을 넣을 수 있을 때): [손잡이] 고르기 · 펜 · 형광펜 · 지우개 — 펜을 고르면 바로 그리고, 고르기로 돌아오면 저장
+  //   손잡이를 끌어 옮길 수 있다 (기기마다 기억, 손잡이를 두 번 누르면 오른쪽으로 돌아감)
   //   색 · 굵기 · 되돌리기 · 완료는 그리는 동안 아래 막대 (ink-editor.js 공용 — 도구 단추는 이 줄이 맡아 거기서는 숨긴다)
   const rail = onSave ? el('div', 'mk-pdf-rail', { role: 'toolbar', ariaLabel: '주석 도구', ariaOrientation: 'vertical' }) : null;
   const railBtns = {};
+  if (rail) rail.append(railGrip(rail, () => view));
   for (const [t, label, ic] of rail ? [['select', '고르기 · 넘겨 보기 (Esc)', 'cursor'], ['pen', '펜 (P)', 'pen'], ['highlighter', '형광펜 (H)', 'highlighter'], ['eraser', '지우개 (E)', 'eraser']] : []) {
     const b = iconBtn(label, ic, () => pickTool(t), 'mk-pdf-tool');
     b.setAttribute('aria-pressed', String(t === 'select'));
@@ -90,6 +175,7 @@ export async function openPdfViewer({ bytes, name = 'PDF', onExternal = null, on
   close.focus();
 
   let pdf = null;
+  let shownBytes = null; // 지금 보이는 PDF 의 바이트 (주석을 저장하면 그 PDF) — 저장(내려받기) 단추가 쓴다
   let zoom = 1;
   let shutDown = false;
   const pages = []; // { box, svg, w, h (pt), drawnAt, failed }
@@ -132,6 +218,7 @@ export async function openPdfViewer({ bytes, name = 'PDF', onExternal = null, on
       tools,
       scroller,
       scale: () => p.svg.getBoundingClientRect().width / p.w,
+      unitPerMm: PT_PER_MM, // 쪽 좌표는 pt — 굵기 mm 를 종이 크기 그대로 (A4 에 0.5mm 볼펜 = 1.42pt)
       getStrokes: () => inkOf(i),
       setStrokes: (next, { undoable, before }) => {
         const all = hist.get();
@@ -212,6 +299,7 @@ export async function openPdfViewer({ bytes, name = 'PDF', onExternal = null, on
       try {
         out = pdf.save(ink); // 이 문서에 주석이 다시 들어간다 — 저장이 되든 안 되든 아래에서 out 으로 다시 연다 (두 번 그려지지 않게)
         await onSave(out);
+        shownBytes = out;
         savedState = snap; // 저장됨 — 못 했으면 dirty 로 남아 다음에 다시 저장한다
         showToast('주석을 저장했어요');
       } catch (err) {
@@ -231,6 +319,22 @@ export async function openPdfViewer({ bytes, name = 'PDF', onExternal = null, on
       }
     })();
     return saving;
+  }
+
+  /** 저장(내려받기): 그리던 주석이 있으면 먼저 PDF 에 넣고, 보이는 그대로의 PDF 를 저장 창으로 (PC · 휴대폰) */
+  async function download() {
+    if (!shownBytes || down.disabled) return;
+    down.disabled = true;
+    try {
+      if (dirty()) await persist();
+      const fileName = /\.pdf$/i.test(name) ? name : `${name}.pdf`;
+      const r = await saveFile({ base64: bytesBase64(shownBytes), name: fileName, mime: 'application/pdf' });
+      if (r && r !== 'cancelled') showToast('PDF 를 저장했어요');
+    } catch (err) {
+      showToast(err?.message || 'PDF 를 저장하지 못했어요');
+    } finally {
+      down.disabled = false;
+    }
   }
 
   let toastTimer = 0;
@@ -784,7 +888,9 @@ export async function openPdfViewer({ bytes, name = 'PDF', onExternal = null, on
   try {
     const data = await bytes;
     if (shutDown) return shut;
-    pdf = await openPdf(data instanceof Uint8Array ? data : new Uint8Array(data));
+    shownBytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+    pdf = await openPdf(shownBytes);
+    down.disabled = false;
   } catch (err) {
     note.replaceChildren(document.createTextNode(err?.message || 'PDF 를 열지 못했어요'));
     note.classList.add('error');
