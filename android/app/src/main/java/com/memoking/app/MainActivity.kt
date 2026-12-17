@@ -109,10 +109,12 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 server.handle(request)
 
-            // 앱 밖 주소는 브라우저로
+            // 앱 화면(/m/) 밖으로는 옮겨 가지 않는다: 메모 폴더의 .html · .svg 가 앱 주소로 열리면 그 안의 스크립트가
+            //   MemoKingNative 를 쓸 수 있어서. 앱 밖 주소는 웹 · 메일만 다른 앱으로 (openUrl 과 같은 규칙)
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                if (request.url.host == WebServer.HOST) return false
-                launchView(request.url)
+                val url = request.url
+                if (url.host == WebServer.HOST) return url.path?.startsWith("/m/") != true
+                if (url.scheme in setOf("http", "https", "mailto")) launchView(url)
                 return true
             }
 

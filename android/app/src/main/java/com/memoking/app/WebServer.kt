@@ -75,7 +75,12 @@ class WebServer(private val context: Context) {
         val type = typeOf(rel)
         val size = stat.size
         val range = RangeStream.parse(requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value, size)
-        val head = headers(type).apply { put("Accept-Ranges", "bytes") }
+        // sandbox: 메모 폴더의 .html · .svg 가 문서로 열려도 앱 주소의 스크립트로 돌지 않게 (그림 · 소리로 쓰는 데는 영향 없음 — PC main.rs 와 같음)
+        val head = headers(type).apply {
+            put("Accept-Ranges", "bytes")
+            put("Content-Security-Policy", "sandbox")
+            put("X-Content-Type-Options", "nosniff")
+        }
         if (range == null || size <= 0) {
             head["Content-Length"] = size.toString()
             return WebResourceResponse(type, null, 200, "OK", head, storage.openRead(rel))

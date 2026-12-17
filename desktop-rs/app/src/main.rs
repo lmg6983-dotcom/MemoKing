@@ -238,7 +238,14 @@ fn memoking_uri(app: &AppHandle, label: &str, req: &http::Request<Vec<u8>>) -> h
         let src = percent_decode(src);
         let mime = memos::serve_vault(app, &src).map_or("application/octet-stream", |(_, m)| m);
         return match secret::serve(app, &src) {
-            Some(bytes) => http::Response::builder().header("Content-Type", mime).header("Cache-Control", "no-store").header("Access-Control-Allow-Origin", allow).body(bytes).unwrap(),
+            Some(bytes) => http::Response::builder()
+                .header("Content-Type", mime)
+                .header("Cache-Control", "no-store")
+                .header("Access-Control-Allow-Origin", allow)
+                .header("Content-Security-Policy", "sandbox")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(bytes)
+                .unwrap(),
             None => status(404),
         };
     }
@@ -347,7 +354,13 @@ fn file_response(file: &std::path::Path, mime: &str, range: Option<&str>, allow:
     use std::io::{Read, Seek, SeekFrom};
     let mut f = std::fs::File::open(file).ok()?;
     let len = f.metadata().ok()?.len();
-    let res = http::Response::builder().header("Content-Type", mime).header("Access-Control-Allow-Origin", allow).header("Accept-Ranges", "bytes");
+    // sandbox: 메모 폴더의 .svg 같은 파일이 문서로 열려도 앱 주소의 스크립트로 돌지 않게 (그림 · 소리로 쓰는 데는 영향 없음)
+    let res = http::Response::builder()
+        .header("Content-Type", mime)
+        .header("Access-Control-Allow-Origin", allow)
+        .header("Accept-Ranges", "bytes")
+        .header("Content-Security-Policy", "sandbox")
+        .header("X-Content-Type-Options", "nosniff");
     let mut bytes = Vec::new();
     let Some((a, b)) = range.and_then(|r| byte_range(r, len)) else {
         f.read_to_end(&mut bytes).ok()?;

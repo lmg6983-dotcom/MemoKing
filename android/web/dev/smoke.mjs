@@ -113,7 +113,8 @@ const browser = await chromium.launch();
 const errors = [];
 try {
   // MK_DARK=1: 다크 모드로 같은 점검 (화면 사진은 out/android-dark)
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', colorScheme: process.env.MK_DARK ? 'dark' : 'light' });
+  // 412px: 폴더 목록이 옆에 서는 폭 (400px 아래는 카드 위에 겹쳐 뜨고 고르면 닫힌다 — list-view.js narrowMq)
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', colorScheme: process.env.MK_DARK ? 'dark' : 'light' });
   // 처음 실행 튜토리얼은 저절로 뜨지 않게 (아래에서 설정 › 튜토리얼 보기로 따로 점검)
   await ctx.addInitScript(() => {
     try {
@@ -512,7 +513,7 @@ try {
     days: document.querySelectorAll('#reminder-groups [role="gridcell"][data-date]').length,
     rows: [...document.querySelectorAll('#reminder-groups .ev-row')].map((r) => r.textContent),
   }));
-  check('일정 탭: 달력 42칸 · 다가오는 일정에 "치과 · 알림 30분 전, 2시간 전"', cal.days === 42 && cal.rows.some((t) => /치과/.test(t) && /알림 30분 전, 2시간 전/.test(t)), JSON.stringify(cal));
+  check('일정 탭: 달력은 그 달의 주 수만큼(4~6줄) · 다가오는 일정에 "치과 · 알림 30분 전, 2시간 전"', cal.days % 7 === 0 && cal.days >= 28 && cal.days <= 42 && cal.rows.some((t) => /치과/.test(t) && /알림 30분 전, 2시간 전/.test(t)), JSON.stringify(cal));
   await shot('02g-calendar');
   // 달력 크기가 가만히 있는가 (예전: 휴대폰에서 달력 높이 ↔ 남은 자리가 서로 맞물려 끝없이 깜빡임)
   const calHeights = () => page.evaluate(() => new Promise((done) => {
@@ -1243,7 +1244,7 @@ try {
   await page.tap('#settings-btn');
   await page.locator('#rec-stt').scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
-  check('설정: 받아쓰기는 Google 음성 인식 하나 (방식 고르기·데이터 받기 없음)', (await page.locator('#stt-engine, #stt-model-row').count()) === 0 && (await page.textContent('#rec-stt-note')).includes('Google'));
+  check('설정: 받아쓰기는 휴대폰 음성 인식 하나 (방식 고르기·데이터 받기 없음)', (await page.locator('#stt-engine, #stt-model-row').count()) === 0 && (await page.textContent('#rec-stt-note')).trim().length > 0);
   await shot('17-settings-stt');
   // 메모킹 나눠 주기: PC · 휴대폰 설치 링크를 공유 창으로
   await page.locator('#share-install').scrollIntoViewIfNeeded();
@@ -1254,7 +1255,7 @@ try {
   // 둘 중 하나(켜고 끄기)는 모두 같은 스위치 — 말한 사람 나누기·S펜 손글씨도 (예전엔 단추·목록 상자)
   check('설정: 켜고 끄기는 모두 스위치 (버튼·목록 상자 없음)', (await page.locator('#spk-btn, select#pen-writing').count()) === 0
     && (await page.locator('#spk-switch.switch, #pen-writing.switch').count()) === 2);
-  check('설정: 말한 사람 나누기 (처음엔 꺼짐, 켜면 데이터를 받는다고 안내)', await page.isVisible('#spk-row') && !(await page.isChecked('#spk-switch')) && (await page.textContent('#spk-note')).includes('켜면 데이터'));
+  check('설정: 말한 사람 나누기 (처음엔 꺼짐, 받을 데이터 크기 안내)', await page.isVisible('#spk-row') && !(await page.isChecked('#spk-switch')) && (await page.textContent('#spk-note')).includes('데이터'));
   await page.tap('#spk-row');
   await page.waitForTimeout(400);
   check('설정: 말한 사람 나누기 켜기 → 받고 켜짐', await page.isChecked('#spk-switch'));
