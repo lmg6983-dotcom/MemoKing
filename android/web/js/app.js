@@ -1840,7 +1840,10 @@ function openVault() {
   alarms.schedule();
   renderDrive();
   setTimeout(maybeStartTutorial, 700); // 처음이면 튜토리얼 (메모 폴더를 연 뒤 한 번)
-  if (app.vaultInfo?.drive) drive.syncSoon();
+  if (app.vaultInfo?.drive) {
+    drive.syncSoon();
+    call('notifyPermission').then(() => refreshNotifyRow()).catch(() => {}); // 다른 기기의 새 메모 · 고친 메모 알림 (거절하면 안드로이드가 더 묻지 않는다)
+  }
   recorder.resume(); // 녹음이 도는 중인지, 꺼져 있는 동안 끝난 녹음이 있는지
   widgets.publishSoon(0); // 앱이 꺼져 있는 동안 바뀐 메모(동기화 등)를 위젯에도
   // 켜기 전에 PC에서 방금 고친 메모가 있으면 (가장 최근 하나)

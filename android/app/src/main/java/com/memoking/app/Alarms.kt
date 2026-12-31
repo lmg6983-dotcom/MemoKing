@@ -173,6 +173,7 @@ object UpdateRestart {
 
 object Notifier {
     const val CHANNEL = "reminders"
+    private const val CHANNEL_SYNC = "memo_sync"
 
     fun ensureChannel(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)!!
@@ -182,16 +183,50 @@ object Notifier {
         nm.createNotificationChannel(channel)
     }
 
-    /** 알림을 누르면 그 메모가 열린다 */
-    fun show(ctx: Context, key: String, title: String, text: String, memoId: String, label: String) {
-        ensureChannel(ctx)
+    /** 알림을 누르면 그 메모가 열린다 (label: 메모 위 알림 막대에 보일 글, 비우면 막대 없이) */
+    private fun openMemo(ctx: Context, key: String, memoId: String, label: String): PendingIntent {
         val open = Intent(ctx, MainActivity::class.java)
             .setAction(MainActivity.ACTION_OPEN_MEMO)
             .setData(Uri.parse("memoking://memo/" + Uri.encode(memoId) + "?k=" + Uri.encode(key)))
             .putExtra("memoId", memoId)
-            .putExtra("label", label.ifEmpty { text })
+            .putExtra("label", label)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val content = PendingIntent.getActivity(ctx, key.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return PendingIntent.getActivity(ctx, key.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    private fun post(ctx: Context, key: String, notification: Notification) {
+        try {
+            ctx.getSystemService(NotificationManager::class.java)!!.notify(key.hashCode(), notification)
+        } catch (e: SecurityException) {
+            // 알림 권한이 꺼져 있음 — 앱을 열면 다시 물어본다
+        }
+    }
+
+    fun cancel(ctx: Context, key: String) = ctx.getSystemService(NotificationManager::class.java)!!.cancel(key.hashCode())
+
+    /** 동기화로 들어온 메모 (drive/MemoNews.kt) — 예약 알림과 따로 끌 수 있게 채널을 나눈다. kind: "새 메모" · "고친 메모" */
+    fun showSynced(ctx: Context, key: String, title: String, text: String, memoId: String, kind: String) {
+        val channel = NotificationChannel(CHANNEL_SYNC, ctx.getString(R.string.channel_sync), NotificationManager.IMPORTANCE_DEFAULT)
+        channel.description = ctx.getString(R.string.channel_sync_desc)
+        ctx.getSystemService(NotificationManager::class.java)!!.createNotificationChannel(channel) // 이미 있으면 그대로
+        post(
+            ctx, key,
+            Notification.Builder(ctx, CHANNEL_SYNC)
+                .setSmallIcon(R.drawable.ic_stat_crown)
+                .setColor(0xFFFFCC00.toInt())
+                .setSubText(kind)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentIntent(openMemo(ctx, key, memoId, ""))
+                .setOnlyAlertOnce(true) // PC 에서 쓰는 동안 저장될 때마다 소리가 나지 않게 — 떠 있는 알림의 글만 바꾼다
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    fun show(ctx: Context, key: String, title: String, text: String, memoId: String, label: String) {
+        ensureChannel(ctx)
         val notification = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_crown)
             .setColor(0xFFFFCC00.toInt())
@@ -199,14 +234,10 @@ object Notifier {
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setCategory(Notification.CATEGORY_REMINDER)
-            .setContentIntent(content)
+            .setContentIntent(openMemo(ctx, key, memoId, label.ifEmpty { text }))
             .setAutoCancel(true)
             .build()
         NotiStore.addOwn(ctx, title.ifEmpty { "메모킹" }, label.ifEmpty { text }, memoId)
-        try {
-            ctx.getSystemService(NotificationManager::class.java)!!.notify(key.hashCode(), notification)
-        } catch (e: SecurityException) {
-            // 알림 권한이 꺼져 있음 — 앱을 열면 다시 물어본다
-        }
+        post(ctx, key, notification)
     }
 }
