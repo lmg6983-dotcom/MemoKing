@@ -6,6 +6,8 @@
     <string name="shortcut_new_long">새 메모 쓰기</string>
     <string name="channel_reminders">예약 알림</string>
     <string name="channel_reminders_desc">메모에 예약한 알림이 울려요</string>
+    <string name="channel_sync">새 메모 · 고친 메모</string>
+    <string name="channel_sync_desc">다른 기기나 AI가 메모를 새로 쓰거나 고치면 알려요</string>
     <string name="history_label">메모킹 알림 보관함</string>
     <string name="shortcut_voice">음성 메모</string>
     <string name="shortcut_voice_long">녹음해서 메모하기</string>

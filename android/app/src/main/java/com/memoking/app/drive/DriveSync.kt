@@ -164,11 +164,13 @@ object DriveSync {
         val scope = if (GoogleAuth.grantedScope(ctx) == GoogleAuth.FULL_SCOPE) "full" else "file"
         if (state.optString("scope") == "full" && scope == "file") state.put("keepMissing", true)
         state.put("scope", scope)
+        val memos = java.util.Collections.synchronizedList(ArrayList<MemoChange>())
         val result = try {
-            SyncEngine(storage(ctx, folderId), DriveApi(ctx), folderId, state, fileLock, ::onProgress).run(full)
+            SyncEngine(storage(ctx, folderId), DriveApi(ctx), folderId, state, fileLock, ::onProgress, onMemo = memos::add).run(full)
         } catch (e: Exception) {
             android.util.Log.w("MemoKing", "Drive 동기화 실패", e)
             saveState(file, state)
+            notifyMemos(ctx, memos) // 멈추기 전에 받은 메모는 다음 차례에 다시 받지 않는다
             holdUntil = if (e is SyncEngine.SafetyStop) System.currentTimeMillis() + 5 * 60_000 else 0
             val message = when (e) {
                 is java.net.UnknownHostException, is java.net.ConnectException, is java.net.SocketTimeoutException -> "인터넷에 연결되지 않아 동기화하지 못했어요"
@@ -197,13 +199,13 @@ object DriveSync {
             val store = storage(ctx, folderId)
             if (SheetInbox.isInboxLeader(ctx, store)) {
                 try {
-                    val sheetRes = SheetInbox.process(ctx, DriveApi(ctx), store, folderId, memokingId)
+                    val sheetRes = SheetInbox.process(ctx, DriveApi(ctx), store, folderId, memokingId, memos::add)
                     sheetApplied = sheetRes.applied
                     if (sheetRes.changedLocal) {
                         localChanged = true
                         // 새로 만들고 고친 메모를 바로 Drive 에 올린다 (백그라운드에서도 즉시 반영되도록)
                         try {
-                            val push = SyncEngine(store, DriveApi(ctx), folderId, state, fileLock, ::onProgress).run(false)
+                            val push = SyncEngine(store, DriveApi(ctx), folderId, state, fileLock, ::onProgress, onMemo = memos::add).run(false)
                             saveState(file, state)
                             if (push.uploaded + push.downloaded + push.deletedLocal + push.deletedRemote > 0) {
                                 burstUntil = System.currentTimeMillis() + 120_000
@@ -218,8 +220,18 @@ object DriveSync {
                 }
             }
         }
+        notifyMemos(ctx, memos)
         GoogleAuth.ensureEmail(ctx)
         return Status("idle", System.currentTimeMillis(), "", localChanged, result.conflicts, sheetApplied = sheetApplied, sheetError = sheetError).also(::publish)
+    }
+
+    /** 다른 기기 · AI 가 새로 쓰거나 고친 메모 알림 — 알림이 잘못돼도 동기화는 그대로 */
+    private fun notifyMemos(ctx: Context, memos: List<MemoChange>) {
+        try {
+            MemoNews.notify(ctx, memos)
+        } catch (e: Exception) {
+            android.util.Log.w("MemoKing", "메모 알림을 띄우지 못했어요", e)
+        }
     }
 
     private fun saveState(file: File, state: JSONObject) {

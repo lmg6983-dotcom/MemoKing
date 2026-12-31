@@ -49,7 +49,7 @@ object SheetInbox {
     }
 
     data class PlanItem(val index: Int, val job: Job? = null, val error: String? = null)
-    data class ApplyResult(val id: String? = null, val error: String? = null)
+    data class ApplyResult(val id: String? = null, val error: String? = null, val change: MemoChange? = null)
     data class RunOut(val csv: String, val done: Int)
     data class ProcessResult(val applied: Int = 0, val changedLocal: Boolean = false, val error: String = "")
 
@@ -384,7 +384,7 @@ object SheetInbox {
         return clipped.ifEmpty { "제목 없음" }
     }
 
-    private fun splitFrontmatter(raw: String): Pair<String?, String> {
+    internal fun splitFrontmatter(raw: String): Pair<String?, String> {
         val norm = raw.replace("\r\n", "\n")
         if (!norm.startsWith("---\n")) return null to norm
         val end = norm.indexOf("\n---\n", 4)
@@ -392,7 +392,7 @@ object SheetInbox {
         return norm.substring(4, end) to norm.substring(end + 5)
     }
 
-    private fun frontmatterId(head: String?): String? {
+    internal fun frontmatterId(head: String?): String? {
         if (head == null) return null
         for (line in head.split('\n')) {
             val sep = line.indexOf(':')
@@ -462,7 +462,7 @@ object SheetInbox {
                 val rel = uniqueMemoPath(storage, job.folder, titleToFileName(title))
                 val content = "---\nid: $id\ncreated: $nowIso\nupdated: $nowIso\ncolor: ${job.color}\ndevice: ai\n---\n${job.body.trimEnd()}\n"
                 storage.write(rel) { it.write(content.toByteArray(Charsets.UTF_8)) }
-                ApplyResult(id = id)
+                ApplyResult(id = id, change = MemoChange(null, content))
             }
             is Job.Append -> {
                 val (rel, head, oldBody) = findMemoById(storage, job.memoId)
@@ -473,7 +473,7 @@ object SheetInbox {
                 val newHead = updateFrontmatterTimestamp(head ?: "id: ${job.memoId}", localIso())
                 val content = "---\n$newHead\n---\n${nextBody.trimEnd()}\n"
                 storage.write(rel) { it.write(content.toByteArray(Charsets.UTF_8)) }
-                ApplyResult(id = job.memoId)
+                ApplyResult(id = job.memoId, change = MemoChange(oldBody, content))
             }
             is Job.Replace -> {
                 val (rel, head, oldBody) = findMemoById(storage, job.memoId)
@@ -485,7 +485,7 @@ object SheetInbox {
                 val newHead = updateFrontmatterTimestamp(head ?: "id: ${job.memoId}", localIso())
                 val content = "---\n$newHead\n---\n${replaced!!.trimEnd()}\n"
                 storage.write(rel) { it.write(content.toByteArray(Charsets.UTF_8)) }
-                ApplyResult(id = job.memoId)
+                ApplyResult(id = job.memoId, change = MemoChange(oldBody, content))
             }
             is Job.Trash -> {
                 val (rel, _, oldBody) = findMemoById(storage, job.memoId)
@@ -501,7 +501,7 @@ object SheetInbox {
                     if (storage.stat(dst) == null) break
                     n++
                 }
-                if (storage.move(rel, dst)) ApplyResult(id = job.memoId)
+                if (storage.move(rel, dst)) ApplyResult(id = job.memoId, change = MemoChange("---\nid: ${job.memoId}\n---\n$oldBody", null))
                 else ApplyResult(error = "휴지통으로 옮기지 못했어요")
             }
         }
@@ -547,7 +547,7 @@ object SheetInbox {
     }
 
     /** DriveSync.runNow() 말미에서 호출 — 포그라운드·백그라운드(SyncJobService) 공통 */
-    fun process(ctx: Context, api: DriveApi, storage: Storage, folderId: String, memokingId: String): ProcessResult {
+    fun process(ctx: Context, api: DriveApi, storage: Storage, folderId: String, memokingId: String, onMemo: (MemoChange) -> Unit = {}): ProcessResult {
         var id = seenId.ifEmpty { api.ensureSheet(memokingId) }
         val stamp = try {
             api.fileStamp(id)
@@ -570,6 +570,7 @@ object SheetInbox {
             applied[reqId]?.let { return@runSheet it }
             val r = applyJob(storage, job)
             if (r.error == null) touchedLocal = true
+            r.change?.let(onMemo)
             applied[reqId] = r
             r
         }

@@ -52,6 +52,8 @@ class SyncEngine(
     private val fileLock: Any = Any(),
     /** 어디까지 했는지 (scan: Drive 폴더 total 개 중 done 개, compare: 양쪽에 다 있는 파일 비교, transfer: 맞출 파일 total 개 중 done 개) — 여러 줄에서 부른다 */
     private val onProgress: (phase: String, done: Int, total: Int) -> Unit = { _, _, _ -> },
+    /** Drive 에서 받거나 지운 메모 하나하나 (MemoNews 알림) — 여러 줄에서 부른다. 처음 맞출 때(메모를 다 받는 중)는 부르지 않는다 */
+    private val onMemo: (MemoChange) -> Unit = {},
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     data class Result(
@@ -115,6 +117,15 @@ class SyncEngine(
 
     private val files: JSONObject = state.optJSONObject("files") ?: JSONObject().also { state.put("files", it) }
     private val folderIds = HashMap<String, String>() // 상대 경로 → Drive 폴더 id ("" = 메모 폴더)
+
+    private val firstRun = !state.has("lastFullScan") // 한 번도 끝까지 맞춘 적이 없다
+
+    /** 알림에 쓸 메모 글 (메모가 아니거나 알리지 않을 때는 null) — 맨 위 · 사용자 폴더 안의 .md */
+    private fun memoText(rel: String): String? {
+        val dir = rel.substringBeforeLast('/', "")
+        if (firstRun || !rel.endsWith(".md", ignoreCase = true) || '/' in dir || (dir.isNotEmpty() && !userDir(dir))) return null
+        return try { local.openRead(rel).use { it.readBytes().toString(Charsets.UTF_8) } } catch (e: java.io.IOException) { null }
+    }
 
     /** CONCURRENCY 개의 줄이 0 until count 를 나눠 한다. 한 줄이 실패하면 다른 줄은 지금 하는 것만 끝내고 멈춘다 (끝낸 파일의 기준은 남게, PC lanes 와 같음) */
     private fun lanes(count: Int, f: (Int) -> Unit) {
@@ -427,7 +438,8 @@ class SyncEngine(
             uploaded.incrementAndGet()
         }
 
-        fun download(rel: String, item: Remote.Item, expect: Local?) {
+        // before: 휴대폰에 파일이 없어도 새 메모가 아닐 때 (충돌로 비켜 둔 글 · 지웠다가 되살아남)
+        fun download(rel: String, item: Remote.Item, expect: Local?, before: String? = null) {
             // 둘러본 뒤 휴대폰에서 또 고쳤으면 이번에는 건드리지 않는다 (다음 차례에)
             fun untouched(): Boolean {
                 val nowLocal = local.stat(rel)
@@ -441,12 +453,15 @@ class SyncEngine(
                 local.write(tmp) { remote.download(item.id, it) }
                 // 확인과 바꿔치기는 앱의 저장과 한 줄로 — 받는 사이 휴대폰에서 고쳤으면 덮어쓰지 않고 다음 차례에
                 // shortcut: 받은 파일을 잠금 안에서 복사한다 — 큰 첨부면 그동안 앱 저장이 기다린다, 느리면 Storage 에 바꿔치기(rename)를 더한다
+                var old = before
                 val entry = synchronized(fileLock) {
                     if (!untouched()) return
+                    if (expect != null) old = memoText(rel) ?: ""
                     local.openRead(tmp).use { input -> local.write(rel) { input.copyTo(it) } }
                 }
                 record(rel, item.id, item.md5 ?: "", entry)
                 downloaded.incrementAndGet()
+                memoText(rel)?.let { onMemo(MemoChange(old, it)) }
             } finally {
                 local.delete(tmp)
             }
@@ -489,7 +504,7 @@ class SyncEngine(
             }
             val copy = synchronized(fileLock) { conflictName(rel).takeIf { local.move(rel, it) } } ?: return
             conflicts += copy
-            download(rel, item, null)
+            download(rel, item, null, memoText(copy) ?: "")
             upload(copy, null)
         }
 
@@ -518,16 +533,20 @@ class SyncEngine(
                         else -> {
                             // Drive(PC)에서 지움 → 휴대폰에서도. 메모는 휴지통으로 (이름만 바꾼 · 옮긴 것은 그냥 지운다).
                             //   둘러본 뒤 휴대폰에서 고쳤으면 지우지 않는다 (다음 차례에 되살림, PC 와 같음)
+                            val old = memoText(rel)
                             val removed = synchronized(fileLock) {
                                 val now = local.stat(rel)
                                 if (now != null && (now.mtime != l.mtime || now.size != l.size)) null else removeLocal(rel, moved = remoteIds.contains(b.id))
                             } ?: return
-                            if (removed) deletedLocal.incrementAndGet()
+                            if (removed) {
+                                deletedLocal.incrementAndGet()
+                                if (old != null) onMemo(MemoChange(old, null))
+                            }
                             forget(rel)
                         }
                     }
                     l == null && r != null -> when {
-                        b == null || remoteChanged -> download(rel, r, null) // 새 파일, 또는 휴대폰에서 지웠지만 PC 에서 고침 → 되살림
+                        b == null || remoteChanged -> download(rel, r, null, if (b == null) null else "") // 새 파일, 또는 휴대폰에서 지웠지만 PC 에서 고침 → 되살림
                         else -> {
                             remote.trash(r.id)
                             deletedRemote.incrementAndGet()
